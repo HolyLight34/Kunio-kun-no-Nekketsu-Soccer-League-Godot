@@ -73,7 +73,7 @@ func _handle_contact() -> void:
 				ball.receive_air_control(_target_player)
 				_target_player.state_machine.change_state(Types.PlayerStateType.CHEST_TRAP)
 		return
-	if ball.get_z_height_integer() == 0 and !ball.ball_z_movement.is_rising():
+	if ball.get_z_height_integer() <= 0 and !ball.ball_z_movement.is_rising():
 		ball.receive_ground_pickup(_target_player)
 		return
 	if ball.is_in_air() and _target_player.get_z_height_integer() == 0:

@@ -89,14 +89,15 @@ func _on_logic_tick() -> void:
 	for child in get_children():
 		if child is Player:
 			var current_player := child as Player
-			var ground_type := field.get_ground_type_at(
-		current_player.get_horizontal_position_integer()
-		)
-			current_player.logic_tick(ground_type)
-	var ground_type := field.get_ground_type_at(
+			var player_ground_type := field.get_ground_type_at(
+				current_player.get_horizontal_position_integer()
+			)
+			current_player.logic_tick(player_ground_type)
+
+	var ball_ground_type := field.get_ground_type_at(
 		ball.get_horizontal_position_integer()
 	)
-	ball.logic_tick(ground_type)
+	ball.logic_tick(ball_ground_type)
 
 	
 
