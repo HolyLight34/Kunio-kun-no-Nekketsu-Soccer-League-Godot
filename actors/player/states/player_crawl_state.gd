@@ -9,7 +9,7 @@ func exit() -> void:
 
 
 func logic_tick() -> void:
-	player.player_horizontal_movement.decelerate_x_and_stop_y(x_decel_rate)
+	h_move.decelerate(Types.PlayerDecelMode.MODE_1)
 	if player.input_component.input_direction != Vector2.ZERO:
 		if player.input_component.input_direction.x != 0:
 			request_state(Types.PlayerStateType.CRAWL_HORIZONTAL)

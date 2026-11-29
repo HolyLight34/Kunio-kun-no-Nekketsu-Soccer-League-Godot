@@ -10,15 +10,6 @@ func enter(data: KickData) -> void:
 	_play_kick_anim()
 
 
-#func on_animation_finished(anim_name: StringName) -> void:
-	#if anim_name == &"jump":
-		#_play_kick_anim()
-		#return
-#
-	#var next_state := Types.PlayerStateType.JUMP if player.is_in_air() else Types.PlayerStateType.IDLE
-	#request_state(next_state)
-
-
 func _play_kick_anim() -> void:
 	var kick_anim := &"kick_b" if player.carried_ball != null else &"kick_a"
 	step_anim.play(kick_anim)

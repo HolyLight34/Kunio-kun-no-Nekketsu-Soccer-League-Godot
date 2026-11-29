@@ -123,7 +123,8 @@ func _physics_process(_delta: float) -> void:
 # ==============================================================================
 
 var input_tick: int = 0
-func logic_tick(ground_type: Types.GroundType) -> void:
+func logic_tick(current_ground_type: Types.GroundType) -> void:
+	player_horizontal_movement.current_ground_type = current_ground_type
 	input_tick += 1
 	 # 1. 获取当前输入快照。
 	var frame := input_component.create_input_frame(input_tick)
@@ -207,15 +208,6 @@ func get_z_height_integer() -> int:
 
 func is_in_air() -> bool:
 	return player_z_movement.is_in_air
-
-
-func is_moving() -> bool:
-	return (
-		player_horizontal_movement.get_horizontal_velocity()
-			!= Vector2.ZERO
-		or
-		player_z_movement.get_z_velocity() != 0.0
-	)
 
 
 # ==============================================================================

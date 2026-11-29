@@ -10,7 +10,7 @@ func enter(_data) -> void:
 	
 	pass
 func logic_tick() -> void:
-	player.player_horizontal_movement.decelerate_xy(x_decel_rate)
+	h_move.decelerate(Types.PlayerDecelMode.MODE_1)
 	if step_anim.is_finished():
 		request_state(Types.PlayerStateType.LAND)
 	pass

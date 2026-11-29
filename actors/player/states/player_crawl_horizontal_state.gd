@@ -11,7 +11,7 @@ func exit() -> void:
 
 func logic_tick() -> void:
 	if is_decelerate:
-		h_move.decelerate_x_and_stop_y(x_decel_rate)
+		h_move.decelerate(Types.PlayerDecelMode.MODE_1)
 	if step_anim.is_finished():
 		if player.input_component.input_direction.x != 0:
 			step_anim.play(default_anim)

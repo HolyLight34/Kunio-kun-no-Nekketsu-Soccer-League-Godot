@@ -1794,7 +1794,6 @@ initial_state = NodePath("Idle")
 [node name="Idle" type="Node" parent="Components/StateMachine" unique_id=28491428]
 script = ExtResource("4_bbc2b")
 default_anim = &"idle"
-x_decel_rate = 0.75
 
 [node name="Run" type="Node" parent="Components/StateMachine" unique_id=369123949]
 script = ExtResource("8_llfb5")
@@ -1807,7 +1806,6 @@ script = ExtResource("9_fkbio")
 player_state_id = 3
 facing_mode = 1
 default_anim = &"brake"
-x_decel_rate = 1.0
 
 [node name="Jump" type="Node" parent="Components/StateMachine" unique_id=178965631]
 script = ExtResource("10_vwqy1")
@@ -1819,13 +1817,11 @@ default_anim = &"jump"
 script = ExtResource("5_iykej")
 player_state_id = 1
 default_anim = &"walk"
-x_decel_rate = 0.75
 
 [node name="Land" type="Node" parent="Components/StateMachine" unique_id=760253809]
 script = ExtResource("17_ptkv0")
 player_state_id = 6
 default_anim = &"land"
-x_decel_rate = 1.0
 
 [node name="Kick" type="Node" parent="Components/StateMachine" unique_id=1329134799]
 script = ExtResource("14_ptkv0")
@@ -1897,14 +1893,12 @@ script = ExtResource("23_t3a7u")
 player_state_id = 20
 facing_mode = 1
 default_anim = &"crawl"
-x_decel_rate = 0.625
 
 [node name="CrawlHorizontal" type="Node" parent="Components/StateMachine" unique_id=625593774]
 script = ExtResource("24_tabv8")
 player_state_id = 21
 facing_mode = 1
 default_anim = &"crawl_horizontal"
-x_decel_rate = 0.625
 
 [node name="CrawlRoll" type="Node" parent="Components/StateMachine" unique_id=1073156833]
 script = ExtResource("25_ioyab")
@@ -1925,7 +1919,6 @@ script = ExtResource("28_m813y")
 player_state_id = 25
 facing_mode = 1
 default_anim = &"order"
-x_decel_rate = 1.0
 
 [node name="Dash" type="Node" parent="Components/StateMachine" unique_id=1042903113]
 script = ExtResource("29_5cast")

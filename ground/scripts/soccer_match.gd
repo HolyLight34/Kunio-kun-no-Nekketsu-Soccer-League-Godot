@@ -22,7 +22,7 @@ extends Node
 @onready var ball: Ball = $Ball
 
 @onready var fc_logic_clock: FCLogicClock = $FCLogicClock
-@onready var field: Field = $FieldGrassLightWet
+@onready var field: Field = $Field
 var ball_action_calculator := BallActionCalculator.new()
 var team1: Array[Player] = []
 var team2: Array[Player] = []

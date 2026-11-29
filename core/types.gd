@@ -76,13 +76,21 @@ enum PlayerCommandType {
 	DOUBLE_TAP_HORIZONTAL,
 	DOUBLE_TAP_VERTICAL,
 }
+## 球权
 enum BallPossession {
 	NONE,       # 当前无人持球
 	MYSELF,     # 自己持球
 	TEAMMATE,   # 队友持球
 	OPPONENT,   # 对手持球
 }
-
+## 角色减速模式
+enum PlayerDecelMode {
+	MODE_1, # 0.625  / 0.25   / 0.75  / 0.75 （滑铲、肘击等）
+	MODE_2, # 1.0    / 0.25   / 1.0   / 1.0  （反向刹车）
+	MODE_3, # 1.0    / 1.0    / 3.0   / 3.0  （落地、踢球、传球、胸停、挑球、指令等）
+	MODE_4, # 0.75   / 0.5    / 3.0   / 3.0  （站立 Idle 惯性停步）
+}
+## 地面类型
 enum GroundType {
 	NORMAL,
 	PUDDLE,

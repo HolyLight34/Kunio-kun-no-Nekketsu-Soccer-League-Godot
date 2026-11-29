@@ -13,9 +13,6 @@ signal transition_requested(
 var actor: CharacterBody2D
 @export var default_anim: StringName = &""
 
-# 虚函数：子类根据需要重写
-## 当前状态下的 X 轴衰减率
-@export var x_decel_rate: float = 0.0
 var step_anim: StepAnimationComponent:
 	get: return actor.step_animation_component
 

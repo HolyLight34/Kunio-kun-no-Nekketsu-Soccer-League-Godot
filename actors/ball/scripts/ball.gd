@@ -93,8 +93,6 @@ var wetness: Wetness = Wetness.DRY:
 @onready var fc_logic_clock: FCLogicClock = $"../FCLogicClock"
 
 
-## 角色拾取候选数组
-var _receiver_candidates: Array[Player] = []
 
 var stationary_flick_active := false
 var action_calculator: BallActionCalculator
@@ -323,22 +321,6 @@ func release_from_carrier() -> void:
 
 	carrier = null
 
-
-# ==============================================================================
-# 9. 接球候选
-# ==============================================================================
-
-## 将角色加入接球候选名单。
-func register_receiver(player: Player) -> void:
-	if player in _receiver_candidates:
-		return
-
-	_receiver_candidates.append(player)
-
-
-## 将角色移出接球候选名单。
-func unregister_receiver(player: Player) -> void:
-	_receiver_candidates.erase(player)
 
 
 # ==============================================================================

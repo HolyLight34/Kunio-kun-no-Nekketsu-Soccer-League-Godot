@@ -5,7 +5,7 @@ func enter(_data) -> void:
 	step_anim.play(default_anim)
 
 func logic_tick() -> void:
-	h_move.decelerate_x_and_stop_y(x_decel_rate)
+	h_move.decelerate(Types.PlayerDecelMode.MODE_4)
 	if step_anim.is_finished():
 		request_state(Types.PlayerStateType.IDLE)
 

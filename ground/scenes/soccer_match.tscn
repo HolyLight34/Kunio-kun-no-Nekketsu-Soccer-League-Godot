@@ -3,7 +3,9 @@
 [ext_resource type="Script" uid="uid://b6makxba3q3yt" path="res://ground/scripts/soccer_match.gd" id="1_o3ya4"]
 [ext_resource type="PackedScene" uid="uid://of5fd07re8xr" path="res://ground/scenes/fields/field_02_grass_1_light_wet.tscn" id="2_g7y04"]
 [ext_resource type="Script" uid="uid://b0h7gwrquoui3" path="res://ground/scripts/field.gd" id="3_xo4ca"]
+[ext_resource type="PackedScene" uid="uid://c3778tp36f186" path="res://ground/scenes/fields/field_08_land_1_light_mud.tscn" id="4_xo4ca"]
 [ext_resource type="PackedScene" uid="uid://cd56s8raml18p" path="res://actors/player/scenes/player.tscn" id="5_mog0p"]
+[ext_resource type="PackedScene" uid="uid://c0dqgosaa2pgr" path="res://ground/scenes/fields/field_13_sand.tscn" id="5_tgpp3"]
 [ext_resource type="PackedScene" uid="uid://bjiv5srw37o2d" path="res://actors/ball/scenes/ball.tscn" id="6_ye5s7"]
 [ext_resource type="Script" uid="uid://ba87opn4waija" path="res://ground/scripts/fc_logic_clock.gd" id="7_jk64h"]
 [ext_resource type="PackedScene" uid="uid://km3adcts4nxk" path="res://ground/scenes/fc_logic_debugger.tscn" id="10_1j8wh"]
@@ -11,9 +13,16 @@
 [node name="SoccerMatch" type="Node" unique_id=765779945]
 script = ExtResource("1_o3ya4")
 
-[node name="FieldGrassLightWet" parent="." unique_id=2132066129 node_paths=PackedStringArray("terrain_tile_map") instance=ExtResource("2_g7y04")]
+[node name="Field" type="Node" parent="." unique_id=114049094 node_paths=PackedStringArray("terrain_tile_map")]
 script = ExtResource("3_xo4ca")
-terrain_tile_map = NodePath(".")
+terrain_tile_map = NodePath("FieldSand")
+
+[node name="FieldGrassLightWet" parent="Field" unique_id=1990060622 instance=ExtResource("2_g7y04")]
+visible = false
+
+[node name="FieldLandLightMud" parent="Field" unique_id=16292473 instance=ExtResource("4_xo4ca")]
+
+[node name="FieldSand" parent="Field" unique_id=1633198418 instance=ExtResource("5_tgpp3")]
 
 [node name="Player" parent="." unique_id=232419937 instance=ExtResource("5_mog0p")]
 position = Vector2(45, 48)
