@@ -19,3 +19,9 @@ func get_state_id() -> int:
 var ball: Ball:
 	get:
 		return actor as Ball
+
+var h_move: BallHorizontalMovement:
+	get: return ball.ball_horizontal_movement
+
+var z_move: BallZMovement:
+	get: return ball.ball_z_movement

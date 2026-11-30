@@ -130,7 +130,7 @@ func logic_tick(ground_type: Types.GroundType) -> void:
 
 	state_machine.logic_tick()
 	ball_z_movement.logic_tick(current_ground_type, wetness)
-	ball_horizontal_movement.logic_tick(can_roll(), current_ground_type, wetness)
+	ball_horizontal_movement.logic_tick(is_free_on_ground(), current_ground_type, wetness)
 	step_animation_component.logic_tick()
 
 	player_contact_detector.logic_tick()
@@ -204,7 +204,7 @@ func can_be_received() -> bool:
 	return carrier == null
 
 
-func can_roll() -> bool:
+func is_free_on_ground() -> bool:
 	return carrier == null and ball_z_movement.is_on_ground()
 
 
@@ -226,8 +226,8 @@ func get_receive_type() -> ReceiveType:
 		return ReceiveType.AIR_CONTROL
 
 	# 整数高度虽为 0，但正在上升时不能作为地面球拾取。
-	if ball_z_movement.is_rising():
-		return ReceiveType.NONE
+	#if ball_z_movement.is_rising():
+		#return ReceiveType.NONE
 
 	return ReceiveType.GROUND_PICKUP
 

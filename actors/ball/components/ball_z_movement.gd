@@ -39,9 +39,6 @@ extends Node
 ## 足球每次触地时发送。
 signal landed
 
-## 足球触地下降时发送。
-signal started_descending
-
 
 # ==============================================================================
 # FC 常量
@@ -116,10 +113,6 @@ func get_z_height_integer() -> int:
 	return FixedPoint.raw_to_integer(z_height_raw)
 
 
-func is_rising() -> bool:
-	return z_velocity_raw > 0
-
-
 ## 返回足球是否处于空中（忽略低 8 位子像素，仅整数部分 > 0 视为在空中）。
 func is_in_air() -> bool:
 	return (z_height_raw >> 8) > 0
@@ -138,10 +131,13 @@ func sync_z_position(position: int) -> void:
 	)
 	z_height_raw = sync_z_height_raw
 
-
+## 清除z同步
 func clear_z_position_sync() -> void:
 	is_syncing_z = false
-
+	
+## 是否下降
+func is_falling() -> bool:
+	return z_velocity_raw < 0
 
 # ==============================================================================
 # Logic Tick
@@ -167,7 +163,6 @@ func logic_tick(
 
 	# 足球只有下降并且 Z < 0 时才触地。
 	if z_height_raw < 0 and z_velocity_raw < 0:
-		started_descending.emit()
 		_process_landing(ground_type, ball_wetness)
 
 

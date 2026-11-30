@@ -121,10 +121,14 @@ func _physics_process(_delta: float) -> void:
 # ==============================================================================
 # 6. Logic Tick
 # ==============================================================================
-
+func _update_environment(ground_type: Types.GroundType) -> void:
+	#current_ground_type = ground_type
+	player_horizontal_movement.current_ground_type = ground_type
+	player_z_movement.current_ground_type = ground_type
+	
 var input_tick: int = 0
-func logic_tick(current_ground_type: Types.GroundType) -> void:
-	player_horizontal_movement.current_ground_type = current_ground_type
+func logic_tick(ground_type: Types.GroundType) -> void:
+	_update_environment(ground_type)
 	input_tick += 1
 	 # 1. 获取当前输入快照。
 	var frame := input_component.create_input_frame(input_tick)
@@ -246,6 +250,16 @@ func _update_facing_root() -> void:
 
 	elif facing_direction.x > 0:
 		facing_root.scale.x = -1.0
+## 泥坑边缘拦截：拉回上一步的 XY 位置并抬腿 +2 像素。
+func pull_back_from_swamp_edge(prev_pos: Vector2) -> void:
+	player_horizontal_movement.set_horizontal_position(prev_pos)
+	player_z_movement.pull_up_from_swamp(2.0)
+
+	# 顺手刷新一次视觉位置，防止拉回那一帧画面闪出泥坑外
+	entity_position_visual_component.update_position(
+		player_horizontal_movement.get_horizontal_position(),
+		player_z_movement.get_z_height()
+	)
 func set_facing_direction(new_facing: Vector2) -> void:
 	if new_facing == facing_direction:
 		return

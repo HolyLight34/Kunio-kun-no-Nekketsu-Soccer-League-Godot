@@ -73,8 +73,8 @@ func logic_tick() -> void:
 				_try_pass_ball()
 			Types.BallContactAction.SLIDE_TACKLE:
 				_target_ball.resolve_tackle(player)
-		#return
-	#_process_ball_contact()
+		return
+	_process_ball_contact()
 
 
 # ==============================================================================
@@ -89,62 +89,66 @@ func _try_pass_ball() -> void:
 func _process_ball_contact() -> void:
 	if not _target_ball.can_be_received():
 		return
-	match _target_ball.get_receive_type():
-		Ball.ReceiveType.NONE:
-			return
-
-		Ball.ReceiveType.BALL_HIT:
-			player.state_machine.request_state(
-				Types.PlayerStateType.KNOCKBACK,
-				#-player.facing_direction
-			)
-			return
-
-		Ball.ReceiveType.GROUND_PICKUP:
-			if player.get_z_velocity() < 0:
-				player.is_stomping_ball = true
-				player.player_z_movement.set_rest_height(13)
-				player.state_machine.request_state(Types.PlayerStateType.LAND)
-				player.ball.receive_stomped(player)
-			else :
-				player.ball.receive_ground_pickup(player)
-			return
-
-		Ball.ReceiveType.STATIONARY_FLICK:
-			# 原地挑球特殊阶段：
-			# 角色静止时不能接，
-			# 移动时继续按照空中球处理。
-			if not player.is_moving():
-				return
-
-		Ball.ReceiveType.AIR_CONTROL:
-			pass
-
-	# 能执行到这里的足球，
-	# 都按照空中接球流程处理。
-
-	player._face_ball()
-
-	# 角色自身在空中：空中控球。
-	if player.is_in_air():
-		_target_ball.receive_air_control(player)
-		return
-
-	# 跑动中接到空中球：颠球。
-	if player.is_running():
-
-		_target_ball.receive_juggle(player)
-
-		player.state_machine.request_state(
-			Types.PlayerStateType.JUGGLE
-		)
-		return
-
-	# 站在地面接到空中球：胸停。
-	player.state_machine.request_state(
-		Types.PlayerStateType.CHEST_TRAP
-	)
-	_target_ball.receive_air_control(player)
+	if player.player_z_movement.is_falling():
+		player.player_z_movement.set_rest_height(13)
+		_target_ball.receive_stomped(player)
+		pass
+	#match _target_ball.get_receive_type():
+		#Ball.ReceiveType.NONE:
+			#return
+#
+		#Ball.ReceiveType.BALL_HIT:
+			#player.state_machine.request_state(
+				#Types.PlayerStateType.KNOCKBACK,
+				##-player.facing_direction
+			#)
+			#return
+#
+		#Ball.ReceiveType.GROUND_PICKUP:
+			#if player.get_z_velocity() < 0:
+				#player.is_stomping_ball = true
+				#player.player_z_movement.set_rest_height(13)
+				#player.state_machine.request_state(Types.PlayerStateType.LAND)
+				#player.ball.receive_stomped(player)
+			#else :
+				#player.ball.receive_ground_pickup(player)
+			#return
+#
+		#Ball.ReceiveType.STATIONARY_FLICK:
+			## 原地挑球特殊阶段：
+			## 角色静止时不能接，
+			## 移动时继续按照空中球处理。
+			#if not player.is_moving():
+				#return
+#
+		#Ball.ReceiveType.AIR_CONTROL:
+			#pass
+#
+	## 能执行到这里的足球，
+	## 都按照空中接球流程处理。
+#
+	#player._face_ball()
+#
+	## 角色自身在空中：空中控球。
+	#if player.is_in_air():
+		#_target_ball.receive_air_control(player)
+		#return
+#
+	## 跑动中接到空中球：颠球。
+	#if player.is_running():
+#
+		#_target_ball.receive_juggle(player)
+#
+		#player.state_machine.request_state(
+			#Types.PlayerStateType.JUGGLE
+		#)
+		#return
+#
+	## 站在地面接到空中球：胸停。
+	#player.state_machine.request_state(
+		#Types.PlayerStateType.CHEST_TRAP
+	#)
+	#_target_ball.receive_air_control(player)
 	
 func _create_ball_data() -> BallData:
 	var data := BallData.new()

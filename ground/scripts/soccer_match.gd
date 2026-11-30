@@ -89,10 +89,20 @@ func _on_logic_tick() -> void:
 	for child in get_children():
 		if child is Player:
 			var current_player := child as Player
-			var player_ground_type := field.get_ground_type_at(
+			var prev_pos := current_player.player_horizontal_movement.get_horizontal_position()
+			var prev_ground := field.get_ground_type_at(
 				current_player.get_horizontal_position_integer()
 			)
-			current_player.logic_tick(player_ground_type)
+
+			current_player.logic_tick(prev_ground)
+
+			# 泥地拔腿判定：原本在泥地且陷在地下(Z < 0)，移动后跨出泥地 -> 拉回 XY 并 Z += 2
+			if prev_ground == Types.GroundType.SWAMP and current_player.player_z_movement.is_sunk():
+				var new_ground := field.get_ground_type_at(
+					current_player.get_horizontal_position_integer()
+				)
+				if new_ground != Types.GroundType.SWAMP:
+					current_player.pull_back_from_swamp_edge(prev_pos)
 
 	var ball_ground_type := field.get_ground_type_at(
 		ball.get_horizontal_position_integer()

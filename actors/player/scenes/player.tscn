@@ -1983,8 +1983,6 @@ facing_left = true
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FacingRoot/PlayerContactDetector" unique_id=229072069]
 shape = SubResource("RectangleShape2D_kp4sf")
 
-[node name="InteractionRoot" type="Node2D" parent="." unique_id=101183572]
-
 [node name="PassTargetDetector" type="Area2D" parent="." unique_id=1141697130 node_paths=PackedStringArray("player")]
 visible = false
 collision_layer = 0
