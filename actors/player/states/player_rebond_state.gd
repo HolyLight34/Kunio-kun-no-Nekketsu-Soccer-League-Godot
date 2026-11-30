@@ -17,6 +17,6 @@ func exit() -> void:
 	pass
 
 func logic_tick() -> void:
-	player.player_horizontal_movement.decelerate_xy(0.5)
+	h_move.decelerate(Types.PlayerDecelMode.MODE_4)
 	if step_anim.is_finished():
 		request_state(Types.PlayerStateType.IDLE)

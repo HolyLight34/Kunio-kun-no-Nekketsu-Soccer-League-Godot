@@ -4,9 +4,8 @@ extends PlayerState
 func enter(data: StrikeData) -> void:
 	player.fc_logic_clock.pause()
 	var attack_direction = data.attack_direction
-	if _is_hit_from_front(attack_direction):
+	if player.facing_direction != attack_direction:
 		step_anim.play(default_anim)
-		
 	else :
 		step_anim.play("hurt_back")
 	player.player_z_movement.jump(4)
@@ -19,15 +18,8 @@ func enter(data: StrikeData) -> void:
 		knockback_direction * 2
 	)
 	await player.player_z_movement.landed
-	player.player_horizontal_movement.set_horizontal_velocity(Vector2.ZERO)
-	if _is_hit_from_front(attack_direction):
-		step_anim.play("down_front")
-	else :
-		step_anim.play("down_back")
+	request_state(Types.PlayerStateType.DOWNED,attack_direction)
 	
-	pass
-func _is_hit_from_front(attack_direction) -> bool:
-	return player.facing_direction != attack_direction
 func _calculate_knockback_direction(
 	attack_direction: Vector2,
 	last_move_direction: Vector2

@@ -29,6 +29,7 @@ enum PlayerStateType {
 	BURST_ATTACK,
 	ORDER,
 	DASH,
+	DOWNED,
 } 
 enum BallContactAction {
 	KICK,

@@ -9,10 +9,6 @@ var fc_logic_clock: FCLogicClock
 @export var team_id: Types.Team
 @export var player_id: int = 1
 
-@export_group("Components")
-@export var input_component: InputComponent
-@export var state_machine: StateMachine
-
 @export var endurance: int:
 	set(value):
 		endurance = max(0, value)
@@ -35,6 +31,8 @@ func get_team_attack_direction() -> Types.TeamAttackDirection:
 # 3. 节点引用
 # ==============================================================================
 
+@onready var state_machine: StateMachine = $Components/StateMachine
+@onready var input_component: InputComponent = $Components/InputComponent
 
 @onready var player_horizontal_movement: PlayerHorizontalMovement = (
 	$Components/PlayerHorizontalMovement

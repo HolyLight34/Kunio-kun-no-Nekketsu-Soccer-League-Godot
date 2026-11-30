@@ -36,6 +36,7 @@
 [ext_resource type="Script" uid="uid://cphjw3htjkw4" path="res://actors/player/states/player_order_state.gd" id="28_m813y"]
 [ext_resource type="PackedScene" uid="uid://3raieqvx5gc4" path="res://actors/player/scenes/player_composite_sprite.tscn" id="28_t3a7u"]
 [ext_resource type="Script" uid="uid://b1hl5a2n025hn" path="res://actors/player/states/player_dash_state.gd" id="29_5cast"]
+[ext_resource type="Script" uid="uid://bwrr8adwor574" path="res://actors/player/states/player_downed_state.gd" id="30_kp4sf"]
 [ext_resource type="Script" uid="uid://k8fsdivda4cg" path="res://actors/player/components/ball_contact_handler.gd" id="34_q7lff"]
 [ext_resource type="Script" uid="uid://ds1ji6g4h6wgo" path="res://actors/player/components/player_contact_handler.gd" id="35_00m30"]
 [ext_resource type="Script" uid="uid://dvxfjxm76qnxw" path="res://shared/combat/hit_box.gd" id="35_q7lff"]
@@ -1750,18 +1751,16 @@ _data = {
 &"walk": SubResource("Animation_kdubu")
 }
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_5cast"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kp4sf"]
 size = Vector2(22, 12)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_kp4sf"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bk2cd"]
 size = Vector2(16, 8)
 
-[node name="Player" type="CharacterBody2D" unique_id=232419937 node_paths=PackedStringArray("input_component", "state_machine")]
+[node name="Player" type="CharacterBody2D" unique_id=232419937]
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("2_w62lr")
-input_component = NodePath("Components/InputComponent")
-state_machine = NodePath("Components/StateMachine")
 endurance = 50
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=237613255]
@@ -1925,6 +1924,10 @@ script = ExtResource("29_5cast")
 player_state_id = 26
 default_anim = &"dash"
 
+[node name="Downed" type="Node" parent="Components/StateMachine" unique_id=454705234]
+script = ExtResource("30_kp4sf")
+player_state_id = 27
+
 [node name="InputComponent" parent="Components" unique_id=1137772524 node_paths=PackedStringArray("player") instance=ExtResource("11_k3ida")]
 player = NodePath("../..")
 
@@ -1969,7 +1972,7 @@ label_offset = Vector2(-90, -70)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FacingRoot/BallContactDetector" unique_id=1246057184]
 position = Vector2(-7, 0)
-shape = SubResource("RectangleShape2D_5cast")
+shape = SubResource("RectangleShape2D_kp4sf")
 
 [node name="PlayerContactDetector" type="Area2D" parent="FacingRoot" unique_id=635738517 node_paths=PackedStringArray("source")]
 collision_layer = 16
@@ -1981,7 +1984,7 @@ shape_id = 1
 facing_left = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FacingRoot/PlayerContactDetector" unique_id=229072069]
-shape = SubResource("RectangleShape2D_kp4sf")
+shape = SubResource("RectangleShape2D_bk2cd")
 
 [node name="PassTargetDetector" type="Area2D" parent="." unique_id=1141697130 node_paths=PackedStringArray("player")]
 visible = false
