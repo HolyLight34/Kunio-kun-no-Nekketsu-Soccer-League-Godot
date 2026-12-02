@@ -82,7 +82,7 @@ func logic_tick() -> void:
 	# 新动画第一次推进：显示第 0 帧（即第 1 个 Tick）
 	if _pending_start:
 		_pending_start = false
-		animation_player.seek(0.0, true)
+		animation_player.seek(0.001, true)
 
 		# 如果总共只有 1 帧，本帧显示完就标记结束，下一帧状态机就会立刻切走
 		if total_ticks == 1 and not is_looping:
