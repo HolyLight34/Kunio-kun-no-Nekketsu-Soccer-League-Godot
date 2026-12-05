@@ -65,7 +65,28 @@ func get_team_attack_direction() -> Types.TeamAttackDirection:
 # ==============================================================================
 # 4. 运行状态
 # ==============================================================================
+var _pending_state: int = -1
+var _pending_data: Variant = null
 
+
+func request_contact_state(next_state: int, data: Variant = null) -> void:
+	if _pending_state != -1:
+		return
+	_pending_state = next_state
+	_pending_data = data
+
+
+func _consume_pending_state() -> bool:
+	if _pending_state == -1:
+		return false
+
+	var next_state := _pending_state
+	var next_data: Variant = _pending_data
+	_pending_state = -1
+	_pending_data = null
+
+	state_machine.change_state(next_state, next_data)
+	return true
 var carried_ball: Ball = null
 
 var ball_possession: Types.BallPossession
@@ -120,10 +141,67 @@ func _physics_process(_delta: float) -> void:
 # 6. Logic Tick
 # ==============================================================================
 func _update_environment(ground_type: Types.GroundType) -> void:
-	#current_ground_type = ground_type
 	player_horizontal_movement.current_ground_type = ground_type
 	player_z_movement.current_ground_type = ground_type
-	
+const CHEST_TRAP_ALLOWED_STATES := [
+	Types.PlayerStateType.IDLE,
+	Types.PlayerStateType.WALK,
+	Types.PlayerStateType.ORDER,
+	Types.PlayerStateType.BRAKE,
+	Types.PlayerStateType.LAND,
+]
+
+func can_chest_trap() -> bool:
+	var current_state_id := state_machine.get_current_state_id()
+	return current_state_id in CHEST_TRAP_ALLOWED_STATES
+const BALL_RECEIVE_STATES := {
+	Ball.ReceiveType.GROUND_FREE: [
+		Types.PlayerStateType.IDLE,
+		Types.PlayerStateType.WALK,
+		Types.PlayerStateType.RUN,
+		Types.PlayerStateType.DASH,
+		Types.PlayerStateType.JUMP,
+		Types.PlayerStateType.LAND,
+		Types.PlayerStateType.BRAKE,
+		Types.PlayerStateType.ORDER,
+	],
+	Ball.ReceiveType.AIR_FREE: [
+		Types.PlayerStateType.IDLE,
+		Types.PlayerStateType.WALK,
+		Types.PlayerStateType.RUN,
+		Types.PlayerStateType.DASH,
+		Types.PlayerStateType.JUMP,
+		Types.PlayerStateType.LAND,
+		Types.PlayerStateType.BRAKE,
+		Types.PlayerStateType.ORDER,
+	],
+	Ball.ReceiveType.STATIONARY_FLICK: [
+		Types.PlayerStateType.WALK,
+		Types.PlayerStateType.RUN,
+		Types.PlayerStateType.DASH,
+		Types.PlayerStateType.JUMP,
+	],
+}
+
+func can_receive_ball(receive_type: Ball.ReceiveType) -> bool:
+	var allowed_states: Array = BALL_RECEIVE_STATES.get(receive_type, [])
+	var current_state_id := state_machine.get_current_state_id() as Types.PlayerStateType
+	return current_state_id in allowed_states
+func can_juggle() -> bool:
+	return (state_machine.is_in_state(Types.PlayerStateType.RUN)
+	or state_machine.is_in_state(Types.PlayerStateType.DASH))
+func on_stomp_ball() -> void:
+	player_z_movement.set_rest_height(13)
+	pass
+func on_juggle() -> void:
+	state_machine.change_state(Types.PlayerStateType.JUGGLE)
+func can_be_hit() -> bool:
+	return true
+func can_stomp_ball() -> bool:
+	return player_z_movement.is_falling()
+
+func on_chest_trap() -> void:
+	state_machine.change_state(Types.PlayerStateType.CHEST_TRAP)
 var input_tick: int = 0
 func logic_tick(ground_type: Types.GroundType) -> void:
 	_update_environment(ground_type)
@@ -292,30 +370,17 @@ func _face_ball() -> void:
 # 10. 球权
 # ==============================================================================
 
-func _on_ball_possession_changed(
-	source_ball: Ball,new_carrier: Player
-) -> void:
+func _on_ball_possession_changed(source_ball: Ball, new_carrier: Player) -> void:
+	carried_ball = null
 	if new_carrier == null:
-		carried_ball = null
-		ball_possession = (
-			Types.BallPossession.NONE
-		)
-
+		ball_possession = Types.BallPossession.NONE
 	elif new_carrier == self:
 		carried_ball = source_ball
-		ball_possession = (
-			Types.BallPossession.MYSELF
-		)
-
+		ball_possession = Types.BallPossession.MYSELF
 	elif new_carrier.team_id == team_id:
-		ball_possession = (
-			Types.BallPossession.TEAMMATE
-		)
-
+		ball_possession = Types.BallPossession.TEAMMATE
 	else:
-		ball_possession = (
-			Types.BallPossession.OPPONENT
-		)
+		ball_possession = Types.BallPossession.OPPONENT
 
 
 func release_ball() -> void:

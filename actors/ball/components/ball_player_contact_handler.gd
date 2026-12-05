@@ -51,35 +51,54 @@ func _on_contact_ended(target: Node) -> void:
 func logic_tick() -> void:
 	if _target_player == null:
 		return
-	_handle_contact()
+	_handle_player_contact()
 
 
 # ==============================================================================
 # 足球接触处理
 # ==============================================================================
-func _handle_contact() -> void:
-	if ball.carrier:
-		return
-	if ball.state_machine.is_in_state(BallState.State.SHOT):
-		_target_player.resolve_strike(_create_strike_data(5))
-		return
-	if ball.stationary_flick_active:
-		if _target_player.state_machine.is_in_state(Types.PlayerStateType.RUN):
-			ball.receive_juggle(_target_player)
+func _handle_player_contact() -> void:
+	var receive_type := ball.get_receive_type()
+	match receive_type:
+		Ball.ReceiveType.NONE:
 			return
-		if _target_player.state_machine.is_in_state(Types.PlayerStateType.WALK) or _target_player.state_machine.is_in_state(Types.PlayerStateType.RUN) or _target_player.state_machine.is_in_state(Types.PlayerStateType.JUMP):
-			ball.receive_air_control(_target_player)
-			if _target_player.get_z_height_integer() == 0:
-				ball.receive_air_control(_target_player)
-				_target_player.state_machine.change_state(Types.PlayerStateType.CHEST_TRAP)
+
+		Ball.ReceiveType.SHOT_HIT:
+			if _target_player.can_be_hit():
+				_target_player.on_ball_hit(_create_strike_data(5))
+
+		Ball.ReceiveType.GROUND_FREE:
+			if not _target_player.can_receive_ball(receive_type):
+				return
+			if _target_player.can_stomp_ball():
+				ball.receive_stomp(_target_player)
+				_target_player.on_stomp_ball()
+				return
+			ball.receive_ground_pickup(_target_player)
+
+		Ball.ReceiveType.STATIONARY_FLICK, Ball.ReceiveType.AIR_FREE:
+			if not _target_player.can_receive_ball(receive_type):
+				return
+			if _target_player.can_juggle():
+				ball.receive_juggle(_target_player)
+				_target_player.on_juggle()
+				return
+			ball.receive_air_catch(_target_player)
+			if _target_player.can_chest_trap():
+				_target_player.on_chest_trap()
+			
+			
+
+
+func _handle_stationary_flick_contact() -> void:
+	if _target_player.state_machine.is_in_state(Types.PlayerStateType.RUN):
+		ball.receive_juggle(_target_player)
+		_target_player.on_juggle()
 		return
-	if ball.is_free_on_ground():
-		ball.receive_ground_pickup(_target_player)
-		return
-	if ball.is_in_air() and _target_player.get_z_height_integer() == 0:
-		ball.receive_air_control(_target_player)
-		_target_player.state_machine.change_state(Types.PlayerStateType.CHEST_TRAP)
-	pass
+
+	if _target_player.can_chest_trap():
+		ball.receive_air_control(_target_player) # 只调这一次，不再重复调用！
+		_target_player.on_chest_trap()
 func _create_strike_data(
 	damage: int
 ) -> StrikeData:

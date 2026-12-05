@@ -138,7 +138,7 @@ initial_state = NodePath("Free")
 script = ExtResource("5_r3iha")
 default_anim = &"free"
 
-[node name="GroundCarry" type="Node" parent="StateMachine" unique_id=1743281351]
+[node name="Carried" type="Node" parent="StateMachine" unique_id=1743281351]
 script = ExtResource("3_07s1p")
 ball_state_id = 1
 
@@ -146,7 +146,7 @@ ball_state_id = 1
 script = ExtResource("4_b5n0i")
 ball_state_id = 2
 
-[node name="AirControl" type="Node" parent="StateMachine" unique_id=79705925]
+[node name="CatchAligning" type="Node" parent="StateMachine" unique_id=79705925]
 script = ExtResource("8_l8wax")
 ball_state_id = 3
 

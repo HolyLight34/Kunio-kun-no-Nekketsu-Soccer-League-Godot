@@ -3,9 +3,9 @@ class_name BallState
 extends EntityState # 继承自你的通用 State
 enum State {
 	FREE,
-	GROUND_CARRY,
+	CARRIED,
 	SHOT,
-	AIR_CONTROL,
+	CATCH_ALIGNING,
 	JUGGLE,
 	BICYCLE_KICK_FLICK,
 	STOMPED,

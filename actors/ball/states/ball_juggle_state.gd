@@ -28,7 +28,7 @@ func logic_tick() -> void:
 		request_state(State.FREE)
 		return
 	if ball.ball_z_movement.get_z_height_integer() == 0:
-		request_state(State.GROUND_CARRY)
+		request_state(State.CARRIED)
 		return
 	var player_position := player.get_horizontal_position_integer()
 	var player_velocity := player.get_horizontal_velocity()

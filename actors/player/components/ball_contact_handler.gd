@@ -63,18 +63,19 @@ func _on_contact_ended(target: Node) -> void:
 ## 接触持续期间反复尝试处理。
 ## 条件不满足时等待；成功响应后不重复执行。
 func logic_tick() -> void:
-	if _target_ball == null:
-		return
-	if _action_window_active:
-		match current_action:
-			Types.BallContactAction.KICK:
-				_try_kick_ball()
-			Types.BallContactAction.PASS:
-				_try_pass_ball()
-			Types.BallContactAction.SLIDE_TACKLE:
-				_target_ball.resolve_tackle(player)
-		return
-	_process_ball_contact()
+	#if _target_ball == null:
+		#return
+	#if _action_window_active:
+		#match current_action:
+			#Types.BallContactAction.KICK:
+				#_try_kick_ball()
+			#Types.BallContactAction.PASS:
+				#_try_pass_ball()
+			#Types.BallContactAction.SLIDE_TACKLE:
+				#_target_ball.resolve_tackle(player)
+		#return
+	#_process_ball_contact()
+	pass
 
 
 # ==============================================================================

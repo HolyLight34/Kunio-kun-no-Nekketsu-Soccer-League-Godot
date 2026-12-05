@@ -28,7 +28,7 @@ func logic_tick() -> void:
 
 	var player_z := player.get_z_height_integer()
 	if ball.get_z_height_integer() <= player_z:
-		request_state(State.GROUND_CARRY)
+		request_state(State.CARRIED)
 		return
 
 	_sync_horizontal_to_player()

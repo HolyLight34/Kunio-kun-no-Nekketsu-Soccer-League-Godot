@@ -26,10 +26,10 @@ enum Wetness {
 ## 角色接触足球时的接球判定类型。
 enum ReceiveType {
 	NONE,
-	GROUND_PICKUP,
-	AIR_CONTROL,
+	GROUND_FREE,
+	AIR_FREE,
 	STATIONARY_FLICK,
-	BALL_HIT,
+	SHOT_HIT,
 }
 
 const LEFT_GOAL_TARGET := Vector2(64, 192)
@@ -197,7 +197,7 @@ func is_in_air() -> bool:
 
 
 func is_ground_carry() -> bool:
-	return state_machine.is_in_state(BallState.State.GROUND_CARRY)
+	return state_machine.is_in_state(BallState.State.CARRIED)
 
 
 func can_be_received() -> bool:
@@ -214,22 +214,22 @@ func set_player_interaction_enabled(enabled: bool) -> void:
 
 ## 根据足球当前状态与高度，判断角色接触时应触发的接球类型。
 func get_receive_type() -> ReceiveType:
-	if state_machine.current_state.name == "Shot":
-		return ReceiveType.BALL_HIT
+	if carrier != null:
+		return ReceiveType.NONE
 
-	# 原地挑球第一次落地前的特殊接球规则。
+	if state_machine.is_in_state(BallState.State.SHOT): # 比原来的 name == "Shot" 更安全
+		return ReceiveType.SHOT_HIT
+
 	if stationary_flick_active:
 		return ReceiveType.STATIONARY_FLICK
 
-	# 有整数高度：空中球。
+	if is_free_on_ground():
+		return ReceiveType.GROUND_FREE
+
 	if is_in_air():
-		return ReceiveType.AIR_CONTROL
+		return ReceiveType.AIR_FREE
 
-	# 整数高度虽为 0，但正在上升时不能作为地面球拾取。
-	#if ball_z_movement.is_rising():
-		#return ReceiveType.NONE
-
-	return ReceiveType.GROUND_PICKUP
+	return ReceiveType.NONE
 
 
 # ==============================================================================
@@ -238,22 +238,24 @@ func get_receive_type() -> ReceiveType:
 
 func receive_ground_pickup(player: Player) -> void:
 	carrier = player
-	state_machine.change_state(BallState.State.GROUND_CARRY)
+	state_machine.change_state(BallState.State.CARRIED)
 
 
-func receive_air_control(player: Player) -> void:
+func receive_air_catch(player: Player) -> void:
+	# 在 receive_air_catch 里
+	print("before set: ball.carrier=", carrier, " target=", player)
 	carrier = player
-	state_machine.change_state(BallState.State.AIR_CONTROL)
+	state_machine.change_state(BallState.State.CATCH_ALIGNING)
+	print("after change_state: ball.carrier=", carrier, " player.carried_ball=", player.carried_ball)
 
 
-func receive_stomped(player: Player) -> void:
+func receive_stomp(player: Player) -> void:
 	carrier = player
 	state_machine.change_state(BallState.State.STOMPED)
 
 
 func receive_juggle(player: Player) -> void:
 	carrier = player
-	player.receive_juggle()
 	state_machine.change_state(BallState.State.JUGGLE)
 
 
