@@ -1,25 +1,25 @@
 extends PlayerState
 
-const KICK_A_WINDOW_TICK := 5   # 无球踢：0.20s 开启击球窗口
-const KICK_B_RELEASE_TICK := 7  # 持球踢：0.30s 出球
+const KICK_WINDOW_TICK := 5             # 无球踢：0.20s 开启击球窗口
+const KICK_WITH_BALL_RELEASE_TICK := 7  # 持球踢：0.30s 出球
 
 ## 无球踢：逻辑帧 -> BallContactDetector shape_id
-const KICK_A_BALL_SHAPES := {
+const KICK_BALL_SHAPES := {
 	1: 5,  # 0.00s
 	4: 6,  # 0.15s
 	5: 7,  # 0.20s
 }
 
 ## 持球踢：逻辑帧 -> BallContactDetector shape_id
-const KICK_B_BALL_SHAPES := {
+const KICK_WITH_BALL_SHAPES := {
 	1: -1, # 0.00s
 	5: 6,  # 0.20s
 	7: 7,  # 0.30s
 }
-
+## 角色-角色 受击shape_id
 const KICK_PLAYER_SHAPE_ID := 1
 
-var _is_kick_b: bool = false
+var _has_ball: bool = false
 
 
 func enter(_data) -> void:
@@ -36,11 +36,11 @@ func enter(_data) -> void:
 
 func _play_kick_anim() -> void:
 	state_tick = 0
-	_is_kick_b = player.carried_ball != null
-	var kick_anim := &"kick_b" if _is_kick_b else &"kick_a"
+	_has_ball = player.carried_ball != null
+	var kick_anim := &"kick_with_ball" if _has_ball else &"kick"
 	step_anim.play(kick_anim)
 
-	var shape_table := KICK_B_BALL_SHAPES if _is_kick_b else KICK_A_BALL_SHAPES
+	var shape_table := KICK_WITH_BALL_SHAPES if _has_ball else KICK_BALL_SHAPES
 	player.ball_contact_detector.shape_id = shape_table[1]
 
 
@@ -52,18 +52,17 @@ func logic_tick() -> void:
 		return
 
 	# 1. 按逻辑帧切换 BallContactDetector shape_id
-	var shape_table := KICK_B_BALL_SHAPES if _is_kick_b else KICK_A_BALL_SHAPES
+	var shape_table := KICK_WITH_BALL_SHAPES if _has_ball else KICK_BALL_SHAPES
 	if shape_table.has(state_tick):
 		player.ball_contact_detector.shape_id = shape_table[state_tick]
 
 	# 2. 按逻辑帧触发出球 / 开窗
-	if _is_kick_b:
-		if state_tick == KICK_B_RELEASE_TICK and player.carried_ball != null:
+	if _has_ball:
+		if state_tick == KICK_WITH_BALL_RELEASE_TICK and player.carried_ball != null:
 			player.carried_ball.receive_kick(_create_kick_data())
 	else:
-		if state_tick == KICK_A_WINDOW_TICK:
+		if state_tick == KICK_WINDOW_TICK:
 			player.set_pending_ball_launch(_create_kick_data())
-			
 
 	# 3. 动作结束退出
 	if step_anim.is_finished():
