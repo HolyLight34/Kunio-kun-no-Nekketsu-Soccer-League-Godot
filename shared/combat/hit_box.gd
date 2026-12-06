@@ -1,4 +1,3 @@
-
 @tool
 class_name HitBox
 extends Area2D
@@ -10,9 +9,9 @@ extends Area2D
 # 职责：
 # 1. 根据 FC Shape ID 更新 CollisionShape2D。
 # 2. 根据朝向更新 XY 碰撞区域。
-# 3. 在统一逻辑步中主动查询 XY 重叠。
-# 4. 在统一逻辑步中检查 Z 轴重叠。
-# 5. 三轴接触开始和结束时分别发出信号。
+# 3. 在统一逻辑步中主动查询所有 XY 重叠对象。
+# 4. 在统一逻辑步中逐个检查 Z 轴重叠。
+# 5. 三轴接触开始和结束时分别发出信号（支持多目标同时接触）。
 # 6. 在编辑器中显示 HIT Shape 标签和 Z 轴区间。
 #
 # 不负责：
@@ -138,16 +137,8 @@ var _connected_shape: FCShape = null
 var hit_z_bounds: Vector2 = Vector2.ZERO
 
 
-## 当前 XY 重叠的 HurtBox。
-var _target_hurt_box: HitBox = null
-
-
-## 当前已经确认三轴接触的对方对象。
-var _contact_target: Node = null
-
-
-## 当前是否已经建立三轴接触。
-var _is_contacting: bool = false
+## 当前已经确认三轴接触的所有对方对象。
+var _contact_targets: Array[Node] = []
 
 
 # ==============================================================================
@@ -237,13 +228,17 @@ func overlaps_z(
 # 接触状态查询
 # ==============================================================================
 
-## 返回当前是否已经确认三轴接触。
+## 返回当前是否存在至少一个已确认的三轴接触。
 func is_contacting() -> bool:
-	return _is_contacting
+	return not _contact_targets.is_empty()
 
 
 func get_z_bounds() -> Vector2:
+	if shape_library == null or shape_id < 0:
+		return Vector2.ZERO
 	var shape: FCShape = shape_library.get_shape(shape_id)
+	if shape == null:
+		return Vector2.ZERO
 	return FCShapeParser.get_z_bounds(shape)
 
 
@@ -253,54 +248,30 @@ func get_z_bounds() -> Vector2:
 
 ## 每个 FC Logic Tick 调用一次。
 ##
-## 1. 主动查询当前 XY 重叠对象。
-## 2. 更新当前 HurtBox。
-## 3. 检查双方 Z 轴是否重叠。
-## 4. 判断接触开始或结束。
+## 1. 主动查询当前所有 XY 重叠的 HurtBox。
+## 2. 逐个检查双方 Z 轴是否重叠，得到本帧所有成立的三轴接触目标。
+## 3. 与上一帧对比，分别发出 contact_ended / contact_started。
 func logic_tick() -> void:
 	if not monitoring:
 		_clear_target()
 		return
 
-	# 主动获取当前 XY 重叠对象。
-	var next_target := _find_target_hurt_box()
+	var next_targets := _find_contacting_targets()
 
-	# 目标发生变化。
-	if next_target != _target_hurt_box:
-		_end_contact()
-		_target_hurt_box = next_target
+	# 1. 结束已离开或失效的接触
+	for previous_target in _contact_targets.duplicate():
+		if not is_instance_valid(previous_target):
+			_contact_targets.erase(previous_target)
+			continue
+		if not next_targets.has(previous_target):
+			_contact_targets.erase(previous_target)
+			contact_ended.emit(previous_target)
 
-	# 当前没有 XY 重叠对象。
-	if not is_instance_valid(_target_hurt_box):
-		_target_hurt_box = null
-		_end_contact()
-		return
-
-	var target: Node = _target_hurt_box.source
-
-	if not is_instance_valid(target):
-		_clear_target()
-		return
-
-	# 获取双方当前 Z 高度。
-	var source_height: int = source.get_z_height_integer()
-	var target_height: int = target.get_z_height_integer()
-
-	var hurt_z: Vector2 = _target_hurt_box.get_z_bounds()
-
-	# 检查 Z 轴重叠。
-	var overlapping := overlaps_z(
-		source_height,
-		hit_z_bounds,
-		target_height,
-		hurt_z
-	)
-
-	if overlapping:
-		if not _is_contacting:
-			_begin_contact()
-	else:
-		_end_contact()
+	# 2. 建立本帧新增的三轴接触
+	for target in next_targets:
+		if not _contact_targets.has(target):
+			_contact_targets.append(target)
+			contact_started.emit(target)
 
 
 # ==============================================================================
@@ -341,75 +312,54 @@ func query_overlapping_areas() -> Array[Dictionary]:
 	return results
 
 
-## 从主动查询结果中寻找一个有效的 HurtBox。
-func _find_target_hurt_box() -> HitBox:
+## 从主动查询结果中收集所有同时满足 XY 与 Z 轴重叠的对方对象。
+func _find_contacting_targets() -> Array[Node]:
+	var targets: Array[Node] = []
 	var results := query_overlapping_areas()
+	if results.is_empty() or not is_instance_valid(source):
+		return targets
+
+	var source_height: int = source.get_z_height_integer()
 
 	for result in results:
 		var area := result.get("collider") as Area2D
-
-		if not is_instance_valid(area):
-			continue
-
-		if area is not HitBox:
+		if not is_instance_valid(area) or area is not HitBox:
 			continue
 
 		var hurt_box := area as HitBox
+		var target: Node = hurt_box.source
 
-		# 排除自身对象。
-		if hurt_box.source == source:
+		# 排除自身及无效对象。
+		if target == source or not is_instance_valid(target):
 			continue
 
-		if not is_instance_valid(hurt_box.source):
+		var target_height: int = target.get_z_height_integer()
+		var hurt_z: Vector2 = hurt_box.get_z_bounds()
+
+		if not overlaps_z(source_height, hit_z_bounds, target_height, hurt_z):
 			continue
 
-		return hurt_box
+		if not targets.has(target):
+			targets.append(target)
 
-	return null
+	return targets
 
 
 # ==============================================================================
-# 接触开始与结束
+# 接触清除
 # ==============================================================================
 
-## 建立一次新的三轴接触。
-func _begin_contact() -> void:
-	if _is_contacting:
-		return
-
-	if not is_instance_valid(_target_hurt_box):
-		return
-
-	var target: Node = _target_hurt_box.source
-
-	if not is_instance_valid(target):
-		return
-
-	_is_contacting = true
-	_contact_target = target
-
-	contact_started.emit(target)
-
-
-## 结束当前三轴接触。
-func _end_contact() -> void:
-	if not _is_contacting:
-		return
-
-	var previous_target: Node = _contact_target
-
-	# 先清除状态，避免信号回调重入。
-	_is_contacting = false
-	_contact_target = null
-
-	if is_instance_valid(previous_target):
-		contact_ended.emit(previous_target)
-
-
-## 清除当前目标及接触状态。
+## 清除当前所有接触状态。
 func _clear_target() -> void:
-	_end_contact()
-	_target_hurt_box = null
+	if _contact_targets.is_empty():
+		return
+
+	var previous_targets := _contact_targets.duplicate()
+	_contact_targets.clear()
+
+	for previous_target in previous_targets:
+		if is_instance_valid(previous_target):
+			contact_ended.emit(previous_target)
 
 
 # ==============================================================================

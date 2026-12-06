@@ -161,6 +161,7 @@ const BALL_RECEIVE_STATES := {
 		Types.PlayerStateType.RUN,
 		Types.PlayerStateType.DASH,
 		Types.PlayerStateType.JUMP,
+		Types.PlayerStateType.TACKLE,
 		Types.PlayerStateType.LAND,
 		Types.PlayerStateType.BRAKE,
 		Types.PlayerStateType.ORDER,
@@ -172,6 +173,7 @@ const BALL_RECEIVE_STATES := {
 		Types.PlayerStateType.DASH,
 		Types.PlayerStateType.JUMP,
 		Types.PlayerStateType.LAND,
+		Types.PlayerStateType.TACKLE,
 		Types.PlayerStateType.BRAKE,
 		Types.PlayerStateType.ORDER,
 	],
@@ -199,7 +201,28 @@ func can_be_hit() -> bool:
 	return true
 func can_stomp_ball() -> bool:
 	return player_z_movement.is_falling()
+# Player.gd
+#var _pending_kick_data: BallKickData = null
+#
+## 1. 给角色自己的状态用：开启/关闭出球窗口
+#func set_pending_kick_data(data: BallKickData) -> void:
+	#_pending_kick_data = data
+#
+#func clear_pending_kick_data() -> void:
+	#_pending_kick_data = null
+#
+## 2. 给球侧用：取走并立刻清空（防止同一脚踢中两次）
+#func try_consume_kick_data() -> BallKickData:
+	#var data := _pending_kick_data
+	#_pending_kick_data = null
+	#return data
+const STEAL_BALL_STATES := [
+	Types.PlayerStateType.TACKLE,
+]
 
+func can_steal_ball() -> bool:
+	var current_state_id := state_machine.get_current_state_id() as Types.PlayerStateType
+	return current_state_id in STEAL_BALL_STATES
 func on_chest_trap() -> void:
 	state_machine.change_state(Types.PlayerStateType.CHEST_TRAP)
 var input_tick: int = 0

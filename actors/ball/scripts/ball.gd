@@ -30,6 +30,7 @@ enum ReceiveType {
 	AIR_FREE,
 	STATIONARY_FLICK,
 	SHOT_HIT,
+	CARRIED,
 }
 
 const LEFT_GOAL_TARGET := Vector2(64, 192)
@@ -215,6 +216,8 @@ func set_player_interaction_enabled(enabled: bool) -> void:
 ## 根据足球当前状态与高度，判断角色接触时应触发的接球类型。
 func get_receive_type() -> ReceiveType:
 	if carrier != null:
+		if state_machine.is_in_state(BallState.State.CARRIED):
+			return ReceiveType.CARRIED
 		return ReceiveType.NONE
 
 	if state_machine.is_in_state(BallState.State.SHOT): # 比原来的 name == "Shot" 更安全
