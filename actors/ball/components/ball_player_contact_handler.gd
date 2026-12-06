@@ -33,10 +33,16 @@ func _try_handle_player_contact(
 
 	match receive_type:
 		Ball.ReceiveType.SHOT_HIT:
-			if target_player.can_be_hit():
-				target_player.on_ball_hit(_create_strike_data(5))
-				return true
-			return false
+			var attack_data := ball.current_attack_data
+			if attack_data == null or target_player == attack_data.kicker:
+				return false
+			if not target_player.can_be_hit():
+				return false
+			target_player.on_ball_hit(attack_data)
+			attack_data.power = maxi(0, attack_data.power - 8)
+			if target_player.endurance >= attack_data.power:
+				ball.receive_deflect()
+			return true
 
 		Ball.ReceiveType.CARRIED:
 			if target_player.team_id != ball.carrier.team_id and target_player.can_steal_ball():
@@ -68,12 +74,3 @@ func _try_handle_player_contact(
 
 		_:
 			return false
-
-
-func _create_strike_data(damage: int) -> StrikeData:
-	var data := StrikeData.new()
-	data.attacker = ball.carrier
-	data.attack_direction = Vector2.RIGHT
-	data.endurance = 255
-	data.damage = damage
-	return data

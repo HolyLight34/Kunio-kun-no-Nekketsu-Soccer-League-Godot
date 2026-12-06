@@ -47,7 +47,8 @@ func _handle_contact(target_player: Player) -> void:
 		Types.PlayerContactAction.TEAM_UP:
 			pass
 		Types.PlayerContactAction.SLIDE_TACKLE:
-			target_player.resolve_tackle(_create_tackle_data())
+			#target_player.resolve_tackle(_create_tackle_data())
+			pass
 
 
 func _create_strike_data(damage: int) -> StrikeData:
@@ -59,8 +60,8 @@ func _create_strike_data(damage: int) -> StrikeData:
 	return data
 
 
-func _create_tackle_data() -> TackleData:
-	var data := TackleData.new()
-	data.attacker = player
-	data.attack_direction = player.facing_direction
-	return data
+#func _create_tackle_data() -> TackleData:
+	#var data := TackleData.new()
+	#data.attacker = player
+	#data.attack_direction = player.facing_direction
+	#return data

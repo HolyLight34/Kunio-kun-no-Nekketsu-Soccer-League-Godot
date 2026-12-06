@@ -72,8 +72,9 @@ func logic_tick() -> void:
 
 func _create_kick_data() -> BallKickData:
 	var data := BallKickData.new()
-	data.direction = player.facing_direction
+	data.kick_direction = player.facing_direction
 	data.endurance = player.endurance
+	data.kicker = player
 	return data
 
 

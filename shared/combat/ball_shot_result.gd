@@ -32,3 +32,7 @@ var duration_ticks: int = 0
 
 ## 攻击参数。
 var power: int = 0
+## 伤害参数
+var damage: int = 5
+## 击飞z速度
+var knockback_z_velocity: int

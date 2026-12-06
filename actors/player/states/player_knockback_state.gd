@@ -1,14 +1,14 @@
 extends PlayerState
 
 
-func enter(data: StrikeData) -> void:
+func enter(data: KnockbackData) -> void:
 	player.fc_logic_clock.pause()
 	var attack_direction = data.attack_direction
 	if player.facing_direction != attack_direction:
 		step_anim.play(default_anim)
 	else :
 		step_anim.play("hurt_back")
-	player.player_z_movement.jump(4)
+	player.player_z_movement.jump(data.z_velocity)
 	var knockback_direction: Vector2
 	knockback_direction = _calculate_knockback_direction(
 		attack_direction,

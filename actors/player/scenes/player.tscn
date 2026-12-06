@@ -1639,7 +1639,7 @@ _data = {
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5cast"]
 size = Vector2(22, 12)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_bk2cd"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kp4sf"]
 size = Vector2(16, 8)
 
 [node name="Player" type="CharacterBody2D" unique_id=232419937]
@@ -1867,7 +1867,7 @@ shape_id = 1
 facing_left = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FacingRoot/PlayerContactDetector" unique_id=229072069]
-shape = SubResource("RectangleShape2D_bk2cd")
+shape = SubResource("RectangleShape2D_kp4sf")
 
 [node name="PassTargetDetector" type="Area2D" parent="." unique_id=1141697130 node_paths=PackedStringArray("player")]
 collision_layer = 0

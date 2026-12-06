@@ -187,6 +187,12 @@ func on_juggle() -> void:
 	state_machine.change_state(Types.PlayerStateType.JUGGLE)
 func can_be_hit() -> bool:
 	return true
+func on_ball_hit(data: BallAttackData) -> void:
+	endurance -= data.damage
+	state_machine.change_state(
+		Types.PlayerStateType.KNOCKBACK,
+		KnockbackData.create(data.attack_direction,data.knockback_z_velocity)
+	)
 func can_stomp_ball() -> bool:
 	return player_z_movement.is_falling()
 # Player.gd
@@ -453,18 +459,18 @@ func close_player_contact_window() -> void:
 # 17. Strike 处理
 # ==============================================================================
 
-func resolve_tackle(
-	data: TackleData
-) -> void:
-	## 铲球只有在目标正在跑动时，
-	## 才会对角色产生受伤效果。
-	if not state_machine.is_in_state(Types.PlayerStateType.RUN):
-		return
-	release_ball()
-	state_machine.change_state(
-		Types.PlayerStateType.REBOUND,
-		data.attack_direction
-	)
+#func resolve_tackle(
+	#data: TackleData
+#) -> void:
+	### 铲球只有在目标正在跑动时，
+	### 才会对角色产生受伤效果。
+	#if not state_machine.is_in_state(Types.PlayerStateType.RUN):
+		#return
+	#release_ball()
+	#state_machine.change_state(
+		#Types.PlayerStateType.REBOUND,
+		#data.attack_direction
+	#)
 func resolve_strike(
 	data: StrikeData
 ) -> void:

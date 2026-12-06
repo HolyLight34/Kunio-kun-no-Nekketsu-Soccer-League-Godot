@@ -72,7 +72,7 @@ const HEAVY_WET_RED := Color8(56, 180, 204)
 
 ## 当前脚下地面类型（由 SoccerMatch 每帧通过 logic_tick 传入）。
 var current_ground_type: Types.GroundType = Types.GroundType.NORMAL
-
+var current_attack_data: BallAttackData = null
 ## 是否开启与角色的接触交互。
 var player_interaction_enabled: bool = true:
 	set(value):
@@ -236,6 +236,19 @@ func receive_ground_pickup(player: Player) -> void:
 	carrier = player
 	state_machine.change_state(BallState.State.CARRIED)
 
+## 射门被体力扛住时弹开（FC Ball Action $17：反向半圆 8 档角度 + 水平速度 2.0 + VZ 5.0）。
+func receive_deflect() -> void:
+	var reverse_x := -current_attack_data.attack_direction.x
+	if reverse_x == 0.0:
+		reverse_x = 1.0
+
+	var slot := randi() % 8
+	var angle := deg_to_rad(-90.0 + slot * 22.5)
+	var dir := Vector2(cos(angle) * reverse_x, sin(angle))
+
+	ball_horizontal_movement.set_horizontal_velocity(dir * 2.0)
+	ball_z_movement.launch(5.0)
+	state_machine.change_state(BallState.State.FREE)
 
 func receive_air_catch(player: Player) -> void:
 	# 在 receive_air_catch 里
@@ -349,16 +362,7 @@ func _resolve_ball(data: BallData) -> void:
 	ball_z_movement.launch(1)
 
 
-func _create_ball_attack_data(
-	attack_direction: Vector2,
-	power: int,
-	damage: int
-) -> BallAttackData:
-	var data := BallAttackData.new()
-	data.attack_direction = attack_direction
-	data.power = power
-	data.damage = damage
-	return data
+
 
 
 func _update_visual() -> void:
