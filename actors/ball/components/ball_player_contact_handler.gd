@@ -3,23 +3,28 @@ extends Node
 
 
 # ==============================================================================
+# 常量
+# ==============================================================================
+
+## 允许非持球角色在接触时直接出球（凌空射门、头球、抢点传球等）的球类型。
+## 持球状态下的踢球/传球由球的 CARRIED 状态直接向 carrier 消费，不走接触检测。
+const LAUNCHABLE_RECEIVE_TYPES := [
+	Ball.ReceiveType.GROUND_FREE,
+	Ball.ReceiveType.AIR_FREE,
+	Ball.ReceiveType.STATIONARY_FLICK,
+]
+
+
+# ==============================================================================
 # 依赖与接触状态
 # ==============================================================================
 
 ## 负责组装本组件的足球。
-var ball: Ball
+@export var ball: Ball
 
 ## 当前与足球保持接触的所有角色。
 var _contacting_players: Array[Player] = []
 
-
-# ==============================================================================
-# 初始化
-# ==============================================================================
-
-## 由 Ball 统一初始化。
-func initialize(owner_ball: Ball) -> void:
-	ball = owner_ball
 
 
 # ==============================================================================
@@ -71,6 +76,12 @@ func _try_handle_player_contact(
 	target_player: Player,
 	receive_type: Ball.ReceiveType
 ) -> bool:
+	if receive_type in LAUNCHABLE_RECEIVE_TYPES:
+		var launch_data := target_player.try_consume_ball_launch()
+		if launch_data != null:
+			ball.receive_launch(launch_data)
+			return true
+
 	match receive_type:
 		Ball.ReceiveType.SHOT_HIT:
 			if target_player.can_be_hit():
@@ -79,7 +90,7 @@ func _try_handle_player_contact(
 			return false
 
 		Ball.ReceiveType.CARRIED:
-			if target_player.team_id != ball.carrier.team_id and target_player.can_steal_ball():
+			if ball.carrier != null and target_player.team_id != ball.carrier.team_id and target_player.can_steal_ball():
 				ball.receive_ground_pickup(target_player)
 				return true
 			return false

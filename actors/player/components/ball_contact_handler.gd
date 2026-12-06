@@ -81,12 +81,12 @@ func logic_tick() -> void:
 # ==============================================================================
 # 足球接触处理
 # ==============================================================================
-func _try_kick_ball() -> void:
-	_target_ball.resolve_kick(_create_kick_data())
-	pass
-func _try_pass_ball() -> void:
-	_target_ball.resolve_pass(_create_pass_data())
-	pass
+#func _try_kick_ball() -> void:
+	#_target_ball.resolve_kick(_create_kick_data())
+	#pass
+#func _try_pass_ball() -> void:
+	#_target_ball.resolve_pass(_create_pass_data())
+	#pass
 func _process_ball_contact() -> void:
 	if not _target_ball.can_be_received():
 		return
@@ -157,23 +157,23 @@ func _create_ball_data() -> BallData:
 
 	return data
 
-func _create_kick_data() -> KickData:
-	var data := KickData.new()
-	data.direction = player.facing_direction
-	data.endurance = player.endurance
-
-	return data
-func _create_pass_data() -> PassData:
-	var target := (
-		player.pass_target_detector.find_best_target()
-	)
-
-	if target != null:
-		return PassData.from_position(
-			target.get_logical_position()
-		)
-
-	return PassData.from_offset(
-		player.pass_target_detector
-			.get_default_target_offset()
-	)
+#func _create_kick_data() -> KickData:
+	#var data := KickData.new()
+	#data.direction = player.facing_direction
+	#data.endurance = player.endurance
+#
+	#return data
+#func _create_pass_data() -> PassData:
+	#var target := (
+		#player.pass_target_detector.find_best_target()
+	#)
+#
+	#if target != null:
+		#return PassData.from_position(
+			#target.get_logical_position()
+		#)
+#
+	#return PassData.from_offset(
+		#player.pass_target_detector
+			#.get_default_target_offset()
+	#)

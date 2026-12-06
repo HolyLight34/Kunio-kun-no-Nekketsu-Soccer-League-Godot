@@ -68,6 +68,7 @@ func initialize(actor_node: CharacterBody2D) -> void:
 ## 每个对象逻辑步调用一次
 func logic_tick() -> void:
 	if current_state:
+		current_state.state_tick += 1
 		current_state.logic_tick()
 
 ## 切换状态
@@ -94,7 +95,7 @@ func change_state(
 		)
 
 	current_state = target_state
-
+	current_state.state_tick = 0
 	current_state.enter(data)
 
 	Log.info(

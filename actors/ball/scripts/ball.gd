@@ -113,7 +113,6 @@ var action_calculator: BallActionCalculator
 
 func _ready() -> void:
 	state_machine.initialize(self)
-	ball_player_contact_handler.initialize(self)
 	player_contact_detector.contact_started.connect(
 		ball_player_contact_handler._on_contact_started
 	)
@@ -130,12 +129,12 @@ func logic_tick(ground_type: Types.GroundType) -> void:
 	current_ground_type = ground_type
 
 	state_machine.logic_tick()
+	player_contact_detector.logic_tick()
+	ball_player_contact_handler.logic_tick()
 	ball_z_movement.logic_tick(current_ground_type, wetness)
 	ball_horizontal_movement.logic_tick(is_free_on_ground(), current_ground_type, wetness)
 	step_animation_component.logic_tick()
 
-	player_contact_detector.logic_tick()
-	ball_player_contact_handler.logic_tick()
 
 	entity_position_visual_component.update_position(
 		get_logical_position(),
@@ -302,19 +301,19 @@ func apply_y_control(direction: int) -> void:
 	ball_horizontal_movement.apply_air_steering(direction)
 
 
-func resolve_kick(data: KickData) -> void:
+func receive_kick(data: BallKickData) -> void:
 	release_from_carrier()
 	state_machine.change_state(BallState.State.SHOT, data)
 
 
-func resolve_pass(data: PassData) -> void:
+func receive_pass(data: BallPassData) -> void:
 	release_from_carrier()
 
 	var target_position: Vector2
 	match data.target_type:
-		PassData.TargetType.POSITION:
+		BallPassData.TargetType.POSITION:
 			target_position = data.target_position
-		PassData.TargetType.OFFSET:
+		BallPassData.TargetType.OFFSET:
 			var ball_position_integer := FixedPoint.vector_to_integer(get_logical_position())
 			target_position = Vector2(ball_position_integer + data.target_offset)
 
@@ -332,10 +331,11 @@ func resolve_pass(data: PassData) -> void:
 
 	state_machine.change_state(BallState.State.FREE)
 
-
-func resolve_tackle(player: Player) -> void:
-	carrier = player
-
+func receive_launch(data: BallLaunchData) -> void:
+	if data is BallKickData:
+		receive_kick(data)
+	elif data is BallPassData:
+		receive_pass(data)
 
 ## 清除足球累计湿度（仅在已确认会清除湿度的规则中调用）。
 func clear_wetness() -> void:

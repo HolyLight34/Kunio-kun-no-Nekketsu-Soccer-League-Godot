@@ -7,19 +7,16 @@ extends Area2D
 # HitBox
 #
 # 职责：
-# 1. 根据 FC Shape ID 更新 CollisionShape2D。
+# 1. 根据 FC Shape ID 更新 CollisionShape2D（用于实时矩形计算与编辑器/调试显示）。
 # 2. 根据朝向更新 XY 碰撞区域。
-# 3. 在统一逻辑步中主动查询所有 XY 重叠对象。
+# 3. 在统一逻辑步中直接用 Rect2 实时查询所有 XY 重叠对象（无 PhysicsServer2D 延迟）。
 # 4. 在统一逻辑步中逐个检查 Z 轴重叠。
 # 5. 三轴接触开始和结束时分别发出信号（支持多目标同时接触）。
 # 6. 在编辑器中显示 HIT Shape 标签和 Z 轴区间。
-#
-# 不负责：
-# - 判断攻击是否命中。
-# - 计算伤害或体力差。
-# - 处理受伤、接球或球权。
-# - 决定接触后的行为或状态。
 # ==============================================================================
+
+
+const HIT_BOX_GROUP := &"fc_hit_boxes"
 
 
 # ==============================================================================
@@ -146,6 +143,8 @@ var _contact_targets: Array[Node] = []
 # ==============================================================================
 
 func _ready() -> void:
+	if not Engine.is_editor_hint():
+		add_to_group(HIT_BOX_GROUP)
 	_connect_shape()
 	_apply_shape()
 
@@ -205,7 +204,7 @@ func _on_shape_changed() -> void:
 
 
 # ==============================================================================
-# Z 轴判定
+# Z 轴与世界矩形判定
 # ==============================================================================
 
 ## 判断双方的实际 Z 轴区间是否重叠。
@@ -222,6 +221,23 @@ func overlaps_z(
 	var b_max := b_height + b_bounds.y
 
 	return a_min <= b_max and b_min <= a_max
+
+
+## 实时计算当前 HitBox 的世界 XY 矩形（兼容 FacingRoot.scale.x = -1 翻转）。
+func get_world_rect() -> Rect2:
+	if collision_shape == null or collision_shape.shape == null:
+		return Rect2()
+
+	var rect_shape := collision_shape.shape as RectangleShape2D
+	if rect_shape == null:
+		return Rect2()
+
+	var scale_abs := collision_shape.global_scale.abs()
+	var world_size := rect_shape.size * scale_abs
+	return Rect2(
+		collision_shape.global_position - world_size * 0.5,
+		world_size
+	)
 
 
 # ==============================================================================
@@ -247,10 +263,6 @@ func get_z_bounds() -> Vector2:
 # ==============================================================================
 
 ## 每个 FC Logic Tick 调用一次。
-##
-## 1. 主动查询当前所有 XY 重叠的 HurtBox。
-## 2. 逐个检查双方 Z 轴是否重叠，得到本帧所有成立的三轴接触目标。
-## 3. 与上一帧对比，分别发出 contact_ended / contact_started。
 func logic_tick() -> void:
 	if not monitoring:
 		_clear_target()
@@ -275,68 +287,46 @@ func logic_tick() -> void:
 
 
 # ==============================================================================
-# 主动 XY 查询
+# 实时 XY + Z 查询（纯数学 Rect2，0 帧延迟）
 # ==============================================================================
 
-## 查询当前 HitBox 重叠的其他 Area2D。
-##
-## 返回值：
-## 当前物理空间中与本 HitBox 重叠的 Area2D 查询结果。
-func query_overlapping_areas() -> Array[Dictionary]:
-	var results: Array[Dictionary] = []
-
-	if not is_inside_tree():
-		return results
-
-	if collision_shape.shape == null:
-		return results
-
-	var query := PhysicsShapeQueryParameters2D.new()
-
-	query.shape = collision_shape.shape
-	query.transform = collision_shape.global_transform
-	query.collision_mask = collision_mask
-	query.collide_with_areas = true
-	query.collide_with_bodies = false
-
-	# 排除自身。
-	query.exclude = [get_rid()]
-
-	var space_state := get_world_2d().direct_space_state
-
-	results = space_state.intersect_shape(
-		query,
-		32
-	)
-
-	return results
-
-
-## 从主动查询结果中收集所有同时满足 XY 与 Z 轴重叠的对方对象。
 func _find_contacting_targets() -> Array[Node]:
 	var targets: Array[Node] = []
-	var results := query_overlapping_areas()
-	if results.is_empty() or not is_instance_valid(source):
+	if not is_inside_tree() or not is_instance_valid(source):
+		return targets
+
+	var my_rect := get_world_rect()
+	if my_rect.size.x <= 0.0 or my_rect.size.y <= 0.0:
 		return targets
 
 	var source_height: int = source.get_z_height_integer()
 
-	for result in results:
-		var area := result.get("collider") as Area2D
-		if not is_instance_valid(area) or area is not HitBox:
+	for node in get_tree().get_nodes_in_group(HIT_BOX_GROUP):
+		if node == self or node is not HitBox:
 			continue
 
-		var hurt_box := area as HitBox
-		var target: Node = hurt_box.source
+		var other := node as HitBox
+		if not other.monitorable:
+			continue
 
-		# 排除自身及无效对象。
+		# 保持与 Area2D 完全一致的 Layer / Mask 过滤规则。
+		if (other.collision_layer & collision_mask) == 0:
+			continue
+
+		var target: Node = other.source
 		if target == source or not is_instance_valid(target):
 			continue
 
-		var target_height: int = target.get_z_height_integer()
-		var hurt_z: Vector2 = hurt_box.get_z_bounds()
+		var other_rect := other.get_world_rect()
+		if other_rect.size.x <= 0.0 or other_rect.size.y <= 0.0:
+			continue
 
-		if not overlaps_z(source_height, hit_z_bounds, target_height, hurt_z):
+		if not my_rect.intersects(other_rect, true):
+			continue
+
+		var target_height: int = target.get_z_height_integer()
+		var other_z: Vector2 = other.get_z_bounds()
+		if not overlaps_z(source_height, hit_z_bounds, target_height, other_z):
 			continue
 
 		if not targets.has(target):

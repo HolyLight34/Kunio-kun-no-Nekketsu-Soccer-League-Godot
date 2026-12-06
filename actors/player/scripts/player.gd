@@ -202,20 +202,18 @@ func can_be_hit() -> bool:
 func can_stomp_ball() -> bool:
 	return player_z_movement.is_falling()
 # Player.gd
-#var _pending_kick_data: BallKickData = null
-#
-## 1. 给角色自己的状态用：开启/关闭出球窗口
-#func set_pending_kick_data(data: BallKickData) -> void:
-	#_pending_kick_data = data
-#
-#func clear_pending_kick_data() -> void:
-	#_pending_kick_data = null
-#
-## 2. 给球侧用：取走并立刻清空（防止同一脚踢中两次）
-#func try_consume_kick_data() -> BallKickData:
-	#var data := _pending_kick_data
-	#_pending_kick_data = null
-	#return data
+var _pending_ball_launch: BallLaunchData = null
+
+func set_pending_ball_launch(data: BallLaunchData) -> void:
+	_pending_ball_launch = data
+
+func clear_pending_ball_launch() -> void:
+	_pending_ball_launch = null
+
+func try_consume_ball_launch() -> BallLaunchData:
+	var data := _pending_ball_launch
+	_pending_ball_launch = null
+	return data
 const STEAL_BALL_STATES := [
 	Types.PlayerStateType.TACKLE,
 ]
@@ -254,16 +252,17 @@ func logic_tick(ground_type: Types.GroundType) -> void:
 	if curr != tar_state:
 		state_machine.change_state(tar_state)
 	state_machine.logic_tick()
+	ball_contact_detector.logic_tick()
+	player_contact_detector.logic_tick()
+	ball_contact_handler.logic_tick()
+	player_contact_handler.logic_tick()
 	player_z_movement.logic_tick()
 	player_horizontal_movement.logic_tick()
 	step_animation_component.logic_tick()
 	_update_facing(
 		input_component.input_direction.x
 	)
-	ball_contact_detector.logic_tick()
-	player_contact_detector.logic_tick()
-	ball_contact_handler.logic_tick()
-	player_contact_handler.logic_tick()
+	
 	entity_position_visual_component.set_shadow_visible(is_in_air())
 	
 	entity_position_visual_component.update_position(

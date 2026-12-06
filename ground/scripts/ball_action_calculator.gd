@@ -58,7 +58,7 @@ func setup(field_data: BallFieldData) -> void:
 func calculate_shot(
 	ball_position: Vector2,
 	ball_height: float,
-	data: KickData,
+	data: BallKickData,
 	height_threshold: int
 ) -> BallShotResult:
 	var result := BallShotResult.new()

@@ -1,7 +1,7 @@
-class_name PassData
-extends RefCounted
-
-
+# ball_pass_data.gd
+class_name BallPassData
+extends BallLaunchData
+# 只放传球需要的字段...
 enum TargetType {
 	POSITION,
 	OFFSET,
@@ -23,8 +23,8 @@ var target_offset: Vector2i
 
 
 ## 创建“绝对目标位置”传球数据。
-static func from_position(position: Vector2) -> PassData:
-	var data := PassData.new()
+static func from_position(position: Vector2) -> BallPassData:
+	var data := BallPassData.new()
 
 	data.target_type = TargetType.POSITION
 	data.target_position = position
@@ -33,8 +33,8 @@ static func from_position(position: Vector2) -> PassData:
 
 
 ## 创建“相对足球位置偏移”传球数据。
-static func from_offset(offset: Vector2i) -> PassData:
-	var data := PassData.new()
+static func from_offset(offset: Vector2i) -> BallPassData:
+	var data := BallPassData.new()
 
 	data.target_type = TargetType.OFFSET
 	data.target_offset = offset

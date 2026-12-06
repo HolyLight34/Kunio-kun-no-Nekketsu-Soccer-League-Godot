@@ -12,7 +12,8 @@ signal transition_requested(
 )
 var actor: CharacterBody2D
 @export var default_anim: StringName = &""
-
+## 当前状态已执行的逻辑帧数（enter 时为 0，第 1 个 logic_tick 时为 1）。
+var state_tick: int = 0
 var step_anim: StepAnimationComponent:
 	get: return actor.step_animation_component
 

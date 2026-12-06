@@ -194,8 +194,9 @@ animation_player = NodePath("../../AnimationPlayer")
 [node name="BallZMovement" type="Node" parent="Components" unique_id=2046879588]
 script = ExtResource("11_begx4")
 
-[node name="BallPlayerContactHandler" type="Node" parent="Components" unique_id=788719230]
+[node name="BallPlayerContactHandler" type="Node" parent="Components" unique_id=788719230 node_paths=PackedStringArray("ball")]
 script = ExtResource("18_br07o")
+ball = NodePath("../..")
 
 [node name="PlayerContactDetector" type="Area2D" parent="." unique_id=223851057 node_paths=PackedStringArray("source")]
 collision_layer = 32

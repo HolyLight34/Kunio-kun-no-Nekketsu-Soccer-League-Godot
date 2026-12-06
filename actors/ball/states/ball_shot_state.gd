@@ -22,7 +22,7 @@ const TEST_HEIGHT_THRESHOLD: int = 28
 var current_tick: int
 var result: BallShotResult
 const MAX_TICKS: int = 16
-func enter(data: KickData) -> void:
+func enter(data: BallKickData) -> void:
 	current_tick = 0
 	ball.set_player_interaction_enabled(false)
 	# ================================================================
