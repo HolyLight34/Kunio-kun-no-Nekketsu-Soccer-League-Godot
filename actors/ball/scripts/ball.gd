@@ -61,7 +61,7 @@ const HEAVY_WET_RED := Color8(56, 180, 204)
 @onready var ball_z_movement: BallZMovement = $Components/BallZMovement
 @onready var step_animation_component: StepAnimationComponent = $Components/StepAnimationComponent
 @onready var entity_position_visual_component: EntityPositionVisualComponent = $Components/EntityPositionVisualComponent
-@onready var player_contact_detector: HitBox = $PlayerContactDetector
+@onready var player_contact_detector: ContactBox = $PlayerContactDetector
 @onready var ball_player_contact_handler: BallPlayerContactHandler = $Components/BallPlayerContactHandler
 @onready var fc_logic_clock: FCLogicClock = $"../FCLogicClock"
 
@@ -113,12 +113,7 @@ var action_calculator: BallActionCalculator
 
 func _ready() -> void:
 	state_machine.initialize(self)
-	player_contact_detector.contact_started.connect(
-		ball_player_contact_handler._on_contact_started
-	)
-	player_contact_detector.contact_ended.connect(
-		ball_player_contact_handler._on_contact_ended
-	)
+	
 
 
 # ==============================================================================
@@ -129,7 +124,6 @@ func logic_tick(ground_type: Types.GroundType) -> void:
 	current_ground_type = ground_type
 
 	state_machine.logic_tick()
-	player_contact_detector.logic_tick()
 	ball_player_contact_handler.logic_tick()
 	ball_z_movement.logic_tick(current_ground_type, wetness)
 	ball_horizontal_movement.logic_tick(is_free_on_ground(), current_ground_type, wetness)

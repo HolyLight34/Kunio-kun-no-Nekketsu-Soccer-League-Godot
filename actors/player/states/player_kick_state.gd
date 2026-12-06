@@ -62,7 +62,6 @@ func logic_tick() -> void:
 			player.carried_ball.receive_kick(_create_kick_data())
 	else:
 		if state_tick == KICK_A_WINDOW_TICK:
-			player.open_ball_action_window(Types.BallContactAction.KICK)
 			player.set_pending_ball_launch(_create_kick_data())
 			
 
@@ -80,4 +79,4 @@ func _create_kick_data() -> BallKickData:
 
 
 func exit() -> void:
-	player.close_ball_action_window()
+	player.clear_pending_ball_launch()

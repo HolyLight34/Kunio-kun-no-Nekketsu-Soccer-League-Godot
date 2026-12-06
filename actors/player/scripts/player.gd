@@ -49,7 +49,7 @@ func get_team_attack_direction() -> Types.TeamAttackDirection:
 
 @onready var entity_position_visual_component: EntityPositionVisualComponent = $Components/EntityPositionVisualComponent
 
-@onready var ball_contact_detector: HitBox = $FacingRoot/BallContactDetector
+@onready var ball_contact_detector: ContactBox = $FacingRoot/BallContactDetector
 
 @onready var endurance_label: Label = $Label
 
@@ -57,9 +57,8 @@ func get_team_attack_direction() -> Types.TeamAttackDirection:
 
 @onready var player_composite_sprite: PlayerCompositeSprite = $VisualRoot/PlayerCompositeSprite
 
-@onready var ball_contact_handler: BallContactHandler = $Components/BallContactHandler
 @onready var player_contact_handler: PlayerContactHandler = $Components/PlayerContactHandler
-@onready var player_contact_detector: HitBox = $FacingRoot/PlayerContactDetector
+@onready var player_contact_detector: ContactBox = $FacingRoot/PlayerContactDetector
 
 
 # ==============================================================================
@@ -117,20 +116,9 @@ func _initialize_components() -> void:
 		position
 	)
 
-	ball_contact_handler.initialize(self)
-	ball_contact_detector.contact_started.connect(
-		ball_contact_handler._on_contact_started
-	)
-	ball_contact_detector.contact_ended.connect(
-		ball_contact_handler._on_contact_ended
-	)
+	
 	player_contact_handler.initialize(self)
-	player_contact_detector.contact_started.connect(
-		player_contact_handler._on_contact_started
-	)
-	player_contact_detector.contact_ended.connect(
-		player_contact_handler._on_contact_ended
-	)
+	
 	state_machine.initialize(self)
 
 func _physics_process(_delta: float) -> void:
@@ -252,9 +240,6 @@ func logic_tick(ground_type: Types.GroundType) -> void:
 	if curr != tar_state:
 		state_machine.change_state(tar_state)
 	state_machine.logic_tick()
-	ball_contact_detector.logic_tick()
-	player_contact_detector.logic_tick()
-	ball_contact_handler.logic_tick()
 	player_contact_handler.logic_tick()
 	player_z_movement.logic_tick()
 	player_horizontal_movement.logic_tick()
@@ -456,11 +441,6 @@ func _update_pass_search_direction() -> void:
 	
 
 
-func open_ball_action_window(action: Types.BallContactAction) -> void:
-	ball_contact_handler.open_action_window(action)
-
-func close_ball_action_window() -> void:
-	ball_contact_handler.close_action_window()
 
 func open_player_contact_window(action: Types.PlayerContactAction) -> void:
 	player_contact_handler.open_action_window(action)

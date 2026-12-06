@@ -10,7 +10,7 @@ func enter(_data):
 	pass
 
 func exit() -> void:
-	player.close_ball_action_window()
+	player.clear_pending_ball_launch()
 	player.close_player_contact_window()
 	pass
 

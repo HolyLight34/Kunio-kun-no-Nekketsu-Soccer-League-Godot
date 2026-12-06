@@ -16,7 +16,7 @@
 [ext_resource type="Script" uid="uid://b3ep7t8383ev1" path="res://shared/visual/step_animation_component.gd" id="12_d7d46"]
 [ext_resource type="Script" uid="uid://djtmyon3il0b5" path="res://actors/ball/components/ball_horizontal_movement.gd" id="14_1xsu1"]
 [ext_resource type="Script" uid="uid://45555rpu7aeu" path="res://shared/visual/entity_position_visual_component.gd" id="14_h8xgc"]
-[ext_resource type="Script" uid="uid://dvxfjxm76qnxw" path="res://shared/combat/hit_box.gd" id="17_l8wax"]
+[ext_resource type="Script" uid="uid://dvxfjxm76qnxw" path="res://shared/combat/contact_box.gd" id="17_l8wax"]
 [ext_resource type="Resource" uid="uid://1ubmftao2hyg" path="res://shared/combat/fc_shape_library.tres" id="18_6t48i"]
 [ext_resource type="Script" uid="uid://cwslqqmlr68uk" path="res://actors/ball/components/ball_player_contact_handler.gd" id="18_br07o"]
 
@@ -210,5 +210,3 @@ shape_id = 0
 shape = SubResource("RectangleShape2D_a1ng7")
 
 [connection signal="landed" from="Components/BallZMovement" to="." method="_on_ball_z_movement_landed"]
-[connection signal="area_entered" from="PlayerContactDetector" to="PlayerContactDetector" method="_on_area_entered"]
-[connection signal="area_exited" from="PlayerContactDetector" to="PlayerContactDetector" method="_on_area_exited"]

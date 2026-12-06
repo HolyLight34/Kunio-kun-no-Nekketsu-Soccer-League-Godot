@@ -15,6 +15,5 @@ func logic_tick() -> void:
 		request_state(Types.PlayerStateType.LAND)
 	pass
 func exit() -> void:
-	player.close_ball_action_window()
 	player.close_player_contact_window()
 	pass
