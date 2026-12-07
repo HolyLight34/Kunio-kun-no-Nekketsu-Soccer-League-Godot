@@ -32,4 +32,4 @@ func logic_tick() -> void:
 		player.player_horizontal_movement.set_horizontal_velocity(burst)
 
 func exit() -> void:
-	player.close_player_contact_window()
+	pass

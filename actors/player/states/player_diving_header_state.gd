@@ -11,8 +11,6 @@ func enter(_data):
 
 func exit() -> void:
 	player.clear_pending_ball_launch()
-	player.close_player_contact_window()
-	pass
 
 
 func logic_tick() -> void:

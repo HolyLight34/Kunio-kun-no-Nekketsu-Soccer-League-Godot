@@ -6,3 +6,4 @@ var attacker: Player
 var attack_direction: Vector2
 var endurance: int
 var damage: int = 0
+var endurance_bonus: int = 8

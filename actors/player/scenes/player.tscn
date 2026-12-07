@@ -86,7 +86,7 @@ tracks/2/keys = {
 
 [sub_resource type="Animation" id="Animation_jgjso"]
 resource_name = "air_kick"
-length = 1.000001718820818
+length = 0.5500016953514889
 step = 0.016666668
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -95,10 +95,10 @@ tracks/0/path = NodePath("VisualRoot/PlayerCompositeSprite:frame")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.20000002, 0.40000004, 0.55),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.20000002, 0.40000004),
+"transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
-"values": [2, 39, 13, 28]
+"values": [2, 39, 13]
 }
 tracks/1/type = "method"
 tracks/1/imported = false
@@ -107,12 +107,9 @@ tracks/1/path = NodePath(".")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0.2),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [0],
-"method": &"open_player_contact_window"
-}]
+"times": PackedFloat32Array(),
+"transitions": PackedFloat32Array(),
+"values": []
 }
 
 [sub_resource type="Animation" id="Animation_6npms"]
@@ -221,20 +218,6 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
 "values": [28, 9]
-}
-tracks/1/type = "method"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath(".")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [1],
-"method": &"open_player_contact_window"
-}]
 }
 
 [sub_resource type="Animation" id="Animation_pj4mo"]
@@ -367,20 +350,6 @@ tracks/0/keys = {
 "update": 1,
 "values": [18, 3]
 }
-tracks/1/type = "method"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath(".")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [0],
-"method": &"open_player_contact_window"
-}]
-}
 
 [sub_resource type="Animation" id="Animation_jcqi0"]
 resource_name = "down_back"
@@ -431,20 +400,6 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 1,
 "values": [18]
-}
-tracks/1/type = "method"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath(".")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [0],
-"method": &"open_player_contact_window"
-}]
 }
 
 [sub_resource type="Animation" id="Animation_x2bss"]
@@ -727,20 +682,6 @@ tracks/1/keys = {
 "transitions": PackedFloat32Array(),
 "values": []
 }
-tracks/2/type = "method"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath(".")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [0],
-"method": &"open_player_contact_window"
-}]
-}
 
 [sub_resource type="Animation" id="Animation_ay40q"]
 resource_name = "special_dribble2"
@@ -768,20 +709,6 @@ tracks/1/keys = {
 "times": PackedFloat32Array(),
 "transitions": PackedFloat32Array(),
 "values": []
-}
-tracks/2/type = "method"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath(".")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [0],
-"method": &"open_player_contact_window"
-}]
 }
 
 [sub_resource type="Animation" id="Animation_igwkh"]
@@ -816,20 +743,6 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 1,
 "values": [26]
-}
-tracks/1/type = "method"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath(".")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [3],
-"method": &"open_player_contact_window"
-}]
 }
 
 [sub_resource type="Animation" id="Animation_kdubu"]
@@ -968,6 +881,7 @@ default_anim = &"pass"
 [node name="Tackle" type="Node" parent="Components/StateMachine" unique_id=309175364]
 script = ExtResource("17_sgsyk")
 player_state_id = 10
+player_contact_action = 3
 default_anim = &"tackle"
 
 [node name="StationaryFlick" type="Node" parent="Components/StateMachine" unique_id=208771649]
@@ -1006,17 +920,20 @@ player_state_id = 17
 [node name="ElbowStrike" type="Node" parent="Components/StateMachine" unique_id=850088266]
 script = ExtResource("15_wkl3h")
 player_state_id = 8
+player_contact_action = 1
 facing_mode = 1
 default_anim = &"elbow_strike"
 
 [node name="AirKick" type="Node" parent="Components/StateMachine" unique_id=474948466]
 script = ExtResource("21_6npms")
 player_state_id = 18
+player_contact_action = 2
 default_anim = &"air_kick"
 
 [node name="DivingHeader" type="Node" parent="Components/StateMachine" unique_id=1691839296]
 script = ExtResource("22_a2yjh")
 player_state_id = 19
+player_contact_action = 1
 default_anim = &"diving_header"
 
 [node name="Crawl" type="Node" parent="Components/StateMachine" unique_id=506194449]
@@ -1043,6 +960,7 @@ player_state_id = 23
 [node name="BurstAttack" type="Node" parent="Components/StateMachine" unique_id=1146405807]
 script = ExtResource("27_jwexq")
 player_state_id = 24
+player_contact_action = 2
 default_anim = &"burst_attack"
 
 [node name="Order" type="Node" parent="Components/StateMachine" unique_id=288160304]
@@ -1079,8 +997,9 @@ position_target = NodePath("../..")
 visual_pivot = NodePath("../../VisualRoot")
 shadow_sprite = NodePath("../../Shadow")
 
-[node name="PlayerContactHandler" type="Node" parent="Components" unique_id=372940807]
+[node name="PlayerContactHandler" type="Node" parent="Components" unique_id=372940807 node_paths=PackedStringArray("player")]
 script = ExtResource("35_00m30")
+player = NodePath("../..")
 
 [node name="EditorContactShapePreview" type="Node" parent="Components" unique_id=1025908959 node_paths=PackedStringArray("animation_player", "ball_contact_box", "player_contact_box")]
 script = ExtResource("37_kp4sf")
@@ -1099,6 +1018,7 @@ frame = 0
 script = ExtResource("35_q7lff")
 source = NodePath("../..")
 shape_library = ExtResource("36_q7lff")
+shape_id = 1
 facing_left = true
 label_offset = Vector2(15, -14)
 
@@ -1107,6 +1027,7 @@ script = ExtResource("35_q7lff")
 source = NodePath("../..")
 channel = 0
 shape_library = ExtResource("36_q7lff")
+shape_id = 1
 facing_left = true
 label_offset = Vector2(15, -40)
 

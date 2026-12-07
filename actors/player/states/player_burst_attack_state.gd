@@ -21,5 +21,4 @@ func enter(_data) -> void:
 
 
 func exit() -> void:
-	player.close_player_contact_window()
 	pass

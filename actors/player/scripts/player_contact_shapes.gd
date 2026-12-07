@@ -69,7 +69,7 @@ const PLAYER_SHAPES: Dictionary = {
 	&"kick_with_ball": { 1: 1 },
 	&"pass": { 1: 1 },
 	&"pass_with_ball": { 1: 1 },
-	&"air_kick": { 1: -1, 5: 20, 9: -1, 12: 1 },
+	&"air_kick": { 1: -1, 5: 20, 9: -1},
 	&"bicycle_kick": { 1: 1 },
 	&"bicycle_kick_with_ball": { 1: 1 },
 	&"stationary_flick": { 1: 1 },

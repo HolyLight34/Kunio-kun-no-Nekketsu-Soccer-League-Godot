@@ -2,7 +2,7 @@ extends PlayerState
 
 
 func enter(data: KnockbackData) -> void:
-	player.fc_logic_clock.pause()
+	#player.fc_logic_clock.pause()
 	var attack_direction = data.attack_direction
 	if player.facing_direction != attack_direction:
 		step_anim.play(default_anim)

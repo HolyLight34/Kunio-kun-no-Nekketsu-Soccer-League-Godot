@@ -7,6 +7,7 @@ enum FacingMode {
 	LOCK,         # 完全锁定方向，拒绝任何转向（如 Attack 前摇、Shoot、Dash）
 	MANUAL        # 由状态内部逻辑在特定的帧/代码中手动控制转向
 }
+@export var player_contact_action: Types.PlayerContactAction = Types.PlayerContactAction.NONE
 func get_state_id() -> int:
 	return player_state_id
 @export_group("Facing Control")

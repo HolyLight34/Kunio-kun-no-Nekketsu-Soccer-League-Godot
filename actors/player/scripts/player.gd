@@ -116,9 +116,6 @@ func _initialize_components() -> void:
 		position
 	)
 
-	
-	player_contact_handler.initialize(self)
-	
 	state_machine.initialize(self)
 
 func _physics_process(_delta: float) -> void:
@@ -211,11 +208,15 @@ func try_consume_ball_launch() -> BallLaunchData:
 const STEAL_BALL_STATES := [
 	Types.PlayerStateType.TACKLE,
 ]
+func get_player_contact_action() -> Types.PlayerContactAction:
+	var current_state := state_machine.current_state as PlayerState
+	return current_state.player_contact_action
 func _sync_contact_shapes() -> void:
 	var anim_name := step_animation_component.current_anim
-	var anim_tick := step_animation_component.current_tick_count
-	ball_contact_box.shape_id = PlayerContactShapes.get_ball_shape(anim_name, anim_tick)
-	player_contact_box.shape_id = PlayerContactShapes.get_player_shape(anim_name, anim_tick)
+	# 
+	var tick := maxi(1, state_machine.current_state.state_tick)
+	ball_contact_box.shape_id = PlayerContactShapes.get_ball_shape(anim_name, tick)
+	player_contact_box.shape_id = PlayerContactShapes.get_player_shape(anim_name, tick)
 func can_steal_ball() -> bool:
 	var current_state_id := state_machine.get_current_state_id() as Types.PlayerStateType
 	return current_state_id in STEAL_BALL_STATES
@@ -453,64 +454,32 @@ func _update_pass_search_direction() -> void:
 
 
 
-func open_player_contact_window(action: Types.PlayerContactAction) -> void:
-	player_contact_handler.open_action_window(action)
-
-func close_player_contact_window() -> void:
-	player_contact_handler.close_action_window()
-	
 
 # ==============================================================================
 # 17. Strike 处理
 # ==============================================================================
 
-#func resolve_tackle(
-	#data: TackleData
-#) -> void:
-	### 铲球只有在目标正在跑动时，
-	### 才会对角色产生受伤效果。
-	#if not state_machine.is_in_state(Types.PlayerStateType.RUN):
-		#return
-	#release_ball()
-	#state_machine.change_state(
-		#Types.PlayerStateType.REBOUND,
-		#data.attack_direction
-	#)
-func resolve_strike(
-	data: StrikeData
-) -> void:
+func resolve_tackle(attack_direction: Vector2) -> void:
+	if not (state_machine.is_in_state(Types.PlayerStateType.RUN) or state_machine.is_in_state(Types.PlayerStateType.DASH)):
+		return
 	release_ball()
-	# 普通角色攻击受伤规则。
-	if data.endurance + 8 >= endurance:
+	state_machine.change_state(Types.PlayerStateType.REBOUND, attack_direction)
+# player.gd（删掉 resolve_special_attack，只留这一个）
+func resolve_strike(data: StrikeData) -> void:
+	release_ball()
+	if data.endurance + data.endurance_bonus >= endurance:
 		state_machine.change_state(
-			Types.PlayerStateType.KNOCKBACK,data
+			Types.PlayerStateType.KNOCKBACK,
+			KnockbackData.create(data.attack_direction)
 		)
-
 	else:
 		state_machine.change_state(
-			Types.PlayerStateType.REBOUND,data.attack_direction
+			Types.PlayerStateType.REBOUND,
+			data.attack_direction
 		)
-
 		data.attacker.receive_rebound()
 
 	endurance -= data.damage
-func resolve_special_attack(data: StrikeData) -> void:
-	release_ball()
-	# 普通角色攻击受伤规则。
-	if data.endurance + 18 >= endurance:
-		state_machine.change_state(
-			Types.PlayerStateType.KNOCKBACK,data
-		)
-
-	else:
-		state_machine.change_state(
-			Types.PlayerStateType.REBOUND,data.attack_direction
-		)
-
-		data.attacker.receive_rebound()
-
-	endurance -= data.damage
-	pass
 # ==============================================================================
 # Ball_Attack 处理
 # ==============================================================================

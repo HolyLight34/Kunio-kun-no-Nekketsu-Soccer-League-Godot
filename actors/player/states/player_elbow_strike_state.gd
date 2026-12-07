@@ -8,5 +8,4 @@ func logic_tick() -> void:
 	if step_anim.is_finished():
 		request_state(Types.PlayerStateType.IDLE)
 func exit() -> void:
-	player.close_player_contact_window()
 	pass

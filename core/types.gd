@@ -38,9 +38,9 @@ enum BallContactAction {
 }
 
 enum PlayerContactAction {
+	NONE,
 	NORMAL_ATTACK,
 	SPECIAL_ATTACK,
-	TEAM_UP,
 	SLIDE_TACKLE,
 }
 ## 队伍进攻方向。
