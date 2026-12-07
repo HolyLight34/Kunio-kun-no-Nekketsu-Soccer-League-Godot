@@ -117,12 +117,7 @@ p2_button_select={
 
 [layer_names]
 
-2d_physics/layer_1="HurtBox"
-2d_physics/layer_2="Ball"
 2d_physics/layer_3="Player"
-2d_physics/layer_4="BallInteractable"
-2d_physics/layer_5="PlayerContact"
-2d_physics/layer_6="BallContact"
 
 [rendering]
 

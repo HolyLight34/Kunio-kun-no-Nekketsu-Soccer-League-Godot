@@ -49,7 +49,7 @@ func get_team_attack_direction() -> Types.TeamAttackDirection:
 
 @onready var entity_position_visual_component: EntityPositionVisualComponent = $Components/EntityPositionVisualComponent
 
-@onready var ball_contact_detector: ContactBox = $FacingRoot/BallContactDetector
+@onready var ball_contact_box: ContactBox = $FacingRoot/BallContactBox
 
 @onready var endurance_label: Label = $Label
 
@@ -58,7 +58,7 @@ func get_team_attack_direction() -> Types.TeamAttackDirection:
 @onready var player_composite_sprite: PlayerCompositeSprite = $VisualRoot/PlayerCompositeSprite
 
 @onready var player_contact_handler: PlayerContactHandler = $Components/PlayerContactHandler
-@onready var player_contact_detector: ContactBox = $FacingRoot/PlayerContactDetector
+@onready var player_contact_box: ContactBox = $FacingRoot/PlayerContactBox
 
 
 # ==============================================================================
@@ -211,7 +211,11 @@ func try_consume_ball_launch() -> BallLaunchData:
 const STEAL_BALL_STATES := [
 	Types.PlayerStateType.TACKLE,
 ]
-
+func _sync_contact_shapes() -> void:
+	var anim_name := step_animation_component.current_anim
+	var anim_tick := step_animation_component.current_tick_count
+	ball_contact_box.shape_id = PlayerContactShapes.get_ball_shape(anim_name, anim_tick)
+	player_contact_box.shape_id = PlayerContactShapes.get_player_shape(anim_name, anim_tick)
 func can_steal_ball() -> bool:
 	var current_state_id := state_machine.get_current_state_id() as Types.PlayerStateType
 	return current_state_id in STEAL_BALL_STATES
@@ -246,6 +250,7 @@ func logic_tick(ground_type: Types.GroundType) -> void:
 	if curr != tar_state:
 		state_machine.change_state(tar_state)
 	state_machine.logic_tick()
+	_sync_contact_shapes()
 	player_contact_handler.logic_tick()
 	player_z_movement.logic_tick()
 	player_horizontal_movement.logic_tick()

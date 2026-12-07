@@ -61,7 +61,7 @@ const HEAVY_WET_RED := Color8(56, 180, 204)
 @onready var ball_z_movement: BallZMovement = $Components/BallZMovement
 @onready var step_animation_component: StepAnimationComponent = $Components/StepAnimationComponent
 @onready var entity_position_visual_component: EntityPositionVisualComponent = $Components/EntityPositionVisualComponent
-@onready var player_contact_detector: ContactBox = $PlayerContactDetector
+@onready var player_contact_box: ContactBox = $PlayerContactBox
 @onready var ball_player_contact_handler: BallPlayerContactHandler = $Components/BallPlayerContactHandler
 @onready var fc_logic_clock: FCLogicClock = $"../FCLogicClock"
 
@@ -77,8 +77,8 @@ var current_attack_data: BallAttackData = null
 var player_interaction_enabled: bool = true:
 	set(value):
 		player_interaction_enabled = value
-		if is_instance_valid(player_contact_detector):
-			player_contact_detector.set_interaction_enabled(value)
+		if is_instance_valid(player_contact_box):
+			player_contact_box.set_interaction_enabled(value)
 
 ## 当前持球角色（变化时自动同步弹跳开关并广播球权信号）。
 var carrier: Player = null:

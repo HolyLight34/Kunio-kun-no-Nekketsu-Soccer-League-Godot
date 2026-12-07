@@ -40,7 +40,7 @@ tracks/0/keys = {
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("PlayerContactDetector:shape_id")
+tracks/1/path = NodePath("PlayerContactBox:shape_id")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
@@ -68,7 +68,7 @@ tracks/0/keys = {
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("PlayerContactDetector:shape_id")
+tracks/1/path = NodePath("PlayerContactBox:shape_id")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
@@ -110,9 +110,6 @@ shader_parameter/black_color = Color(0, 0, 0, 1)
 shader_parameter/red_color = Color(0, 0, 0, 1)
 
 [sub_resource type="GDScript" id="GDScript_ospjx"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_a1ng7"]
-size = Vector2(16, 12)
 
 [node name="Ball" type="CharacterBody2D" unique_id=630695448]
 collision_layer = 0
@@ -198,15 +195,10 @@ script = ExtResource("11_begx4")
 script = ExtResource("18_br07o")
 ball = NodePath("../..")
 
-[node name="PlayerContactDetector" type="Area2D" parent="." unique_id=223851057 node_paths=PackedStringArray("source")]
-collision_layer = 32
-collision_mask = 32
+[node name="PlayerContactBox" type="Node2D" parent="." unique_id=1278116800 node_paths=PackedStringArray("source")]
 script = ExtResource("17_l8wax")
 source = NodePath("..")
 shape_library = ExtResource("18_6t48i")
 shape_id = 0
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="PlayerContactDetector" unique_id=1112721686]
-shape = SubResource("RectangleShape2D_a1ng7")
 
 [connection signal="landed" from="Components/BallZMovement" to="." method="_on_ball_z_movement_landed"]

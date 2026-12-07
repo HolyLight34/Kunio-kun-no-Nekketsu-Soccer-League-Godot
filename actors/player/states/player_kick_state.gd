@@ -3,14 +3,14 @@ extends PlayerState
 const KICK_WINDOW_TICK := 5             # 无球踢：0.20s 开启击球窗口
 const KICK_WITH_BALL_RELEASE_TICK := 7  # 持球踢：0.30s 出球
 
-## 无球踢：逻辑帧 -> BallContactDetector shape_id
+## 无球踢：逻辑帧 -> BallContactBox shape_id
 const KICK_BALL_SHAPES := {
 	1: 5,  # 0.00s
 	4: 6,  # 0.15s
 	5: 7,  # 0.20s
 }
 
-## 持球踢：逻辑帧 -> BallContactDetector shape_id
+## 持球踢：逻辑帧 -> BallContactBox shape_id
 const KICK_WITH_BALL_SHAPES := {
 	1: -1, # 0.00s
 	5: 6,  # 0.20s
@@ -24,7 +24,7 @@ var _has_ball: bool = false
 
 func enter(_data) -> void:
 	h_move.stop_immediately()
-	player.player_contact_detector.shape_id = KICK_PLAYER_SHAPE_ID
+	player.player_contact_box.shape_id = KICK_PLAYER_SHAPE_ID
 
 	if player.is_in_air():
 		step_anim.play(&"jump", 2)
@@ -41,7 +41,7 @@ func _play_kick_anim() -> void:
 	step_anim.play(kick_anim)
 
 	var shape_table := KICK_WITH_BALL_SHAPES if _has_ball else KICK_BALL_SHAPES
-	player.ball_contact_detector.shape_id = shape_table[1]
+	player.ball_contact_box.shape_id = shape_table[1]
 
 
 func logic_tick() -> void:
@@ -51,10 +51,10 @@ func logic_tick() -> void:
 			_play_kick_anim()
 		return
 
-	# 1. 按逻辑帧切换 BallContactDetector shape_id
+	# 1. 按逻辑帧切换 BallContactBox shape_id
 	var shape_table := KICK_WITH_BALL_SHAPES if _has_ball else KICK_BALL_SHAPES
 	if shape_table.has(state_tick):
-		player.ball_contact_detector.shape_id = shape_table[state_tick]
+		player.ball_contact_box.shape_id = shape_table[state_tick]
 
 	# 2. 按逻辑帧触发出球 / 开窗
 	if _has_ball:

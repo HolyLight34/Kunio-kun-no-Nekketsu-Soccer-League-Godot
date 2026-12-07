@@ -3,13 +3,13 @@ extends PlayerState
 const PASS_WINDOW_TICK := 5             # 无球传球：0.20s 开启触球传球窗口
 const PASS_WITH_BALL_RELEASE_TICK := 5  # 持球传球：0.20s 出球
 
-## 无球传球：逻辑帧 -> BallContactDetector shape_id
+## 无球传球：逻辑帧 -> BallContactBox shape_id
 const PASS_BALL_SHAPES := {
 	1: 22, # 0.00s
 	5: 23, # 0.20s
 }
 
-## 持球传球：逻辑帧 -> BallContactDetector shape_id
+## 持球传球：逻辑帧 -> BallContactBox shape_id
 const PASS_WITH_BALL_SHAPES := {
 	1: -1, # 0.00s（原版 $0A 持球传球起脚期间不触发球接触）
 	5: 23, # 0.20s
@@ -25,18 +25,18 @@ func enter(_data) -> void:
 	h_move.stop_immediately()
 	_has_ball = player.carried_ball != null
 
-	player.player_contact_detector.shape_id = PASS_PLAYER_SHAPE_ID
+	player.player_contact_box.shape_id = PASS_PLAYER_SHAPE_ID
 	var shape_table := PASS_WITH_BALL_SHAPES if _has_ball else PASS_BALL_SHAPES
-	player.ball_contact_detector.shape_id = shape_table[1]
+	player.ball_contact_box.shape_id = shape_table[1]
 
 	step_anim.play(default_anim)
 
 
 func logic_tick() -> void:
-	# 1. 按逻辑帧切换 BallContactDetector shape_id
+	# 1. 按逻辑帧切换 BallContactBox shape_id
 	var shape_table := PASS_WITH_BALL_SHAPES if _has_ball else PASS_BALL_SHAPES
 	if shape_table.has(state_tick):
-		player.ball_contact_detector.shape_id = shape_table[state_tick]
+		player.ball_contact_box.shape_id = shape_table[state_tick]
 
 	# 2. 按逻辑帧触发出球 / 开窗
 	if _has_ball:

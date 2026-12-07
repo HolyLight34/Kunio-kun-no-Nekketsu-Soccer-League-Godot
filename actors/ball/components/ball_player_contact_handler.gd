@@ -16,7 +16,7 @@ func logic_tick() -> void:
 	if receive_type == Ball.ReceiveType.NONE:
 		return
 
-	for target in ball.player_contact_detector.get_contacting_targets():
+	for target in ball.player_contact_box.get_contacting_targets():
 		if target is Player and _try_handle_player_contact(target as Player, receive_type):
 			return
 

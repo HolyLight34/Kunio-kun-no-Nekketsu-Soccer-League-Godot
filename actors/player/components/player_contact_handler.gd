@@ -2,7 +2,7 @@ class_name PlayerContactHandler
 extends Node
 
 
-var player: Player
+@export var player: Player
 var _action_window_active: bool = false
 var current_action: Types.PlayerContactAction
 var _hit_targets: Array[Player] = []
@@ -27,7 +27,7 @@ func logic_tick() -> void:
 	if not _action_window_active:
 		return
 
-	for target in player.player_contact_detector.get_contacting_targets():
+	for target in player.player_contact_box.get_contacting_targets():
 		if target is not Player:
 			continue
 		var target_player := target as Player
