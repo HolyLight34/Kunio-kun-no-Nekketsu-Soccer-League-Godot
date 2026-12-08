@@ -31,11 +31,6 @@ enum PlayerStateType {
 	DASH,
 	DOWNED,
 } 
-enum BallContactAction {
-	KICK,
-	PASS,
-	SLIDE_TACKLE,
-}
 
 enum PlayerContactAction {
 	NONE,

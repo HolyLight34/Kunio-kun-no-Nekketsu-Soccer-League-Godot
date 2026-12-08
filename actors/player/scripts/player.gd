@@ -459,13 +459,12 @@ func _update_pass_search_direction() -> void:
 # 17. Strike 处理
 # ==============================================================================
 
-func resolve_tackle(attack_direction: Vector2) -> void:
+func on_tackled(attack_direction: Vector2) -> void:
 	if not (state_machine.is_in_state(Types.PlayerStateType.RUN) or state_machine.is_in_state(Types.PlayerStateType.DASH)):
 		return
 	release_ball()
 	state_machine.change_state(Types.PlayerStateType.REBOUND, attack_direction)
-# player.gd（删掉 resolve_special_attack，只留这一个）
-func resolve_strike(data: StrikeData) -> void:
+func on_strike(data: StrikeData) -> void:
 	release_ball()
 	if data.endurance + data.endurance_bonus >= endurance:
 		state_machine.change_state(
@@ -477,7 +476,7 @@ func resolve_strike(data: StrikeData) -> void:
 			Types.PlayerStateType.REBOUND,
 			data.attack_direction
 		)
-		data.attacker.receive_rebound()
+		data.attacker.on_rebound()
 
 	endurance -= data.damage
 # ==============================================================================
@@ -494,16 +493,11 @@ func _resolve_ball_attack(
 # ==============================================================================
 # 18. 外部受伤结果接口
 # ==============================================================================
-func receive_juggle() -> void:
-	state_machine.change_state(
-		Types.PlayerStateType.JUGGLE
-	)
-	pass
 ## 让当前角色执行反弹。
 ##
 ## 反弹方向由角色自身当前朝向决定，
 ## 调用方不需要知道具体反弹方向规则。
-func receive_rebound() -> void:
+func on_rebound() -> void:
 	release_ball()
 
 	state_machine.change_state(

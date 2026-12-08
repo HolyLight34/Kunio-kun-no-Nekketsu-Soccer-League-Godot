@@ -41,14 +41,14 @@ func _handle_contact(
 ) -> void:
 	match action:
 		Types.PlayerContactAction.NORMAL_ATTACK:
-			target_player.resolve_strike(_create_strike_data(2, 8))   # 自伤 0，体力加成 +8
+			target_player.on_strike(_create_strike_data(2, 8))   # 自伤 0，体力加成 +8
 
 		Types.PlayerContactAction.SPECIAL_ATTACK:
-			target_player.resolve_strike(_create_strike_data(2, 18))  # 自伤 1，体力加成 +18
+			target_player.on_strike(_create_strike_data(2, 18))  # 自伤 1，体力加成 +18
 			player.endurance -= 1
 
 		Types.PlayerContactAction.SLIDE_TACKLE:
-			target_player.resolve_tackle(player.facing_direction)
+			target_player.on_tackled(player.facing_direction)
 
 
 func _create_strike_data(damage: int, endurance_bonus: int) -> StrikeData:
