@@ -14,5 +14,5 @@ func exit() -> void:
 
 
 func logic_tick() -> void:
-	player.player_horizontal_movement.apply_air_steering(player.input_component.input_direction)
+	player.player_horizontal_movement.apply_air_steering(cmd_ctx.input_direction)
 	pass

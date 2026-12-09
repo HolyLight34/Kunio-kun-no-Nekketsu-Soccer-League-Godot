@@ -7,7 +7,7 @@ var _tick: int = 0
 func enter(_data) -> void:
 	#player.fc_logic_clock.pause()
 	_tick = 0
-	var input_y := player.input_component.input_direction.y
+	var input_y := cmd_ctx.input_direction.y
 	dir = Vector2(player.facing_direction.x, -input_y)
 	player.player_horizontal_movement.set_move_velocity(4, dir)
 	init_speed = player.player_horizontal_movement.get_horizontal_velocity()

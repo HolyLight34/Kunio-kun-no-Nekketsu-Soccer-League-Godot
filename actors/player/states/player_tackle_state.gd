@@ -3,10 +3,10 @@ extends PlayerState
 
 func enter(_data) -> void:
 	step_anim.play(default_anim)
-	if player.input_component.input_direction == Vector2.ZERO:
+	if cmd_ctx.input_direction == Vector2.ZERO:
 		player.player_horizontal_movement.set_horizontal_velocity(5*player.facing_direction)
 	else :
-		player.player_horizontal_movement.set_horizontal_velocity(5*player.input_component.input_direction)
+		player.player_horizontal_movement.set_horizontal_velocity(5*cmd_ctx.input_direction)
 	
 	pass
 func logic_tick() -> void:

@@ -19,7 +19,6 @@ func on_bicycle_kick_flick() -> void:
 	if player.carried_ball:
 		player.carried_ball.receive_bicycle_kick_flick()
 func on_kick_shoot() -> void:
-	
 	var data := BallKickData.new()
 	data.kick_direction = player.facing_direction
 	data.endurance = player.endurance

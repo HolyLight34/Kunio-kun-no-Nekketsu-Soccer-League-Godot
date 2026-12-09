@@ -22,7 +22,7 @@ func handle_command(raw_ctx: Variant) -> bool:
 	# 2. 按球权解析通用空中动作
 	var next_state := _resolve_air_possession_command(ctx)
 	if next_state != -1:
-		request_state(next_state)
+		request_state(next_state, ctx)
 		return true
 
 	return false

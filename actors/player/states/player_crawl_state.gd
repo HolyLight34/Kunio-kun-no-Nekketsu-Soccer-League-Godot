@@ -10,8 +10,8 @@ func exit() -> void:
 
 func logic_tick() -> void:
 	h_move.decelerate(Types.PlayerDecelMode.MODE_1)
-	if player.input_component.input_direction != Vector2.ZERO:
-		if player.input_component.input_direction.x != 0:
+	if cmd_ctx.input_direction != Vector2.ZERO:
+		if cmd_ctx.input_direction.x != 0:
 			request_state(Types.PlayerStateType.CRAWL_HORIZONTAL)
 		else :
 			request_state(Types.PlayerStateType.CRAWL_ROLL)

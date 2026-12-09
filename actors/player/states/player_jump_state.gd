@@ -12,13 +12,13 @@ func enter(_data):
 func exit():
 	pass
 func logic_tick() -> void:
-	h_move.apply_air_steering(player.input_component.input_direction)
+	h_move.apply_air_steering(cmd_ctx.input_direction)
 	pass
 
 
 
 func _is_reverse_direction_pressed() -> bool:
-	var move_dir := player.input_component.input_direction
+	var move_dir := cmd_ctx.input_direction
 	var facing_dir := player.facing_direction
 
 	return (

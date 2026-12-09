@@ -25,3 +25,6 @@ var h_move: PlayerHorizontalMovement:
 
 var z_move: PlayerZMovement:
 	get: return player.player_z_movement
+
+var cmd_ctx: PlayerCommandContext:
+	get: return player.current_command_ctx
