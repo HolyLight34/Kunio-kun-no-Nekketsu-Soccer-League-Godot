@@ -13,7 +13,7 @@ func enter(_data) -> void:
 func logic_tick() -> void:
 	if step_anim.is_finished():
 		if player.is_in_air():
-			request_state(Types.PlayerStateType.JUMP)
+			request_state(Types.PlayerStateType.AIR_RECOVER)
 ## 动画事件：触发倒钩挑球。
 func on_bicycle_kick_flick() -> void:
 	if player.carried_ball:

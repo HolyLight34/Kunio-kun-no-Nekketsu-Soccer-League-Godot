@@ -37,6 +37,7 @@
 [ext_resource type="PackedScene" uid="uid://3raieqvx5gc4" path="res://actors/player/scenes/player_composite_sprite.tscn" id="28_t3a7u"]
 [ext_resource type="Script" uid="uid://b1hl5a2n025hn" path="res://actors/player/states/player_dash_state.gd" id="29_5cast"]
 [ext_resource type="Script" uid="uid://bwrr8adwor574" path="res://actors/player/states/player_downed_state.gd" id="30_kp4sf"]
+[ext_resource type="Script" uid="uid://c0ntnthx3w745" path="res://actors/player/states/player_air_recover_state.gd" id="31_2dk3r"]
 [ext_resource type="Script" uid="uid://ds1ji6g4h6wgo" path="res://actors/player/components/player_contact_handler.gd" id="35_00m30"]
 [ext_resource type="Script" uid="uid://dvxfjxm76qnxw" path="res://shared/combat/contact_box.gd" id="35_q7lff"]
 [ext_resource type="Resource" uid="uid://1ubmftao2hyg" path="res://shared/combat/fc_shape_library.tres" id="36_q7lff"]
@@ -976,6 +977,11 @@ default_anim = &"order"
 script = ExtResource("29_5cast")
 player_state_id = 26
 default_anim = &"dash"
+
+[node name="AirRecover" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=325968643]
+script = ExtResource("31_2dk3r")
+player_state_id = 28
+default_anim = &"jump"
 
 [node name="ForcedHit" type="Node" parent="Components/StateMachine" unique_id=1716432882]
 script = ExtResource("41_hfsm4")

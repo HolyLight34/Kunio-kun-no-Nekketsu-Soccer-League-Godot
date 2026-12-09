@@ -14,4 +14,4 @@ func logic_tick() -> void:
 
 	# 空中播完攻击段：切回 JUMP 普通下落（不再带攻击判定）
 	if step_anim.is_finished():
-		request_state(Types.PlayerStateType.JUMP)
+		request_state(Types.PlayerStateType.AIR_RECOVER)

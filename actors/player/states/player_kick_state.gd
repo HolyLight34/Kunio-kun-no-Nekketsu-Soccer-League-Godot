@@ -40,7 +40,7 @@ func logic_tick() -> void:
 
 	# 动作结束退出
 	if step_anim.is_finished():
-		var next_state := Types.PlayerStateType.JUMP if player.is_in_air() else Types.PlayerStateType.IDLE
+		var next_state := Types.PlayerStateType.AIR_RECOVER if player.is_in_air() else Types.PlayerStateType.IDLE
 		request_state(next_state)
 
 

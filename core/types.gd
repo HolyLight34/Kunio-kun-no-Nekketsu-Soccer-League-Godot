@@ -30,6 +30,7 @@ enum PlayerStateType {
 	ORDER,
 	DASH,
 	DOWNED,
+	AIR_RECOVER,
 } 
 
 enum PlayerContactAction {
