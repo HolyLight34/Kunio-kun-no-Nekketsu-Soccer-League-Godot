@@ -240,16 +240,21 @@ func logic_tick(ground_type: Types.GroundType) -> void:
 	)
 
 	var commands := input_matcher.get_recognized_commands()
-	var dir = frame.input_direction
-	var curr = state_machine.get_current_state_id()
+	var dir := frame.input_direction
 	if not commands.is_empty():
 		print(
 		"Tick=", frame.logic_tick,
 		" commands=", commands
 	)
-	var tar_state := PlayerCommandHandler.resolve_next_state(commands,curr,dir,ball_possession,facing_direction,is_nearest)
-	if curr != tar_state:
-		state_machine.change_state(tar_state)
+	# 【HFSM】打包本帧指令上下文，交由状态机从叶状态向父状态冒泡决策
+	var cmd_ctx := PlayerCommandContext.create(
+		commands,
+		dir,
+		ball_possession,
+		facing_direction,
+		is_nearest
+	)
+	state_machine.dispatch_command(cmd_ctx)
 	state_machine.logic_tick()
 	_sync_contact_shapes()
 	player_contact_handler.logic_tick()
