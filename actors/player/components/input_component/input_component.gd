@@ -192,18 +192,19 @@ func _collect_direction_bits() -> int:
 		direction_bits &= ~VERTICAL_MASK
 
 	return direction_bits
-
+var _input_tick: int = 0
 # ============================================================
 # 输入快照
 # ============================================================
 
 ## 创建当前逻辑 Tick 的输入快照。
-func create_input_frame(logic_tick: int) -> InputFrame:
+func create_input_frame() -> InputFrame:
+	_input_tick += 1
 	_update_move_direction()
 
 	var frame := InputFrame.new()
 
-	frame.logic_tick = logic_tick
+	frame.logic_tick = _input_tick
 	frame.input_direction = input_direction
 
 	# 合并本 Tick 的方向按下事件。

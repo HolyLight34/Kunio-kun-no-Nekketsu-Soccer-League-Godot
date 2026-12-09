@@ -222,24 +222,17 @@ func can_steal_ball() -> bool:
 	return current_state_id in STEAL_BALL_STATES
 func on_chest_trap() -> void:
 	state_machine.change_state(Types.PlayerStateType.CHEST_TRAP)
-var input_tick: int = 0
 var current_command_ctx: PlayerCommandContext = PlayerCommandContext.new()
 func logic_tick(ground_type: Types.GroundType) -> void:
 	_update_environment(ground_type)
-	input_tick += 1
 	 # 1. 获取当前输入快照。
-	var frame := input_component.create_input_frame(input_tick)
+	var frame := input_component.create_input_frame()
 	var nearest_ally := soccer_match.get_nearest_player_to_ball(self)
 	var is_nearest := (nearest_ally == self)
 	input_matcher.process_frame(frame)
 
 	var commands := input_matcher.get_recognized_commands()
 	var dir := frame.input_direction
-	if not commands.is_empty():
-		print(
-		"Tick=", frame.logic_tick,
-		" commands=", commands
-	)
 	# 【HFSM】打包本帧指令上下文，统一供决策冒泡与后续 logic_tick 使用
 	current_command_ctx = PlayerCommandContext.create(
 		commands,
