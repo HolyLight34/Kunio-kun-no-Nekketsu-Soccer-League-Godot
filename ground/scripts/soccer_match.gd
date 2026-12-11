@@ -85,40 +85,60 @@ func _physics_process(_delta: float) -> void:
 		ball.get_ball_velocity()
 	)
 	pass
+var _players: Array[Player] = []
+
+
 func _on_logic_tick() -> void:
-	for child in get_children():
-		if child is Player:
-			var current_player := child as Player
-			var prev_pos := current_player.player_horizontal_movement.get_horizontal_position()
-			var prev_ground := field.get_ground_type_at(
+	# Phase 1：全员行为与移动推进
+	for current_player in _players:
+		var prev_pos := current_player.player_horizontal_movement.get_horizontal_position()
+		var prev_ground := field.get_ground_type_at(
+			current_player.get_horizontal_position_integer()
+		)
+
+		current_player.tick_simulation(prev_ground)
+
+		# 泥地拔腿判定：原本在泥地且陷在地下(Z < 0)，移动后跨出泥地 -> 拉回 XY 并 Z += 2
+		if prev_ground == Types.GroundType.SWAMP and current_player.player_z_movement.is_sunk():
+			var new_ground := field.get_ground_type_at(
 				current_player.get_horizontal_position_integer()
 			)
+			if new_ground != Types.GroundType.SWAMP:
+				current_player.pull_back_from_swamp_edge(prev_pos)
+				current_player.sync_visuals()
 
-			current_player.logic_tick(prev_ground)
+	# Phase 2：全员接触采样（只收集意图，不改状态）
+	var all_intents: Array[ContactIntent] = []
+	for current_player in _players:
+		current_player.collect_contact_intents(all_intents)
 
-			# 泥地拔腿判定：原本在泥地且陷在地下(Z < 0)，移动后跨出泥地 -> 拉回 XY 并 Z += 2
-			if prev_ground == Types.GroundType.SWAMP and current_player.player_z_movement.is_sunk():
-				var new_ground := field.get_ground_type_at(
-					current_player.get_horizontal_position_integer()
-				)
-				if new_ground != Types.GroundType.SWAMP:
-					current_player.pull_back_from_swamp_edge(prev_pos)
+	# Phase 3：洗牌公平仲裁并统一结算
+	if all_intents.size() > 1:
+		all_intents.shuffle()
+	for intent: ContactIntent in all_intents:
+		intent.attacker.player_contact_handler.apply_contact(
+			intent.target,
+			intent.action
+		)
+
+	# Phase 4：全员视觉同步 + 足球推进
+	for current_player in _players:
+		current_player.sync_visuals()
 
 	var ball_ground_type := field.get_ground_type_at(
 		ball.get_horizontal_position_integer()
 	)
 	ball.logic_tick(ball_ground_type)
 
-	
-
-
 
 func _collect_teams() -> void:
+	_players.clear()
 	for child in get_children():
 		if not child is Player:
 			continue
 
 		var current_player := child as Player
+		_players.append(current_player)
 		current_player.soccer_match = self
 		current_player.fc_logic_clock = fc_logic_clock
 		ball.possession_changed.connect(

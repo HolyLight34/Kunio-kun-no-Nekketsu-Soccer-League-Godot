@@ -223,41 +223,43 @@ func can_steal_ball() -> bool:
 func on_chest_trap() -> void:
 	state_machine.change_state(Types.PlayerStateType.CHEST_TRAP)
 var current_command_ctx: PlayerCommandContext = PlayerCommandContext.new()
-func logic_tick(ground_type: Types.GroundType) -> void:
-	_update_environment(ground_type)
-	 # 1. 获取当前输入快照。
+func _build_command_context() -> PlayerCommandContext:
 	var frame := input_component.create_input_frame()
-	var nearest_ally := soccer_match.get_nearest_player_to_ball(self)
-	var is_nearest := (nearest_ally == self)
 	input_matcher.process_frame(frame)
 
 	var commands := input_matcher.get_recognized_commands()
-	var dir := frame.input_direction
-	# 【HFSM】打包本帧指令上下文，统一供决策冒泡与后续 logic_tick 使用
-	current_command_ctx = PlayerCommandContext.create(
+	var nearest_ally := soccer_match.get_nearest_player_to_ball(self)
+	var is_nearest := (nearest_ally == self)
+
+	return PlayerCommandContext.create(
 		commands,
-		dir,
+		frame.input_direction,
 		ball_possession,
 		facing_direction,
 		is_nearest
 	)
-	state_machine.dispatch_command(current_command_ctx)
-	state_machine.logic_tick()
-	_sync_contact_shapes()
-	player_contact_handler.logic_tick()
-	player_z_movement.logic_tick()
-	player_horizontal_movement.logic_tick()
-	step_animation_component.logic_tick()
-	_update_facing(
-		input_component.input_direction.x
-	)
-	
+func sync_visuals() -> void:
 	entity_position_visual_component.set_shadow_visible(is_in_air())
 	
 	entity_position_visual_component.update_position(
 		get_logical_position(),
 		get_z_height()
 	)
+func collect_contact_intents(out_intents: Array[ContactIntent]) -> void:
+	player_contact_handler.collect_intents(out_intents)
+func tick_simulation(ground_type: Types.GroundType) -> void:
+	_update_environment(ground_type)
+	current_command_ctx = _build_command_context()
+	state_machine.dispatch_command(current_command_ctx)
+	state_machine.logic_tick()
+	player_z_movement.logic_tick()
+	player_horizontal_movement.logic_tick()
+	step_animation_component.logic_tick()
+	_update_facing(current_command_ctx.input_direction.x)
+	_sync_contact_shapes()
+	sync_visuals()  # 把最新逻辑 XY 同步到 Player.position，保证 Phase 2 的 ContactBox 坐标是最新的！
+#func logic_tick(ground_type: Types.GroundType) -> void:
+	#player_contact_handler.logic_tick()
 
 
 

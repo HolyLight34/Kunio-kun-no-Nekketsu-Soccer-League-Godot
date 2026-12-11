@@ -7,8 +7,8 @@ extends Node
 var _last_action: Types.PlayerContactAction = Types.PlayerContactAction.NONE
 var _hit_targets: Array[Player] = []
 
-
-func logic_tick() -> void:
+## Phase 2：只扫描并收集攻击意图，不修改任何人的状态
+func collect_intents(out_intents: Array[ContactIntent]) -> void:
 	var action := player.get_player_contact_action()
 	if action != _last_action:
 		_hit_targets.clear()
@@ -27,14 +27,18 @@ func logic_tick() -> void:
 		if _hit_targets.has(target_player):
 			continue
 
-		_handle_contact(target_player, action)
-		_hit_targets.append(target_player)
-
-		# 如果自己被对方体力弹飞进了 REBOUND，立刻停止继续打下一个人
-		if player.get_player_contact_action() != action:
-			return
+		out_intents.append(ContactIntent.create(player, target_player, action))
 
 
+## Phase 3：由裁判洗牌后回调，真正执行命中结算
+func apply_contact(target_player: Player, action: Types.PlayerContactAction) -> void:
+	if player.get_player_contact_action() != action:
+		return
+	if _hit_targets.has(target_player):
+		return
+
+	_handle_contact(target_player, action)
+	_hit_targets.append(target_player)
 func _handle_contact(
 	target_player: Player,
 	action: Types.PlayerContactAction
