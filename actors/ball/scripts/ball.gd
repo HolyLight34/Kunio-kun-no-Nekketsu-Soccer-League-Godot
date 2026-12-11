@@ -124,12 +124,15 @@ func logic_tick(ground_type: Types.GroundType) -> void:
 	current_ground_type = ground_type
 
 	state_machine.logic_tick()
-	ball_player_contact_handler.logic_tick()
 	ball_z_movement.logic_tick(current_ground_type, wetness)
 	ball_horizontal_movement.logic_tick(is_free_on_ground(), current_ground_type, wetness)
 	step_animation_component.logic_tick()
-
-
+	entity_position_visual_component.update_position(
+		get_logical_position(),
+		get_z_height()
+	)
+	ball_player_contact_handler.logic_tick()
+	# 如果刚才接球/踢球改了位置或状态，补刷一次视觉
 	entity_position_visual_component.update_position(
 		get_logical_position(),
 		get_z_height()

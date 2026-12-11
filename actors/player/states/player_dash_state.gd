@@ -2,8 +2,9 @@ extends PlayerState
 
 func enter(_data) -> void:
 	#player.fc_logic_clock.pause()
-	#if cmd_ctx.input_direction.x != 0 and cmd_ctx.input_direction.y == 0:
-		#player.set_facing_direction(cmd_ctx.input_direction)
+	if cmd_ctx.input_direction != Vector2.ZERO:
+		if cmd_ctx.input_direction.x != 0.0:
+			player.set_facing_direction(Vector2(signf(cmd_ctx.input_direction.x), 0.0))
 	step_anim.play(default_anim)
 
 func logic_tick() -> void:

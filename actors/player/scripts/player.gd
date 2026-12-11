@@ -240,7 +240,6 @@ func _build_command_context() -> PlayerCommandContext:
 	)
 func sync_visuals() -> void:
 	entity_position_visual_component.set_shadow_visible(is_in_air())
-	
 	entity_position_visual_component.update_position(
 		get_logical_position(),
 		get_z_height()
@@ -258,8 +257,7 @@ func tick_simulation(ground_type: Types.GroundType) -> void:
 	_update_facing(current_command_ctx.input_direction.x)
 	_sync_contact_shapes()
 	sync_visuals()  # 把最新逻辑 XY 同步到 Player.position，保证 Phase 2 的 ContactBox 坐标是最新的！
-#func logic_tick(ground_type: Types.GroundType) -> void:
-	#player_contact_handler.logic_tick()
+
 
 
 

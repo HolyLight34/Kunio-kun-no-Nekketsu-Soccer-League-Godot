@@ -9,6 +9,7 @@ var player: Player
 
 
 func enter(_data) -> void:
+	#ball.fc_logic_clock.pause()
 	player = ball.carrier
 	if player == null:
 		return

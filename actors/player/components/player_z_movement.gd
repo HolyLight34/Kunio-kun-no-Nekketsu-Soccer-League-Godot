@@ -63,7 +63,7 @@ var is_in_air: bool = false
 ## 非空中状态下的保持高度（如踩球时使用，平时为 0）。
 var _rest_height_raw: int = 0
 
-
+var no_gravity_ticks: int = 0
 # ==============================================================================
 # 公共接口
 # ==============================================================================
@@ -89,8 +89,9 @@ func get_z_velocity_integer() -> int:
 
 
 ## 使角色以指定的初始 Z 速度起跳（如 FC 普通跳跃：jump(4.0)）。
-func jump(initial_velocity: float) -> void:
+func jump(initial_velocity: float, hang_ticks: int = 0) -> void:
 	z_velocity_raw = FixedPoint.to_raw(initial_velocity)
+	no_gravity_ticks = hang_ticks
 	is_in_air = true
 
 
@@ -123,7 +124,10 @@ func update_ground_sink(rise_step: float = 0.0) -> void:
 		z_height_raw -= SINK_STEP_SWAMP_RAW
 		_apply_sink_depth_limit()
 
+var current_gravity_raw: int = GRAVITY_RAW
 
+func set_gravity(value: float) -> void:
+	current_gravity_raw = FixedPoint.to_raw(value)
 # ==============================================================================
 # 逻辑更新
 # ==============================================================================
@@ -137,7 +141,10 @@ func logic_tick() -> void:
 
 	# FC 顺序：先用当前 VZ 更新 Z，再施加重力 VZ -= 0.5。
 	z_height_raw += z_velocity_raw
-	z_velocity_raw -= GRAVITY_RAW
+	if no_gravity_ticks > 0:
+		no_gravity_ticks -= 1
+	else:
+		z_velocity_raw -= GRAVITY_RAW
 
 	# 角色下降并到达落点高度。
 	if z_height_raw < _rest_height_raw and z_velocity_raw < 0:

@@ -15,13 +15,13 @@ script = ExtResource("1_o3ya4")
 
 [node name="Field" type="Node" parent="." unique_id=114049094 node_paths=PackedStringArray("terrain_tile_map")]
 script = ExtResource("3_xo4ca")
-terrain_tile_map = NodePath("FieldLandLightMud")
+terrain_tile_map = NodePath("FieldGrassLightWet")
 
 [node name="FieldGrassLightWet" parent="Field" unique_id=1990060622 instance=ExtResource("2_g7y04")]
-visible = false
 metadata/_edit_lock_ = true
 
 [node name="FieldLandLightMud" parent="Field" unique_id=16292473 instance=ExtResource("4_xo4ca")]
+visible = false
 metadata/_edit_lock_ = true
 
 [node name="FieldSand" parent="Field" unique_id=1633198418 instance=ExtResource("5_tgpp3")]

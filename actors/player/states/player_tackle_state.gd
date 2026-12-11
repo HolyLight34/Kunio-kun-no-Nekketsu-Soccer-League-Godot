@@ -2,6 +2,9 @@ extends PlayerState
 
 
 func enter(_data) -> void:
+	if cmd_ctx.input_direction != Vector2.ZERO:
+		if cmd_ctx.input_direction.x != 0.0:
+			player.set_facing_direction(Vector2(signf(cmd_ctx.input_direction.x), 0.0))
 	step_anim.play(default_anim)
 	if cmd_ctx.input_direction == Vector2.ZERO:
 		player.player_horizontal_movement.set_horizontal_velocity(5*player.facing_direction)

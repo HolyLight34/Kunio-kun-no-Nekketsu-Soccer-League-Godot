@@ -5,7 +5,6 @@ extends EntityState # 继承自你的通用 State
 enum FacingMode {
 	FOLLOW_INPUT, # 自动跟随玩家输入的方向转向（如 Walk, Idle）
 	LOCK,         # 完全锁定方向，拒绝任何转向（如 Attack 前摇、Shoot、Dash）
-	MANUAL        # 由状态内部逻辑在特定的帧/代码中手动控制转向
 }
 @export var player_contact_action: Types.PlayerContactAction = Types.PlayerContactAction.NONE
 func get_state_id() -> int:

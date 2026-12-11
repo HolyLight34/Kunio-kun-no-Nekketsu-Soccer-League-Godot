@@ -51,7 +51,9 @@ func play(
 	current_tick_count = 1
 	_pending_start = true
 	_target_total_ticks = duration_ticks
-
+	if animation_player.has_animation(&"RESET"):
+		animation_player.play(&"RESET")
+		animation_player.advance(0.0)
 	animation_player.play(anim_name)
 	animation_player.seek(0.0, false)
 

@@ -3,6 +3,7 @@ extends PlayerState
 
 func enter(_data):
 	#player.fc_logic_clock.pause()
+	z_move.set_gravity(0.5)
 	step_anim.play(default_anim)
 	if not player.is_in_air():
 		z_move.jump(4)

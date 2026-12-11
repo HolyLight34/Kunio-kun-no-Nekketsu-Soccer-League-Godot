@@ -1,10 +1,11 @@
 extends PlayerState
 
 func enter(_data) -> void:
+	z_move.set_gravity(0.5)
 	step_anim.play(default_anim)
 
 func logic_tick() -> void:
-	h_move.decelerate(Types.PlayerDecelMode.MODE_4)
+	h_move.decelerate(Types.PlayerDecelMode.MODE_3)
 	if step_anim.is_finished():
 		request_state(Types.PlayerStateType.IDLE)
 		return

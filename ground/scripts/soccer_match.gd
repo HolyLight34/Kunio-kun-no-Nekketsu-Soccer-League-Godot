@@ -26,7 +26,7 @@ extends Node
 var ball_action_calculator := BallActionCalculator.new()
 var team1: Array[Player] = []
 var team2: Array[Player] = []
-@onready var player: Player = $Player
+@onready var p1: Player = $Player
 @onready var fc_logic_debugger: Control = $CanvasLayer/FCLogicDebugger
 const SELF_SHORTCUT_DISTANCE := 64 # 原版 $40 短路保护阈值
 ## 查询指定队伍里离球最近的角色（带当前控制玩家本人 < 64 短路保护）。
@@ -79,15 +79,25 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	fc_logic_debugger.set_physics_data(
-		player.get_player_position(),
-		player.get_player_velocity(),
+		p1.get_player_position(),
+		p1.get_player_velocity(),
 		ball.get_ball_position(),
 		ball.get_ball_velocity()
 	)
 	pass
 var _players: Array[Player] = []
 
-
+func _try_pull_back_from_swamp_edge(
+	current_player: Player,
+	prev_pos: Vector2,
+	prev_ground: Types.GroundType
+) -> void:
+	if prev_ground != Types.GroundType.SWAMP or not current_player.player_z_movement.is_sunk():
+		return
+	var new_ground := field.get_ground_type_at(current_player.get_horizontal_position_integer())
+	if new_ground != Types.GroundType.SWAMP:
+		current_player.pull_back_from_swamp_edge(prev_pos)
+		current_player.sync_visuals()
 func _on_logic_tick() -> void:
 	# Phase 1：全员行为与移动推进
 	for current_player in _players:
@@ -98,14 +108,7 @@ func _on_logic_tick() -> void:
 
 		current_player.tick_simulation(prev_ground)
 
-		# 泥地拔腿判定：原本在泥地且陷在地下(Z < 0)，移动后跨出泥地 -> 拉回 XY 并 Z += 2
-		if prev_ground == Types.GroundType.SWAMP and current_player.player_z_movement.is_sunk():
-			var new_ground := field.get_ground_type_at(
-				current_player.get_horizontal_position_integer()
-			)
-			if new_ground != Types.GroundType.SWAMP:
-				current_player.pull_back_from_swamp_edge(prev_pos)
-				current_player.sync_visuals()
+		_try_pull_back_from_swamp_edge(current_player, prev_pos, prev_ground)
 
 	# Phase 2：全员接触采样（只收集意图，不改状态）
 	var all_intents: Array[ContactIntent] = []

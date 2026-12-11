@@ -1,12 +1,13 @@
 extends PlayerState
 
 func enter(_data) -> void:
+	if cmd_ctx.input_direction != Vector2.ZERO:
+		if cmd_ctx.input_direction.x != 0.0:
+			player.set_facing_direction(Vector2(signf(cmd_ctx.input_direction.x), 0.0))
 	h_move.set_move_velocity(
 		3,
 		Vector2(player.facing_direction.x, cmd_ctx.input_direction.y
 		).sign())
-	if cmd_ctx.input_direction.x != 0 and cmd_ctx.input_direction.y == 0:
-		player.set_facing_direction(cmd_ctx.input_direction)
 	step_anim.play(default_anim)
 
 func logic_tick() -> void:
