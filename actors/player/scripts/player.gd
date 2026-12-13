@@ -156,6 +156,7 @@ const BALL_RECEIVE_STATES := {
 		Types.PlayerStateType.LAND,
 		Types.PlayerStateType.BRAKE,
 		Types.PlayerStateType.ORDER,
+		Types.PlayerStateType.AIR_RECOVER
 	],
 	Ball.ReceiveType.AIR_FREE: [
 		Types.PlayerStateType.IDLE,
@@ -167,12 +168,14 @@ const BALL_RECEIVE_STATES := {
 		Types.PlayerStateType.TACKLE,
 		Types.PlayerStateType.BRAKE,
 		Types.PlayerStateType.ORDER,
+		Types.PlayerStateType.AIR_RECOVER
 	],
 	Ball.ReceiveType.STATIONARY_FLICK: [
 		Types.PlayerStateType.WALK,
 		Types.PlayerStateType.RUN,
 		Types.PlayerStateType.DASH,
 		Types.PlayerStateType.JUMP,
+		Types.PlayerStateType.AIR_RECOVER
 	],
 }
 

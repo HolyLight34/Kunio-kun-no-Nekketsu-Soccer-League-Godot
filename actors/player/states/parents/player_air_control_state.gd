@@ -48,7 +48,7 @@ func _resolve_air_possession_command(ctx: PlayerCommandContext) -> int:
 			if ctx.has_command(Types.PlayerCommandType.A_B):
 				return Types.PlayerStateType.PASS
 			if ctx.has_command(Types.PlayerCommandType.A):
-				return Types.PlayerStateType.AIR_KICK
+				return Types.PlayerStateType.FLYING_KICK
 			if ctx.has_command(Types.PlayerCommandType.B):
 				return Types.PlayerStateType.ELBOW_STRIKE
 
