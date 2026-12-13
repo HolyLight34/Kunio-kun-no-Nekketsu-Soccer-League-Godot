@@ -11,6 +11,7 @@ var _gravity_released: bool = false
 
 
 func enter(kick_data: BallKickData) -> void:
+	ball.ball_horizontal_movement.clear_position_sync()
 	_gravity_released = false
 
 	# ================================================================
@@ -43,7 +44,7 @@ func enter(kick_data: BallKickData) -> void:
 	_is_red_ball = shot_result.height_category == BallShotResult.ShotHeightCategory.HIGH_AIR
 
 	ball.current_attack_data = _create_ball_attack_data(
-		kick_data,shot_result
+		kick_data
 	)
 
 	if _is_red_ball:
@@ -86,8 +87,7 @@ func exit() -> void:
 
 
 func _create_ball_attack_data(
-	kick_data: BallKickData,
-	shot_result: BallShotResult,
+	kick_data: BallKickData
 ) -> BallAttackData:
 	var data := BallAttackData.new()
 	data.kicker = kick_data.kicker

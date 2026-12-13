@@ -277,7 +277,7 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id="Animation_jwexq"]
 resource_name = "crawl_horizontal"
-length = 0.30000168231297286
+length = 0.35
 step = 0.016666668
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -308,7 +308,7 @@ tracks/1/keys = {
 
 [sub_resource type="Animation" id="Animation_q7lff"]
 resource_name = "crawl_roll"
-length = 0.30000168231297286
+length = 0.35
 step = 0.016666668
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -325,7 +325,7 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id="Animation_m813y"]
 resource_name = "dash"
-length = 0.30000168231297286
+length = 0.35
 step = 0.016666668
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -409,7 +409,7 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id="Animation_x2bss"]
 resource_name = "hurt_back"
-length = 1.000001718820818
+length = 1.65
 step = 0.016666668
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -477,7 +477,7 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id="Animation_a2yjh"]
 resource_name = "juggle_a"
-length = 0.10000167188216
+length = 0.15
 step = 0.016666668
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -494,7 +494,7 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id="Animation_v7hk2"]
 resource_name = "juggle_b"
-length = 0.10000167188216
+length = 0.15
 step = 0.016666668
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -579,29 +579,15 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id="Animation_f2m0f"]
 resource_name = "moving_flick"
-length = 0.30000168231297286
+length = 0.35000168492067607
 step = 0.016666668
-tracks/0/type = "method"
+tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Components/StateMachine/ActionBusy/MovingFlick")
+tracks/0/path = NodePath("VisualRoot/PlayerCompositeSprite:frame")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0.15),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [],
-"method": &"on_moving_flick_contact"
-}]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("VisualRoot/PlayerCompositeSprite:frame")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
 "times": PackedFloat32Array(0, 0.050000004, 0.15),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
@@ -610,7 +596,7 @@ tracks/1/keys = {
 
 [sub_resource type="Animation" id="Animation_h4eg8"]
 resource_name = "order"
-length = 0.4000016875283793
+length = 0.45
 step = 0.016666668
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -735,7 +721,7 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id="Animation_3lilj"]
 resource_name = "tackle"
-length = 0.4
+length = 1.25
 step = 0.016666668
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -863,6 +849,34 @@ script = ExtResource("17_ptkv0")
 player_state_id = 6
 default_anim = &"land"
 
+[node name="Juggle" type="Node" parent="Components/StateMachine/GroundControl" unique_id=881898648]
+script = ExtResource("20_a2yjh")
+player_state_id = 17
+facing_mode = 1
+
+[node name="Dash" type="Node" parent="Components/StateMachine/GroundControl" unique_id=1042903113]
+script = ExtResource("29_5cast")
+player_state_id = 26
+facing_mode = 1
+default_anim = &"dash"
+
+[node name="Brake" type="Node" parent="Components/StateMachine/GroundControl" unique_id=1404277443]
+script = ExtResource("9_fkbio")
+player_state_id = 3
+facing_mode = 1
+default_anim = &"brake"
+
+[node name="ChestTrap" type="Node" parent="Components/StateMachine/GroundControl" unique_id=1281698851]
+script = ExtResource("16_pj4mo")
+player_state_id = 12
+facing_mode = 1
+
+[node name="Order" type="Node" parent="Components/StateMachine/GroundControl" unique_id=288160304]
+script = ExtResource("28_m813y")
+player_state_id = 25
+facing_mode = 1
+default_anim = &"order"
+
 [node name="AirControl" type="Node" parent="Components/StateMachine" unique_id=1696317146]
 script = ExtResource("39_hfsm2")
 
@@ -874,12 +888,6 @@ default_anim = &"jump"
 
 [node name="ActionBusy" type="Node" parent="Components/StateMachine" unique_id=192568962]
 script = ExtResource("40_hfsm3")
-
-[node name="Brake" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=1404277443]
-script = ExtResource("9_fkbio")
-player_state_id = 3
-facing_mode = 1
-default_anim = &"brake"
 
 [node name="Kick" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=1329134799]
 script = ExtResource("14_ptkv0")
@@ -905,11 +913,6 @@ player_state_id = 11
 facing_mode = 1
 default_anim = &"stationary_flick"
 
-[node name="ChestTrap" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=1281698851]
-script = ExtResource("16_pj4mo")
-player_state_id = 12
-facing_mode = 1
-
 [node name="MovingFlick" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=79259128]
 script = ExtResource("17_f2m0f")
 player_state_id = 13
@@ -919,11 +922,6 @@ default_anim = &"moving_flick"
 [node name="BicycleKick" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=1901457681]
 script = ExtResource("18_6npms")
 player_state_id = 14
-facing_mode = 1
-
-[node name="Juggle" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=881898648]
-script = ExtResource("20_a2yjh")
-player_state_id = 17
 facing_mode = 1
 
 [node name="ElbowStrike" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=850088266]
@@ -976,18 +974,6 @@ player_state_id = 24
 player_contact_action = 2
 facing_mode = 1
 default_anim = &"burst_attack"
-
-[node name="Order" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=288160304]
-script = ExtResource("28_m813y")
-player_state_id = 25
-facing_mode = 1
-default_anim = &"order"
-
-[node name="Dash" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=1042903113]
-script = ExtResource("29_5cast")
-player_state_id = 26
-facing_mode = 1
-default_anim = &"dash"
 
 [node name="AirRecover" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=325968643]
 script = ExtResource("31_2dk3r")
@@ -1055,7 +1041,7 @@ frame = 0
 script = ExtResource("35_q7lff")
 source = NodePath("../..")
 shape_library = ExtResource("36_q7lff")
-shape_id = 1
+shape_id = 4
 facing_left = true
 label_offset = Vector2(15, -14)
 
@@ -1064,7 +1050,7 @@ script = ExtResource("35_q7lff")
 source = NodePath("../..")
 channel = 0
 shape_library = ExtResource("36_q7lff")
-shape_id = 1
+shape_id = 4
 facing_left = true
 label_offset = Vector2(15, -40)
 

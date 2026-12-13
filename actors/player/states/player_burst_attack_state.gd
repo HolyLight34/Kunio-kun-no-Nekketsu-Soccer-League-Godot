@@ -8,19 +8,15 @@ func enter(_data) -> void:
 	if cmd_ctx.input_direction != Vector2.ZERO:
 		if cmd_ctx.input_direction.x != 0.0:
 			player.set_facing_direction(Vector2(signf(dir.x), 0.0))
-	if cmd_ctx.input_direction != Vector2.ZERO:
-		player.player_horizontal_movement.set_move_velocity(6,dir)
-	else :
-		player.player_horizontal_movement.set_move_velocity(6,player.facing_direction)
-	
 	player.player_z_movement.jump(2,4)
 	step_anim.play(default_anim)
 	if cmd_ctx.input_direction != Vector2.ZERO:
-		player.player_horizontal_movement.set_move_velocity(6,dir)
+		player.player_horizontal_movement.set_move_velocity(7,dir)
 	else :
-		player.player_horizontal_movement.set_move_velocity(6,player.facing_direction)
+		player.player_horizontal_movement.set_move_velocity(7,player.facing_direction)
 
 func logic_tick() -> void:
+	h_move.apply_air_steering(cmd_ctx.input_direction)
 	if not _fall_triggered and z_move.is_falling():
 		_fall_triggered = true
 		z_move.set_gravity(1.5)

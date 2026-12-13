@@ -28,9 +28,6 @@ const AIR_STEERING_MAX_SPEED_RAW: int = 896
 ## 低速阶段每次衰减减少的固定速度（1/16 像素）。
 const LOW_SPEED_DECAY_RAW: int = 16
 
-## 持球同步时足球相对角色的 Y 像素偏移。
-const SYNC_Y_PIXEL_OFFSET: int = 1
-
 ## 衰减系数（Q8.8 定点数）。
 const DECAY_COEFFICIENT_1_16_RAW: int = 16  # 1/16
 const DECAY_COEFFICIENT_3_32_RAW: int = 24  # 3/32
@@ -129,28 +126,23 @@ func stop_immediately() -> void:
 # ==============================================================================
 
 ## 同步指定轴的位置（保留原有子像素），并设置后续 Logic Tick 的同步规则。
-func sync_position(
-	position: Vector2i,
-	sync_x: bool = true,
-	sync_y: bool = true
-) -> void:
-	is_syncing_x = sync_x
-	is_syncing_y = sync_y
+func sync_position(position: Vector2i) -> void:
+	is_syncing_x = true
+	sync_position_raw.x = (
+		position.x * FixedPoint.RAW_ONE
+		+ posmod(horizontal_position_raw.x, FixedPoint.RAW_ONE)
+	)
+	horizontal_position_raw.x = sync_position_raw.x
+	sync_y_position(position.y)
 
-	if sync_x:
-		sync_position_raw.x = (
-			position.x * FixedPoint.RAW_ONE
-			+ posmod(horizontal_position_raw.x, FixedPoint.RAW_ONE)
-		)
-		horizontal_position_raw.x = sync_position_raw.x
 
-	if sync_y:
-		sync_position_raw.y = (
-			(position.y + SYNC_Y_PIXEL_OFFSET) * FixedPoint.RAW_ONE
-			+ posmod(horizontal_position_raw.y, FixedPoint.RAW_ONE)
-		)
-		horizontal_position_raw.y = sync_position_raw.y
-
+func sync_y_position(target_y: int) -> void:
+	is_syncing_y = true
+	sync_position_raw.y = (
+		target_y * FixedPoint.RAW_ONE
+		+ posmod(horizontal_position_raw.y, FixedPoint.RAW_ONE)
+	)
+	horizontal_position_raw.y = sync_position_raw.y
 
 ## 取消所有位置同步，恢复 X/Y 正常速度积分。
 func clear_position_sync() -> void:

@@ -2,6 +2,7 @@ extends PlayerState
 
 func enter(_data) -> void:
 	z_move.set_gravity(0.5)
+	h_move.clear_y_velocity()
 	step_anim.play(default_anim)
 
 func logic_tick() -> void:

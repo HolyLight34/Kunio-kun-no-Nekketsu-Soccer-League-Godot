@@ -22,7 +22,10 @@ var _has_ball: bool = false
 
 
 func enter(_data) -> void:
-	h_move.stop_immediately()
+	if player.is_in_air():
+		h_move.stop_immediately()
+	else:
+		h_move.clear_y_velocity()
 	_has_ball = player.carried_ball != null
 
 	player.player_contact_box.shape_id = PASS_PLAYER_SHAPE_ID
@@ -33,6 +36,9 @@ func enter(_data) -> void:
 
 
 func logic_tick() -> void:
+	if not player.is_in_air():
+		h_move.decelerate(Types.PlayerDecelMode.MODE_3)
+
 	# 1. 按逻辑帧切换 BallContactBox shape_id
 	var shape_table := PASS_WITH_BALL_SHAPES if _has_ball else PASS_BALL_SHAPES
 	if shape_table.has(state_tick):

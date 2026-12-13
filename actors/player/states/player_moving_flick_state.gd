@@ -1,22 +1,26 @@
 extends PlayerState
-var flick_executed: bool = false
+
+const FLICK_PREPARE_TICK := 4
+const FLICK_RELEASE_TICK := 5
+const FLICK_PREPARE_OFFSET := Vector3i(-12, -1, 10)
+
 
 func enter(_data) -> void:
-	flick_executed = false
-	player.player_horizontal_movement.stop_immediately()
+	h_move.clear_y_velocity()
 	step_anim.play(default_anim)
-	pass
+
+
 func logic_tick() -> void:
+	h_move.decelerate(Types.PlayerDecelMode.MODE_3)
+
+	if state_tick == FLICK_PREPARE_TICK and player.carried_ball != null:
+		player.carried_ball.set_carry_offset(FLICK_PREPARE_OFFSET)
+	elif state_tick == FLICK_RELEASE_TICK and player.carried_ball != null:
+		player.carried_ball.receive_moving_flick(player)
+
 	if step_anim.is_finished():
 		request_state(Types.PlayerStateType.IDLE)
-func on_moving_flick_contact() -> void:
-	if flick_executed:
-		return
 
-	flick_executed = true
-	var ball := player.carried_ball
-	if ball == null:
-		return
-	ball.receive_moving_flick(player)
+
 func exit() -> void:
 	pass

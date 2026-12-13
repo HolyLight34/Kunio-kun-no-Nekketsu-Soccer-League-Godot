@@ -9,7 +9,7 @@ func enter(attack_direction: Vector2) -> void:
 	step_anim.play(default_anim)
 
 func logic_tick() -> void:
-	h_move.decelerate(Types.PlayerDecelMode.MODE_4)
+	h_move.decelerate(Types.PlayerDecelMode.MODE_6)
 	if step_anim.is_finished():
 		request_state(Types.PlayerStateType.IDLE)
 

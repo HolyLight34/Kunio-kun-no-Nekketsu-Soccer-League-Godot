@@ -279,16 +279,21 @@ func receive_stationary_flick() -> void:
 	stationary_flick_active = true
 	release_from_carrier()
 	ball_horizontal_movement.stop_immediately()
-	ball_z_movement.launch(8)
+	ball_z_movement.launch(7.0 if wetness == Wetness.HEAVY_WET else 8.0)
 	state_machine.change_state(BallState.State.FREE)
+
+
+func set_carry_offset(offset: Vector3i) -> void:
+	if not state_machine.is_in_state(BallState.State.CARRIED):
+		return
+	state_machine.current_state.set_carry_offset(offset)
 
 
 func receive_moving_flick(kicker: Player) -> void:
 	release_from_carrier()
+	state_machine.change_state(BallState.State.FREE)
 	ball_horizontal_movement.set_horizontal_velocity(2.25 * kicker.facing_direction)
-	ball_z_movement.set_z_height(10)
-	ball_z_movement.launch(9)
-
+	ball_z_movement.launch(8.0 if wetness == Wetness.HEAVY_WET else 9.0)
 
 func release_from_carrier() -> void:
 	if carrier == null:
@@ -387,7 +392,7 @@ func _update_wetness(ground_type: Types.GroundType) -> void:
 
 
 func _apply_wetness_shader() -> void:
-	var material := ball_sprite.material as ShaderMaterial
+	var material: = ball_sprite.material as ShaderMaterial
 
 	match wetness:
 		Wetness.DRY:

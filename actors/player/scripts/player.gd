@@ -177,9 +177,15 @@ func can_receive_ball(receive_type: Ball.ReceiveType) -> bool:
 func can_juggle() -> bool:
 	return (state_machine.is_in_state(Types.PlayerStateType.RUN)
 	or state_machine.is_in_state(Types.PlayerStateType.DASH))
+
+
 func on_stomp_ball() -> void:
+	is_stomping_ball = true
 	player_z_movement.set_rest_height(13)
-	pass
+
+func on_stomp_ball_ended() -> void:
+	is_stomping_ball = false
+	player_z_movement.set_rest_height(0)
 func on_juggle() -> void:
 	state_machine.change_state(Types.PlayerStateType.JUGGLE)
 func can_be_hit() -> bool:

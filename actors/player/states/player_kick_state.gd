@@ -7,13 +7,13 @@ var _has_ball: bool = false
 
 
 func enter(_data) -> void:
-	h_move.stop_immediately()
-
 	if player.is_in_air():
+		h_move.stop_immediately()
 		step_anim.play(&"jump", 2)
 		z_move.jump(4)
 		return
 
+	h_move.clear_y_velocity()
 	_play_kick_anim()
 
 
@@ -29,6 +29,10 @@ func logic_tick() -> void:
 			state_tick = 1
 			_play_kick_anim()
 		return
+
+	# 地面踢球按原版 $07/$09 做 MODE_3 惯性减速（空中不减速）
+	if not player.is_in_air():
+		h_move.decelerate(Types.PlayerDecelMode.MODE_3)
 
 	# 按逻辑帧触发出球 / 开窗
 	if _has_ball:

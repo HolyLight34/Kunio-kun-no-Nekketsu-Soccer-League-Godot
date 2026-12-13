@@ -12,7 +12,7 @@ var player: Player
 
 
 func enter(_data) -> void:
-	ball.fc_logic_clock.pause()
+	#ball.fc_logic_clock.pause()
 	player = ball.carrier
 
 	ball.ball_z_movement.launch(
@@ -83,8 +83,8 @@ func logic_tick() -> void:
 	#     Ball Y = Player Y + 1
 	# --------------------------------------------------------------------------
 
-	ball.ball_horizontal_movement.sync_position(
-		player_position,false
+	ball.ball_horizontal_movement.sync_y_position(
+		player_position.y + DEFAULT_SYNC_Y_OFFSET
 	)
 	
 

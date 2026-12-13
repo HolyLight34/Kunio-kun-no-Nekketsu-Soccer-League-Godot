@@ -32,14 +32,18 @@ const DECELERATION_RAW_TABLE: Array = [
 	# NORMAL  PUDDLE  SWAMP  SAND
 	[160, 64,  192, 192], # MODE_1: 滑铲、地面肘击、特殊撞击、趴地左右爬行等（VX/VY 同减）
 	[256, 64,  256, 256], # MODE_2: 反向刹车（先清 VY，只减 VX）
-	[256, 256, 768, 768], # MODE_3: 胸部停球（VX/VY 同减）
-	[192, 128, 768, 768], # MODE_4: 站立/落地/倒地/地面踢传挑喊/受击反弹等（先清 VY，只减 VX）
+	[256, 256, 768, 768], # MODE_3: 胸部停球、落地、地面踢传挑喊等（VX/VY 同减，需清 VY 时在 enter 调 clear_y_velocity）
+	[192, 128, 768, 768], # MODE_4: 站立 Idle（先清 VY，只减 VX）
+	[128, 32,  192, 192], # MODE_5: 受击反弹 Rebound（先清 VY，只减 VX）
+	[256, 16,  256, 256], # MODE_6: 倒地滑行 Downed（先清 VY，只减 VX）
 ]
 
 ## 减速时需要先清零 VY、只对 VX 衰减的模式列表（ROM $9B34）。
 const CLEAR_VY_MODES: Array[Types.PlayerDecelMode] = [
 	Types.PlayerDecelMode.MODE_2,
 	Types.PlayerDecelMode.MODE_4,
+	Types.PlayerDecelMode.MODE_5,
+	Types.PlayerDecelMode.MODE_6,
 ]
 
 
@@ -118,13 +122,17 @@ func halve_y_velocity() -> void:
 	horizontal_velocity_raw.y >>= 1
 
 
+## 清零 Y 轴水平速度，保留 X 轴惯性（ROM $9B34）。
+func clear_y_velocity() -> void:
+	horizontal_velocity_raw.y = 0
+
+
 ## 空中方向微调。
 func apply_air_steering(direction: Vector2) -> void:
-	if direction.is_zero_approx():
-		return
-
-	var steering_delta := direction.normalized() * AIR_STEERING_STEP
-	horizontal_velocity_raw += FixedPoint.vector_to_raw(steering_delta)
+	if not direction.is_zero_approx():
+		var steering_delta := direction.normalized() * AIR_STEERING_STEP
+		horizontal_velocity_raw += FixedPoint.vector_to_raw(steering_delta)
+	clamp_velocity()
 
 
 ## 限制空中水平速度在最大范围内。

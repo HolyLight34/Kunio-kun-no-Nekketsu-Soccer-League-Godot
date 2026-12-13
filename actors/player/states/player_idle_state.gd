@@ -19,9 +19,12 @@ func handle_command(raw_ctx: Variant) -> bool:
 	if ctx == null:
 		return false
 
-	if ctx.is_nearest_to_ball \
-		and ctx.ball_possession == Types.BallPossession.MYSELF \
-		and ctx.has_command(Types.PlayerCommandType.A_B):
+	if (
+		ctx.is_nearest_to_ball
+		and ctx.ball_possession == Types.BallPossession.MYSELF
+		and not player.is_stomping_ball
+		and ctx.has_command(Types.PlayerCommandType.A_B)
+	):
 		request_state(Types.PlayerStateType.STATIONARY_FLICK)
 		return true
 

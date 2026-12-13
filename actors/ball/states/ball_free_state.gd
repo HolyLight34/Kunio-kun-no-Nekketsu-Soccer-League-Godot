@@ -1,10 +1,10 @@
 extends BallState
 
 func enter(_data) -> void:
+	ball.ball_horizontal_movement.clear_position_sync()
 	step_anim.play(default_anim)
 	z_move.gravity_enabled = true
 	ball.release_from_carrier()
-	pass
 	
 
 
