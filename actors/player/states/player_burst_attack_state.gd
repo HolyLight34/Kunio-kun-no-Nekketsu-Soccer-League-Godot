@@ -20,7 +20,7 @@ func logic_tick() -> void:
 	if not _fall_triggered and z_move.is_falling():
 		_fall_triggered = true
 		z_move.set_gravity(1.5)
-		h_move.set_horizontal_velocity(h_move.get_horizontal_velocity() * 0.5)
+		h_move.halve_velocity()
 	if not player.is_in_air():
 		request_state(Types.PlayerStateType.LAND)
 func exit() -> void:

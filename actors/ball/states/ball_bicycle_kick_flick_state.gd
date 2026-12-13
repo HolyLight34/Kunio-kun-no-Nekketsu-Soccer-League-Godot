@@ -62,7 +62,7 @@ const BICYCLE_KICK_FLICK_OFFSET := Vector3i(
 
 
 func enter(_data) -> void:
-	ball.ball_z_movement.gravity_enabled = false
+	ball.ball_z_movement.gravity_enabled = true
 
 	_initialize_action_14()
 
@@ -72,14 +72,9 @@ func exit() -> void:
 
 
 func logic_tick() -> void:
-	# $14初始化完成后的后续逻辑，由足球水平运动和Z轴运动组件负责：
-	#
-	# 1. 使用当前VX/VY/VZ更新位置。
-	# 2. 对VZ应用重力。
-	# 3. 执行普通足球地面和负Z处理。
-	#
-	# 不要在这里再次执行_initialize_action_14()。
-	pass
+	if ball.carrier == null:
+		request_state(State.FREE)
+		return
 
 
 ## FC足球动作$14首次初始化。
@@ -219,7 +214,9 @@ func _initialize_action_14() -> void:
 
 	var trial_vx_raw: int = player_vx_raw
 	var trial_vy_raw: int = player_vy_raw
-	var trial_vz_raw: int = TRIAL_Z_VELOCITY_RAW
+	var trial_vz_raw: int = _wrap_signed16(
+		FixedPoint.to_raw(player.get_z_velocity())
+	)
 
 
 	# ==================================================
@@ -339,41 +336,6 @@ func _initialize_action_14() -> void:
 
 	z_movement.z_height_raw = restored_z_raw
 	z_movement.z_velocity_raw = new_vz_raw
-
-	# ==================================================
-	# 14. 调试输出
-	# ==================================================
-	print(
-	"INITIALIZED VELOCITY RAW: ",
-	Vector3i(
-		new_vx_raw,
-		new_vy_raw,
-		new_vz_raw
-	)
-)
-
-	print(
-	"RESTORED POSITION RAW: ",
-	Vector3i(
-		restored_x_raw,
-		restored_y_raw,
-		restored_z_raw
-	)
-)
-
-	print(
-	"EXPECTED AFTER COMMON PHYSICS: ",
-	Vector3(
-		float(restored_x_raw + new_vx_raw) / RAW_ONE,
-		float(restored_y_raw + new_vy_raw) / RAW_ONE,
-		float(restored_z_raw + new_vz_raw) / RAW_ONE
-	)
-)
-
-	print(
-	"EXPECTED VZ AFTER GRAVITY: ",
-	float(new_vz_raw - GRAVITY_RAW) / RAW_ONE
-)
 
 
 ## 根据角色水平朝向取得实际携带偏移。

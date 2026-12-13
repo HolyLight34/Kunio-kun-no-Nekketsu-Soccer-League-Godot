@@ -18,10 +18,15 @@ const BALL_SHAPES: Dictionary = {
 	# 踢球 / 传球 / 挑球 / 倒钩
 	&"kick": { 1: 5, 4: 6, 5: 7 },
 	&"kick_with_ball": { 1: -1, 5: 6, 7: 7 },
+	&"air_kick": { 1: -1, 3: 5, 6: 6, 7: 7 },       # $33：步1~2关，步3~5用5，步6用6，步7~13用7
+	&"air_kick_with_ball": { 1: -1 },                # $37：持球空中踢全程关闭，到帧直接出球
 	&"pass": { 1: 22, 5: 23 },
 	&"pass_with_ball": { 1: -1, 5: 23 },
-	&"air_kick": { 1: -1, 12: 1 },
-	&"bicycle_kick": { 1: 1 },
+	&"air_header": { 1: -1, 2: 8, 9: 9 },            # $34/$35：步1关，步2~8用8，步9~12用9
+	&"air_header_with_ball": { 1: -1 },              # $3A：持球高位空中头传全程 -1
+	&"air_pass_with_ball": { 1: -1 },                # $39：持球低位空中脚传全程 -1
+	&"flying_kick": { 1: -1, 12: 1 },
+	&"bicycle_kick": { 1: -1, 3: 10, 7: 11, 8: 12, 10: 13, 12: 14, 13: -1 }, # $32 ($40)
 	&"bicycle_kick_with_ball": { 1: -1 },
 	&"stationary_flick": { 1: 1 },
 	&"moving_flick": { 1: -1 },
@@ -67,9 +72,14 @@ const PLAYER_SHAPES: Dictionary = {
 	# 踢球 / 传球 / 挑球 / 倒钩
 	&"kick": { 1: 1 },
 	&"kick_with_ball": { 1: 1 },
+	&"air_kick": { 1: 1 },
+	&"air_kick_with_ball": { 1: 1 },
 	&"pass": { 1: 1 },
 	&"pass_with_ball": { 1: 1 },
-	&"air_kick": { 1: -1, 5: 20, 9: -1},
+	&"air_header": { 1: 1 },
+	&"air_header_with_ball": { 1: 1 },
+	&"air_pass_with_ball": { 1: 1 },
+	&"flying_kick": { 1: -1, 5: 20, 9: -1},
 	&"bicycle_kick": { 1: 1 },
 	&"bicycle_kick_with_ball": { 1: 1 },
 	&"stationary_flick": { 1: 1 },

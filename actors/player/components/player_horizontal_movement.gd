@@ -121,6 +121,9 @@ func set_move_velocity(
 func halve_y_velocity() -> void:
 	horizontal_velocity_raw.y >>= 1
 
+func halve_velocity() -> void:
+	horizontal_velocity_raw.x >>= 1
+	horizontal_velocity_raw.y >>= 1
 
 ## 清零 Y 轴水平速度，保留 X 轴惯性（ROM $9B34）。
 func clear_y_velocity() -> void:

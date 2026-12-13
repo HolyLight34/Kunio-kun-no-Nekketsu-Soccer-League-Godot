@@ -1,45 +1,57 @@
 extends PlayerState
 
-const KICK_WINDOW_TICK := 5             # 无球踢：0.20s 开启击球窗口
-const KICK_WITH_BALL_RELEASE_TICK := 7  # 持球踢：0.30s 出球
+const GROUND_KICK_WINDOW_TICK := 5
+const GROUND_KICK_RELEASE_TICK := 7
+const AIR_KICK_WINDOW_TICK := 7         # 空中脚踢 $33：多 2 步起跳前摇
+const AIR_KICK_RELEASE_TICK := 9        # 空中持球脚踢 $37：步 9 出球
+const AIR_HEADER_WINDOW_TICK := 6       # 空中无球头球射门 $34：步 2 开启 shape 8（想顶出帧再击球可改 9）
+const AIR_HEADER_RELEASE_TICK := 9      # 空中持球头球射门 $38：步 9 出球
 
 var _has_ball: bool = false
+var _is_air: bool = false
+var _window_tick: int = GROUND_KICK_WINDOW_TICK
+var _release_tick: int = GROUND_KICK_RELEASE_TICK
 
 
 func enter(_data) -> void:
-	if player.is_in_air():
-		h_move.stop_immediately()
-		step_anim.play(&"jump", 2)
-		z_move.jump(4)
-		return
-
-	h_move.clear_y_velocity()
-	_play_kick_anim()
-
-
-func _play_kick_anim() -> void:
+	player.fc_logic_clock.pause()
 	_has_ball = player.carried_ball != null
-	step_anim.play(&"kick_with_ball" if _has_ball else &"kick")
+	_is_air = player.is_in_air()
+
+	if _is_air:
+		h_move.halve_velocity()
+		z_move.jump(4.0)
+		if cmd_ctx.input_direction == Vector2.ZERO:
+			_window_tick = AIR_KICK_WINDOW_TICK
+			_release_tick = AIR_KICK_RELEASE_TICK
+			step_anim.play(&"air_kick_with_ball" if _has_ball else &"air_kick")
+		else:
+			_window_tick = AIR_HEADER_WINDOW_TICK
+			_release_tick = AIR_HEADER_RELEASE_TICK
+			step_anim.play(&"air_header_with_ball" if _has_ball else &"air_header")
+	else:
+		_window_tick = GROUND_KICK_WINDOW_TICK
+		_release_tick = GROUND_KICK_RELEASE_TICK
+		h_move.clear_y_velocity()
+		step_anim.play(&"kick_with_ball" if _has_ball else &"kick")
 
 
 func logic_tick() -> void:
-	# 空中起脚前的过渡跳帧
-	if step_anim.current_anim == &"jump":
-		if step_anim.is_finished():
-			state_tick = 1
-			_play_kick_anim()
-		return
-
-	# 地面踢球按原版 $07/$09 做 MODE_3 惯性减速（空中不减速）
-	if not player.is_in_air():
+	if _is_air:
+		h_move.apply_air_steering(cmd_ctx.input_direction)
+		if not player.is_in_air():
+			request_state(Types.PlayerStateType.LAND)
+			return
+	else:
+		# 地面踢球按原版 $07/$09 做 MODE_3 惯性减速
 		h_move.decelerate(Types.PlayerDecelMode.MODE_3)
 
 	# 按逻辑帧触发出球 / 开窗
 	if _has_ball:
-		if state_tick == KICK_WITH_BALL_RELEASE_TICK and player.carried_ball != null:
+		if state_tick == _release_tick and player.carried_ball != null:
 			player.carried_ball.receive_kick(_create_kick_data())
 	else:
-		if state_tick == KICK_WINDOW_TICK:
+		if state_tick == _window_tick:
 			player.set_pending_ball_launch(_create_kick_data())
 
 	# 动作结束退出

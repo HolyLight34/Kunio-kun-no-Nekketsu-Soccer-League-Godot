@@ -188,6 +188,12 @@ func can_juggle() -> bool:
 	or state_machine.is_in_state(Types.PlayerStateType.DASH))
 
 
+func can_bicycle_kick_capture() -> bool:
+	if not state_machine.is_in_state(Types.PlayerStateType.BICYCLE_KICK):
+		return false
+	return carried_ball == null and state_machine.current_state.state_tick < 10
+
+
 func on_juggle() -> void:
 	state_machine.change_state(Types.PlayerStateType.JUGGLE)
 func can_be_hit() -> bool:

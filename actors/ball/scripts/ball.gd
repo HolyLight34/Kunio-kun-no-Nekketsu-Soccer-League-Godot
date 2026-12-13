@@ -287,6 +287,11 @@ func receive_bicycle_kick_flick() -> void:
 	state_machine.change_state(BallState.State.BICYCLE_KICK_FLICK)
 
 
+func receive_bicycle_kick_capture(player: Player) -> void:
+	carrier = player
+	state_machine.change_state(BallState.State.BICYCLE_KICK_FLICK)
+
+
 func receive_stationary_flick() -> void:
 	stationary_flick_active = true
 	release_from_carrier()

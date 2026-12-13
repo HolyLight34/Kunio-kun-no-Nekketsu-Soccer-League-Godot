@@ -90,7 +90,7 @@ tracks/2/keys = {
 }
 
 [sub_resource type="Animation" id="Animation_2dk3r"]
-resource_name = "air_pass"
+resource_name = "air_header"
 length = 0.7000017031745985
 step = 0.016666668
 tracks/0/type = "value"
@@ -106,9 +106,73 @@ tracks/0/keys = {
 "values": [28, 7, 8]
 }
 
+[sub_resource type="Animation" id="Animation_76pkh"]
+resource_name = "air_header_with_ball"
+length = 0.75
+step = 0.016666668
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("VisualRoot/PlayerCompositeSprite:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.40000004),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [28, 7, 8]
+}
+
+[sub_resource type="Animation" id="Animation_nuex8"]
+resource_name = "air_kick"
+length = 0.65
+step = 0.016666668
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("VisualRoot/PlayerCompositeSprite:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.10000001, 0.25, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [27, 35, 36, 37]
+}
+
+[sub_resource type="Animation" id="Animation_rqyoc"]
+resource_name = "air_kick_with_ball"
+length = 0.6
+step = 0.016666668
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("VisualRoot/PlayerCompositeSprite:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.10000001, 0.25, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [28, 35, 36, 38]
+}
+
 [sub_resource type="Animation" id="Animation_lmin1"]
 resource_name = "air_pass_with_ball"
+length = 0.5000016927437857
 step = 0.016666668
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("VisualRoot/PlayerCompositeSprite:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.10000001),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [28, 15]
+}
 
 [sub_resource type="Animation" id="Animation_6npms"]
 resource_name = "bicycle_kick"
@@ -166,23 +230,6 @@ tracks/1/keys = {
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [Vector2(-1, 1), Vector2(1, 1)]
-}
-tracks/2/type = "method"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath("Components/StateMachine/ActionBusy/BicycleKick")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
-"times": PackedFloat32Array(0, 0.4),
-"transitions": PackedFloat32Array(1, 1),
-"values": [{
-"args": [],
-"method": &"on_bicycle_kick_flick"
-}, {
-"args": [],
-"method": &"on_kick_shoot"
-}]
 }
 
 [sub_resource type="Animation" id="Animation_3lvlc"]
@@ -778,7 +825,10 @@ tracks/0/keys = {
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_tg3sl"]
 _data = {
 &"RESET": SubResource("Animation_0hol4"),
-&"air_pass": SubResource("Animation_2dk3r"),
+&"air_header": SubResource("Animation_2dk3r"),
+&"air_header_with_ball": SubResource("Animation_76pkh"),
+&"air_kick": SubResource("Animation_nuex8"),
+&"air_kick_with_ball": SubResource("Animation_rqyoc"),
 &"air_pass_with_ball": SubResource("Animation_lmin1"),
 &"bicycle_kick": SubResource("Animation_6npms"),
 &"bicycle_kick_with_ball": SubResource("Animation_t3a7u"),
@@ -1064,7 +1114,6 @@ frame = 0
 script = ExtResource("35_q7lff")
 source = NodePath("../..")
 shape_library = ExtResource("36_q7lff")
-shape_id = 1
 facing_left = true
 label_offset = Vector2(15, -14)
 

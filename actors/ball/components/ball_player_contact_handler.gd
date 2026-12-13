@@ -30,6 +30,9 @@ func _try_handle_player_contact(
 		if launch_data != null:
 			ball.receive_launch(launch_data)
 			return true
+		if target_player.can_bicycle_kick_capture():
+			ball.receive_bicycle_kick_capture(target_player)
+			return true
 
 	match receive_type:
 		Ball.ReceiveType.SHOT_HIT:

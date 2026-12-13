@@ -6,6 +6,7 @@ const X_CORRECTION_SPEED := 0.5
 
 
 var player: Player
+var _last_player_vz: float = 0.0
 
 
 func enter(_data) -> void:
@@ -14,8 +15,9 @@ func enter(_data) -> void:
 	if player == null:
 		return
 
+	_last_player_vz = player.get_z_velocity()
 	ball.ball_z_movement.launch(
-		player.get_z_velocity() + 0.5
+		_last_player_vz + 0.5
 	)
 
 	# 进入当帧立刻把 XY 速度和同步对齐，绝不残留旧速度
@@ -32,12 +34,19 @@ func logic_tick() -> void:
 		request_state(State.CARRIED)
 		return
 
+	# 角色在空中再次被托起（如空中传球/踢球调用 jump）时，同步球的上升 Z 速度
+	var player_vz := player.get_z_velocity()
+	if player_vz > 0.0 and player_vz > _last_player_vz:
+		ball.ball_z_movement.launch(player_vz + 0.5)
+	_last_player_vz = player_vz
+
 	_sync_horizontal_to_player()
 
 
 func exit() -> void:
 	ball.ball_horizontal_movement.clear_position_sync()
 	player = null
+	_last_player_vz = 0.0
 
 
 ## 纯对齐函数：根据角色当前位置和速度，设置球的 XY 修正速度与同步。
