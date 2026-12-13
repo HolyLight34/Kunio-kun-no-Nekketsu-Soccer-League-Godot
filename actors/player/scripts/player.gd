@@ -90,7 +90,13 @@ var carried_ball: Ball = null
 
 var ball_possession: Types.BallPossession
 
-var is_stomping_ball: bool = false
+var is_stomping_ball: bool = false:
+	set(value):
+		if is_stomping_ball == value:
+			return
+		is_stomping_ball = value
+		if is_instance_valid(player_z_movement):
+			player_z_movement.set_rest_height(13 if value else 0)
 
 var facing_direction := Vector2.LEFT:
 	set(value):
@@ -179,13 +185,6 @@ func can_juggle() -> bool:
 	or state_machine.is_in_state(Types.PlayerStateType.DASH))
 
 
-func on_stomp_ball() -> void:
-	is_stomping_ball = true
-	player_z_movement.set_rest_height(13)
-
-func on_stomp_ball_ended() -> void:
-	is_stomping_ball = false
-	player_z_movement.set_rest_height(0)
 func on_juggle() -> void:
 	state_machine.change_state(Types.PlayerStateType.JUGGLE)
 func can_be_hit() -> bool:
@@ -400,6 +399,10 @@ func _on_ball_possession_changed(source_ball: Ball, new_carrier: Player) -> void
 		ball_possession = Types.BallPossession.OPPONENT
 
 
+func _on_ball_stomp_changed(new_stomper: Player) -> void:
+	is_stomping_ball = (new_stomper == self)
+
+
 func release_ball() -> void:
 	if carried_ball == null:
 		return
@@ -458,12 +461,12 @@ func _update_pass_search_direction() -> void:
 # ==============================================================================
 
 func on_tackled(attack_direction: Vector2) -> void:
-	if not (state_machine.is_in_state(Types.PlayerStateType.RUN) or state_machine.is_in_state(Types.PlayerStateType.DASH)):
+	if not (state_machine.is_in_state(Types.PlayerStateType.RUN) 
+	or state_machine.is_in_state(Types.PlayerStateType.DASH)
+	):
 		return
-	release_ball()
 	state_machine.change_state(Types.PlayerStateType.REBOUND, attack_direction)
 func on_strike(data: StrikeData) -> void:
-	release_ball()
 	if data.endurance + data.endurance_bonus >= endurance:
 		state_machine.change_state(
 			Types.PlayerStateType.KNOCKBACK,
@@ -496,8 +499,6 @@ func _resolve_ball_attack(
 ## 反弹方向由角色自身当前朝向决定，
 ## 调用方不需要知道具体反弹方向规则。
 func on_rebound() -> void:
-	release_ball()
-
 	state_machine.change_state(
 		Types.PlayerStateType.REBOUND,
 		-facing_direction

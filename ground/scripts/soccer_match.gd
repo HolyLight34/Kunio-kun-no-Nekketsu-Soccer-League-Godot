@@ -147,6 +147,9 @@ func _collect_teams() -> void:
 		ball.possession_changed.connect(
 			current_player._on_ball_possession_changed
 		)
+		ball.stomp_changed.connect(
+			current_player._on_ball_stomp_changed
+		)
 
 		if current_player.team_id == Types.Team.TEAM_1:
 			team1.append(current_player)

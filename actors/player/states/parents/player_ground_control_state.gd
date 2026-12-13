@@ -51,10 +51,11 @@ func _resolve_possession_command(ctx: PlayerCommandContext) -> int:
 		Types.BallPossession.MYSELF:
 			if ctx.has_command(Types.PlayerCommandType.A_B):
 				return Types.PlayerStateType.JUMP
-			if ctx.has_command(Types.PlayerCommandType.A):
-				return Types.PlayerStateType.PASS
-			if ctx.has_command(Types.PlayerCommandType.B):
-				return Types.PlayerStateType.KICK
+			if not player.is_stomping_ball:
+				if ctx.has_command(Types.PlayerCommandType.A):
+					return Types.PlayerStateType.PASS
+				if ctx.has_command(Types.PlayerCommandType.B):
+					return Types.PlayerStateType.KICK
 			if ctx.has_command(Types.PlayerCommandType.DOUBLE_TAP_VERTICAL):
 				return Types.PlayerStateType.SPECIAL_DRIBBLE
 

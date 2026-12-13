@@ -55,7 +55,6 @@ func _try_handle_player_contact(
 				return false
 			if target_player.can_stomp_ball():
 				ball.receive_stomp(target_player)
-				target_player.on_stomp_ball()
 				return true
 			ball.receive_ground_pickup(target_player)
 			return true

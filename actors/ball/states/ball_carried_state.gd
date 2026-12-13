@@ -51,4 +51,4 @@ func _sync_to_carrier() -> void:
 	ball.ball_horizontal_movement.set_horizontal_velocity(ball.carrier.get_horizontal_velocity())
 	ball.ball_horizontal_movement.sync_position(target_position)
 	ball.ball_z_movement.set_z_velocity(ball.carrier.get_z_velocity())
-	ball.ball_z_movement.sync_z_position(ball.carrier.get_z_height_integer() + carry_offset.z)
+	ball.ball_z_movement.sync_z_position(maxi(0, ball.carrier.get_z_height_integer() + carry_offset.z))

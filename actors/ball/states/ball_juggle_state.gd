@@ -22,6 +22,9 @@ func enter(_data) -> void:
 		
 
 func logic_tick() -> void:
+	if ball.carrier == null:
+		request_state(State.FREE)
+		return
 	current_tick += 1
 
 	if current_tick >= MAX_TICKS:

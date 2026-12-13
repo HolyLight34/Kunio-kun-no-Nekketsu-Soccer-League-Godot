@@ -98,6 +98,10 @@ func jump(initial_velocity: float, hang_ticks: int = 0) -> void:
 ## 设置角色非空中状态下的保持高度（如踩球）。
 func set_rest_height(value: float) -> void:
 	_rest_height_raw = FixedPoint.to_raw(value)
+	if z_height_raw > _rest_height_raw:
+		is_in_air = true
+	if z_height_raw > _rest_height_raw:
+		is_in_air = true
 
 ## 是否陷在地表以下（Z < 0）。
 func is_sunk() -> bool:

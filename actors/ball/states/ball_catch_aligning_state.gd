@@ -23,7 +23,7 @@ func enter(_data) -> void:
 
 
 func logic_tick() -> void:
-	if player == null:
+	if ball.carrier == null or player == null:
 		request_state(State.FREE)
 		return
 

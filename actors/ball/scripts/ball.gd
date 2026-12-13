@@ -11,6 +11,10 @@ signal possession_changed(
 	new_carrier: Player
 )
 
+signal stomp_changed(
+	new_stomper: Player
+)
+
 
 # ==============================================================================
 # 枚举与常量
@@ -89,6 +93,14 @@ var carrier: Player = null:
 		if is_instance_valid(ball_z_movement):
 			ball_z_movement.bounce_enabled = (carrier == null)
 		possession_changed.emit(self, carrier)
+
+## 当前踩球角色（变化时广播踩球状态信号）。
+var stomper: Player = null:
+	set(value):
+		if stomper == value:
+			return
+		stomper = value
+		stomp_changed.emit(stomper)
 
 ## 当前湿度等级（变化时自动刷新调色板 Shader）。
 var wetness: Wetness = Wetness.DRY:
@@ -284,10 +296,11 @@ func receive_stationary_flick() -> void:
 
 
 func set_carry_offset(offset: Vector3i) -> void:
+	if state_machine.is_in_state(BallState.State.STOMPED):
+		state_machine.change_state(BallState.State.CARRIED)
 	if not state_machine.is_in_state(BallState.State.CARRIED):
 		return
 	state_machine.current_state.set_carry_offset(offset)
-
 
 func receive_moving_flick(kicker: Player) -> void:
 	release_from_carrier()
