@@ -63,6 +63,7 @@ position = Vector2(8, 21)
 script = ExtResource("7_jk64h")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1324453558]
+visible = false
 
 [node name="FCLogicDebugger" parent="CanvasLayer" unique_id=1496336204 node_paths=PackedStringArray("logic_clock") instance=ExtResource("10_1j8wh")]
 logic_clock = NodePath("../../FCLogicClock")

@@ -14,7 +14,7 @@ var _release_tick: int = GROUND_KICK_RELEASE_TICK
 
 
 func enter(_data) -> void:
-	player.fc_logic_clock.pause()
+	#player.fc_logic_clock.pause()
 	_has_ball = player.carried_ball != null
 	_is_air = player.is_in_air()
 

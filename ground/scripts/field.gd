@@ -40,7 +40,44 @@ const FIELD_WIDTH: int = 896
 ## 最后一个整数像素坐标。
 const LAST_PIXEL_X: int = FIELD_WIDTH - 1
 
+## =============================================================================
+## FC 球场边界常量（ROM bank 0D: $B7BA-$B8AB，已减 64 换算为 Godot 坐标）
+##
+## 梯形斜率统一为 1/8：
+##   offset     = max(0, int(y) - Y_MIN) >> 3
+##   left_x(y)  = LEFT_TOP_X - offset
+##   right_x(y) = FIELD_WIDTH - left_x(y)
+## =============================================================================
 
+## 角色活动边界（ROM: Y=40..352, 左顶X=168, 右顶X=856）。
+const PLAYER_Y_MIN: int = 40
+const PLAYER_Y_MAX: int = 352
+const PLAYER_LEFT_TOP_X: int = 104
+
+## 足球出界边界 / 底线与门线（ROM: Y=48..348, 左顶X=160, 右顶X=864）。
+const BALL_Y_MIN: int = 48
+const BALL_Y_MAX: int = 348
+const BALL_LEFT_TOP_X: int = 96
+
+
+## =============================================================================
+## FC 球门与门框常量（ROM bank 0D: $BAB6-$BB98，已减 64 换算为 Godot 坐标）
+## =============================================================================
+
+## 球门内口 Y 范围（ROM: $00A4..$00E4）。
+const GOAL_TOP_Y: int = 164
+const GOAL_BOTTOM_Y: int = 228
+
+## 左右门柱撞柱外沿 Y（ROM: 上门柱 $0095..$00A3，下门柱 $00E5..$00F3）。
+const GOAL_POST_TOP_Y: int = 149
+const GOAL_POST_BOTTOM_Y: int = 243
+
+## 球门横梁高度 Z（ROM: Z <= $002F 进球，$0030..$003F 撞横梁，Z >= $0040 打高）。
+const GOAL_MAX_Z: int = 47
+const GOAL_CROSSBAR_MAX_Z: int = 63
+
+## 左侧球网后沿 X（ROM: $0070 = 112；镜像右侧为 896 - 48 = 848）。
+const LEFT_GOAL_NET_BACK_X: int = 48
 ## =============================================================================
 ## 向左进攻的原始场地数据
 ## =============================================================================
@@ -75,7 +112,50 @@ func get_ground_type_at(
 
 	return tile_data.get_custom_data(TERRAIN_DATA_LAYER) as Types.GroundType
 
+## 返回指定 Y 处，足球左侧底线（含左门线）的 X 坐标。
+func get_ball_left_endline_x(y: float) -> float:
+	return float(BALL_LEFT_TOP_X) - maxf(0.0, y - float(BALL_Y_MIN)) / 8.0
 
+enum OutOfBoundsType {
+	NONE,
+	TOP_SIDELINE,
+	BOTTOM_SIDELINE,
+	LEFT_ENDLINE,
+	RIGHT_ENDLINE,
+}
+enum GoalSide {
+	NONE,
+	LEFT,
+	RIGHT,
+}
+
+## 判断足球是否已经进入左/右球门。
+## 调用顺序：先 check_goal()，返回 NONE 再 check_ball_out_of_bounds()。
+func check_goal(ball_pos: Vector3) -> GoalSide:
+	if ball_pos.y < GOAL_TOP_Y or ball_pos.y > GOAL_BOTTOM_Y:
+		return GoalSide.NONE
+	if ball_pos.z > GOAL_MAX_Z:
+		return GoalSide.NONE
+
+	if ball_pos.x < get_ball_left_endline_x(ball_pos.y):
+		return GoalSide.LEFT
+	if ball_pos.x > get_ball_right_endline_x(ball_pos.y):
+		return GoalSide.RIGHT
+	return GoalSide.NONE
+## 判断足球是否在界内，或越过了哪条边线/底线。
+func check_ball_out_of_bounds(ball_pos: Vector3) -> OutOfBoundsType:
+	if ball_pos.y < BALL_Y_MIN:
+		return OutOfBoundsType.TOP_SIDELINE
+	if ball_pos.y > BALL_Y_MAX:
+		return OutOfBoundsType.BOTTOM_SIDELINE
+	if ball_pos.x < get_ball_left_endline_x(ball_pos.y):
+		return OutOfBoundsType.LEFT_ENDLINE
+	if ball_pos.x > get_ball_right_endline_x(ball_pos.y):
+		return OutOfBoundsType.RIGHT_ENDLINE
+	return OutOfBoundsType.NONE
+## 返回指定 Y 处，足球右侧底线（含右门线）的 X 坐标（镜像对称）。
+func get_ball_right_endline_x(y: float) -> float:
+	return float(FIELD_WIDTH) - get_ball_left_endline_x(y)
 ## =============================================================================
 ## 坐标镜像
 ## =============================================================================

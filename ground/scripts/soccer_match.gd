@@ -24,6 +24,7 @@ extends Node
 @onready var fc_logic_clock: FCLogicClock = $FCLogicClock
 @onready var field: Field = $Field
 var ball_action_calculator := BallActionCalculator.new()
+var match_referee: MatchReferee = MatchReferee.new()
 var team1: Array[Player] = []
 var team2: Array[Player] = []
 @onready var p1: Player = $Player
@@ -58,7 +59,6 @@ func get_nearest_player_to_ball(current_player: Player) -> Player:
 
 	return nearest_player
 
-
 static func calc_distance_score(a_pos: Vector2i, b_pos: Vector2i) -> int:
 	var dx: int = absi(b_pos.x - a_pos.x)
 	var dy: int = absi(b_pos.y - a_pos.y)
@@ -73,6 +73,7 @@ func _ready() -> void:
 	var field_data := field.create_ball_field_data()
 	ball_action_calculator.setup(field_data)
 	ball.action_calculator = ball_action_calculator
+	match_referee.setup(field)
 	_collect_teams()
 	_setup_players()
 	
@@ -132,7 +133,7 @@ func _on_logic_tick() -> void:
 		ball.get_horizontal_position_integer()
 	)
 	ball.logic_tick(ball_ground_type)
-
+	match_referee.logic_tick(ball.get_ball_position())
 
 func _collect_teams() -> void:
 	_players.clear()
