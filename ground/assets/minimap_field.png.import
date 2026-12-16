@@ -2,21 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c385fv25fhrc4"
-path="res://.godot/imported/02_场地线_透明.png-9d682e0c16800d208c4c2b0166f8c7b1.ctex"
+uid="uid://bmxy33wegafu6"
+path="res://.godot/imported/minimap_field.png-b18fd6576dfa6af6eab0a23611e1316f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ground/assets/02_场地线_透明.png"
-dest_files=["res://.godot/imported/02_场地线_透明.png-9d682e0c16800d208c4c2b0166f8c7b1.ctex"]
+source_file="res://ground/assets/minimap_field.png"
+dest_files=["res://.godot/imported/minimap_field.png-b18fd6576dfa6af6eab0a23611e1316f.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -25,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0
