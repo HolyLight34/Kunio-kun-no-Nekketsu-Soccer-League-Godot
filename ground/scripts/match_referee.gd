@@ -25,7 +25,7 @@ enum MatchPhase {
 
 ## 比分变化时发出（给 HUD 刷新数字）。
 signal score_changed(team1_score: int, team2_score: int)
-
+signal play_started
 ## 进球瞬间发出（给 HUD 弹 GOAL! 横幅，给 SoccerMatch 播庆祝/停顿）。
 signal goal_scored(scoring_team: Types.Team, goal_side: Field.GoalSide)
 
@@ -34,12 +34,20 @@ signal kickoff_requested(kickoff_team: Types.Team)
 
 ## 出界时发出（第 4 步接界外球/角球/球门球用，先留口子）。
 signal out_of_bounds_occurred(oob_type: Field.OutOfBoundsType, ball_pos: Vector3)
+## 剩余比赛秒数变化时发出（每秒最多发 1 次，给 HUD 刷新时间）。
+signal time_changed(remaining_seconds: int)
 
+## 1 秒对应的逻辑步数（直接读 FCLogicClock.TICK_RATE = 20）。
+const TICKS_PER_SECOND: int = int(FCLogicClock.TICK_RATE)
+
+## 每半场默认时长（秒）：FC 原版为 3 分钟 = 180 秒。
+const HALF_DURATION_SECONDS: int = 180
 
 ## 进球后停顿多少个逻辑步再重置开球（按 ~16Hz 逻辑步，32 步 ≈ 2 秒）。
-const GOAL_CELEBRATION_TICKS: int = 32
-
-var phase: MatchPhase = MatchPhase.PLAYING
+const GOAL_CELEBRATION_TICKS: int = 20
+var remaining_seconds: int = HALF_DURATION_SECONDS
+var _second_tick_accumulator: int = 0
+var phase: MatchPhase = MatchPhase.KICKOFF
 var team1_score: int = 0
 var team2_score: int = 0
 
@@ -48,24 +56,32 @@ var team1_defend_side: Field.GoalSide = Field.GoalSide.LEFT
 
 var _field: Field = null
 var _phase_ticks: int = 0
-var _next_kickoff_team: Types.Team = Types.Team.TEAM_1
+var kickoff_team: Types.Team = Types.Team.TEAM_1
 
 
 func setup(field: Field, p_team1_defend_side: Field.GoalSide = Field.GoalSide.LEFT) -> void:
 	_field = field
 	team1_defend_side = p_team1_defend_side
-	phase = MatchPhase.PLAYING
 	team1_score = 0
 	team2_score = 0
 	_phase_ticks = 0
 	score_changed.emit(team1_score, team2_score)
+	remaining_seconds = HALF_DURATION_SECONDS
+	_second_tick_accumulator = 0
+	time_changed.emit(remaining_seconds)
+	phase = MatchPhase.KICKOFF
+	kickoff_requested.emit(kickoff_team)
 
 
 ## 每个 FC 逻辑步在足球更新位置后调用一次。
 func logic_tick(ball_pos: Vector3) -> void:
 	if _field == null:
 		return
-
+	_second_tick_accumulator += 1
+	if _second_tick_accumulator >= TICKS_PER_SECOND:
+		_second_tick_accumulator = 0
+		remaining_seconds -= 1
+		time_changed.emit(remaining_seconds)
 	match phase:
 		MatchPhase.PLAYING:
 			_evaluate_playing(ball_pos)
@@ -74,7 +90,7 @@ func logic_tick(ball_pos: Vector3) -> void:
 			if _phase_ticks >= GOAL_CELEBRATION_TICKS:
 				phase = MatchPhase.KICKOFF
 				_phase_ticks = 0
-				kickoff_requested.emit(_next_kickoff_team)
+				kickoff_requested.emit(kickoff_team)
 		MatchPhase.KICKOFF:
 			# 等 SoccerMatch 摆好站位后调用 start_play() 切回 PLAYING
 			pass
@@ -84,7 +100,7 @@ func logic_tick(ball_pos: Vector3) -> void:
 func start_play() -> void:
 	phase = MatchPhase.PLAYING
 	_phase_ticks = 0
-
+	play_started.emit()
 
 func _evaluate_playing(ball_pos: Vector3) -> void:
 	# 1. 先判进球
@@ -105,12 +121,12 @@ func _handle_goal(goal_side: Field.GoalSide) -> void:
 		# 球进了 TEAM_1 守的门 → TEAM_2 得分，失球方 TEAM_1 开球
 		team2_score += 1
 		scoring_team = Types.Team.TEAM_2
-		_next_kickoff_team = Types.Team.TEAM_1
+		kickoff_team = Types.Team.TEAM_1
 	else:
 		# 球进了 TEAM_2 守的门 → TEAM_1 得分，失球方 TEAM_2 开球
 		team1_score += 1
 		scoring_team = Types.Team.TEAM_1
-		_next_kickoff_team = Types.Team.TEAM_2
+		kickoff_team = Types.Team.TEAM_2
 
 	phase = MatchPhase.GOAL_SCORED
 	_phase_ticks = 0

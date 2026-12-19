@@ -173,7 +173,12 @@ func logic_tick() -> void:
 # ==============================================================================
 # 内部辅助
 # ==============================================================================
-
+func reset() -> void:
+	z_height_raw = 0
+	z_velocity_raw = 0
+	is_in_air = false
+	_rest_height_raw = 0
+	no_gravity_ticks = 0
 ## 按 FC 规则限制沙地/泥地的最大下陷深度（保留低 8 位子像素）。
 func _apply_sink_depth_limit() -> void:
 	if z_height_raw >= 0:

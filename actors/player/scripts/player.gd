@@ -64,28 +64,7 @@ func get_team_attack_direction() -> Types.TeamAttackDirection:
 # ==============================================================================
 # 4. 运行状态
 # ==============================================================================
-var _pending_state: int = -1
-var _pending_data: Variant = null
 
-
-func request_contact_state(next_state: int, data: Variant = null) -> void:
-	if _pending_state != -1:
-		return
-	_pending_state = next_state
-	_pending_data = data
-
-
-func _consume_pending_state() -> bool:
-	if _pending_state == -1:
-		return false
-
-	var next_state := _pending_state
-	var next_data: Variant = _pending_data
-	_pending_state = -1
-	_pending_data = null
-
-	state_machine.change_state(next_state, next_data)
-	return true
 var carried_ball: Ball = null
 
 var ball_possession: Types.BallPossession
@@ -116,7 +95,13 @@ func _ready() -> void:
 	_initialize_components()
 	endurance_label.text = str(endurance)
 
-
+func reset_to_position(target_pos: Vector2, facing_dir: Vector2) -> void:
+	player_horizontal_movement.set_horizontal_position(target_pos)
+	player_horizontal_movement.stop_immediately()
+	player_z_movement.reset()
+	set_facing_direction(facing_dir)
+	state_machine.change_state(Types.PlayerStateType.IDLE)
+	sync_visuals()
 func _initialize_components() -> void:
 	player_horizontal_movement.set_horizontal_position(
 		position

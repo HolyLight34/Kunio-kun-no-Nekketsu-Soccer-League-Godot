@@ -286,7 +286,21 @@ func receive_juggle(player: Player) -> void:
 func receive_bicycle_kick_flick() -> void:
 	state_machine.change_state(BallState.State.BICYCLE_KICK_FLICK)
 
-
+func reset_to_position(target_pos: Vector2) -> void:
+	carrier = null
+	stomper = null
+	stationary_flick_active = false
+	current_attack_data = null
+	ball_horizontal_movement.clear_position_sync()
+	ball_horizontal_movement.set_horizontal_position(target_pos)
+	ball_horizontal_movement.stop_immediately()
+	ball_z_movement.reset()
+	state_machine.change_state(BallState.State.FREE)
+	entity_position_visual_component.update_position(
+		get_logical_position(),
+		get_z_height()
+	)
+	_update_visual()
 func receive_bicycle_kick_capture(player: Player) -> void:
 	carrier = player
 	state_machine.change_state(BallState.State.BICYCLE_KICK_FLICK)

@@ -112,7 +112,13 @@ func get_z_velocity() -> float:
 func get_z_height_integer() -> int:
 	return FixedPoint.raw_to_integer(z_height_raw)
 
-
+func reset() -> void:
+	z_height_raw = 0
+	z_velocity_raw = 0
+	gravity_enabled = true
+	bounce_enabled = true
+	is_syncing_z = false
+	sync_z_height_raw = 0
 ## 返回足球是否处于空中（忽略低 8 位子像素，仅整数部分 > 0 视为在空中）。
 func is_in_air() -> bool:
 	return (z_height_raw >> 8) > 0
