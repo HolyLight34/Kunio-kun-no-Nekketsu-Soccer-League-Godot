@@ -186,7 +186,26 @@ func apply_surface_bounce(
 func _ready() -> void:
 	state_machine.initialize(self)
 	
+## 撞击门柱 / 横梁后的弹性反弹（硬铁柱：vx 满速反向不减半，并退出射门状态）。
+func apply_goal_frame_bounce(clamped_pos: Vector3) -> void:
+	if state_machine.is_in_state(BallState.State.SHOT):
+		current_attack_data = null
+		ball_z_movement.gravity_enabled = true
+		ball_z_movement.bounce_enabled = true
+		state_machine.change_state(BallState.State.FREE)
 
+	ball_horizontal_movement.set_horizontal_position(Vector2(clamped_pos.x, clamped_pos.y))
+	ball_z_movement.set_z_height(clamped_pos.z)
+
+	var h_vel := ball_horizontal_movement.get_horizontal_velocity()
+	h_vel.x = -h_vel.x
+	ball_horizontal_movement.set_horizontal_velocity(h_vel)
+
+	entity_position_visual_component.update_position(
+		get_logical_position(),
+		get_z_height()
+	)
+	_update_visual()
 
 # ==============================================================================
 # Logic Tick

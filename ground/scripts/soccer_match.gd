@@ -162,6 +162,13 @@ func _on_logic_tick() -> void:
 		ball.get_horizontal_position_integer()
 	)
 	ball.logic_tick(ball_ground_type)
+		# 比赛中自由球到达门线时，先判撞门柱 / 横梁（撞框则弹回场内，不判进球/出界）
+	if match_referee.phase == MatchReferee.MatchPhase.PLAYING and ball.carrier == null:
+		var frame_hit := field.check_goal_frame_hit(ball.get_ball_position())
+		if frame_hit != Field.GoalFrameHitType.NONE:
+			var clamped := field.clamp_ball_inside_goal_line(ball.get_ball_position())
+			ball.apply_goal_frame_bounce(clamped)
+
 	match_referee.logic_tick(ball.get_ball_position())
 	# 2. 鼓包倒计时中：归 0 时解锁并弹回
 	if _net_bulge_ticks > 0:

@@ -88,7 +88,11 @@ enum GoalSide {
 	RIGHT,
 }
 
-
+enum GoalFrameHitType {
+	NONE,
+	POST,     ## 撞门柱（上 / 下门柱统一）
+	CROSSBAR, ## 撞横梁
+}
 ## 球门内撞网查询结果。
 class GoalNetCollision extends RefCounted:
 	var hit_x: bool = false
@@ -110,6 +114,37 @@ func set_active_field(field_node: Node2D) -> void:
 	_bind_active_field()
 
 
+
+## 判断足球到达门线时是否撞到门柱或横梁。
+func check_goal_frame_hit(ball_pos: Vector3) -> GoalFrameHitType:
+	var at_left := ball_pos.x < get_ball_left_endline_x(ball_pos.y)
+	var at_right := ball_pos.x > get_ball_right_endline_x(ball_pos.y)
+	if not at_left and not at_right:
+		return GoalFrameHitType.NONE
+
+	# 飞过横梁顶部（Z > 63）→ 打高出界，不撞框
+	if ball_pos.z > GOAL_CROSSBAR_MAX_Z:
+		return GoalFrameHitType.NONE
+
+	# 撞上 / 下门柱
+	if (ball_pos.y >= GOAL_POST_TOP_Y and ball_pos.y < GOAL_TOP_Y) or (ball_pos.y > GOAL_BOTTOM_Y and ball_pos.y <= GOAL_POST_BOTTOM_Y):
+		return GoalFrameHitType.POST
+
+	# 撞横梁（Y 在门内，Z 在 48..63）
+	if ball_pos.y >= GOAL_TOP_Y and ball_pos.y <= GOAL_BOTTOM_Y and ball_pos.z > GOAL_MAX_Z:
+		return GoalFrameHitType.CROSSBAR
+
+	return GoalFrameHitType.NONE
+## 将撞框后的足球 X 拉回门线内侧（防止同帧或下帧误判出界 / 重复撞框）。
+func clamp_ball_inside_goal_line(ball_pos: Vector3) -> Vector3:
+	var result := ball_pos
+	var left_x := get_ball_left_endline_x(ball_pos.y)
+	var right_x := get_ball_right_endline_x(ball_pos.y)
+	if result.x < left_x:
+		result.x = left_x
+	elif result.x > right_x:
+		result.x = right_x
+	return result
 func _bind_active_field() -> void:
 	if active_field == null:
 		_base_terrain_map = null
