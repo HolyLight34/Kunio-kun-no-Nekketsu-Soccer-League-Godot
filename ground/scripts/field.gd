@@ -5,17 +5,17 @@ extends Node
 ## =============================================================================
 ## Field
 ##
-## 足球场的场地信息入口。
+## 足球场的场地几何与地形查询中心。
 ##
 ## 负责：
 ## - 通过 BaseTerrain / SpecialTerrain 两个 TileMapLayer 查询指定位置的地面类型。
-## - 管理球门边界、出界判断与球场坐标镜像。
-## - 为 BallActionCalculator 提供初始化所需的场地数据。
+## - 提供边界、进球、出界、球网碰撞的几何查询。
+## - 控制左右球门精灵的显示帧（正常 / 鼓包 / 破网）。
+## - 为 BallActionCalculator 提供场地目标数据。
 ##
 ## 不负责：
-## - 角色或足球的运动计算。
-## - 足球湿度、反弹和衰减规则。
-## - 射门、传球等足球动作的参数计算。
+## - 修改角色或足球的速度与位置。
+## - 维护比分、计时或比赛阶段（由 MatchReferee 负责）。
 ## =============================================================================
 
 
@@ -36,68 +36,42 @@ var _right_goal: Sprite2D
 
 
 ## =============================================================================
-## FC 球场常量
+## 球场几何常量（全部为 Godot 世界坐标）
 ## =============================================================================
 
-## 球场逻辑宽度。
+## 球场逻辑宽度与中圈中心。
 const FIELD_WIDTH: int = 896
+const FIELD_CENTER: Vector2 = Vector2(448, 192)
 
-## 最后一个整数像素坐标。
-const LAST_PIXEL_X: int = FIELD_WIDTH - 1
-
-## =============================================================================
-## FC 球场边界常量（ROM bank 0D: $B7BA-$B8AB，已减 64 换算为 Godot 坐标）
-##
-## 梯形斜率统一为 1/8：
-##   offset     = max(0, int(y) - Y_MIN) >> 3
-##   left_x(y)  = LEFT_TOP_X - offset
-##   right_x(y) = FIELD_WIDTH - left_x(y)
-## =============================================================================
-
-## 角色活动边界（ROM: Y=40..352, 左顶X=168, 右顶X=856）。
+## 角色活动边界（梯形斜率 1/8：Y 越大，左边界越靠左、右边界越靠右）。
 const PLAYER_Y_MIN: int = 40
 const PLAYER_Y_MAX: int = 352
 const PLAYER_LEFT_TOP_X: int = 104
+const PLAYER_RIGHT_TOP_X: int = 792
 
-## 足球出界边界 / 底线与门线（ROM: Y=48..348, 左顶X=160, 右顶X=864）。
+## 足球出界边界 / 底线与门线。
 const BALL_Y_MIN: int = 48
 const BALL_Y_MAX: int = 348
 const BALL_LEFT_TOP_X: int = 96
+const BALL_RIGHT_TOP_X: int = 800
 
-
-## =============================================================================
-## FC 球门与门框常量（ROM bank 0D: $BAB6-$BB98，已减 64 换算为 Godot 坐标）
-## =============================================================================
-
-## 球门内口 Y 范围（ROM: $00A4..$00E4）。
+## 球门与门框坐标。
 const GOAL_TOP_Y: int = 164
 const GOAL_BOTTOM_Y: int = 228
-
-## 左右门柱撞柱外沿 Y（ROM: 上门柱 $0095..$00A3，下门柱 $00E5..$00F3）。
 const GOAL_POST_TOP_Y: int = 149
 const GOAL_POST_BOTTOM_Y: int = 243
-
-## 球门横梁高度 Z（ROM: Z <= $002F 进球，$0030..$003F 撞横梁，Z >= $0040 打高）。
 const GOAL_MAX_Z: int = 47
 const GOAL_CROSSBAR_MAX_Z: int = 63
-
-## 左侧球网后沿 X（ROM: $0070 = 112；镜像右侧为 896 - 48 = 848）。
 const LEFT_GOAL_NET_BACK_X: int = 48
+const RIGHT_GOAL_NET_BACK_X: int = 848
 
-## =============================================================================
-## 向左进攻的原始场地数据
-## =============================================================================
-
-const FIELD_CENTER: Vector2 = Vector2(448, 192)
-
-## 左侧球门中心，用于射门方向计算。
+## 足球动作目标点（左 / 右球门）。
 const LEFT_GOAL_CENTER := Vector2(64, 192)
-
-## 左侧球门后方目标点，用于进门后的方向计算。
+const RIGHT_GOAL_CENTER := Vector2(832, 192)
 const LEFT_GOAL_BEHIND := Vector2(-64, 192)
-
-## 特殊射门重力参考线。
+const RIGHT_GOAL_BEHIND := Vector2(960, 192)
 const LEFT_SHOT_GRAVITY_REFERENCE_X: int = 272
+const RIGHT_SHOT_GRAVITY_REFERENCE_X: int = 624
 
 
 enum OutOfBoundsType {
@@ -113,6 +87,17 @@ enum GoalSide {
 	LEFT,
 	RIGHT,
 }
+
+
+## 球门内撞网查询结果。
+class GoalNetCollision extends RefCounted:
+	var hit_x: bool = false
+	var hit_y: bool = false
+	var hit_z: bool = false
+	var clamped_pos: Vector3 = Vector3.ZERO
+
+	func has_hit() -> bool:
+		return hit_x or hit_y or hit_z
 
 
 func _ready() -> void:
@@ -165,20 +150,20 @@ func get_ground_type_at(world_position: Vector2) -> Types.GroundType:
 
 
 ## =============================================================================
-## 边界与进球判定
+## 边界、进球与球网查询
 ## =============================================================================
 
-## 返回指定 Y 处，足球左侧底线（含左门线）的 X 坐标。
+## 返回指定 Y 处，足球左侧底线（含左门线）的 X 坐标（越往下越靠左）。
 func get_ball_left_endline_x(y: float) -> float:
 	return float(BALL_LEFT_TOP_X) - maxf(0.0, y - float(BALL_Y_MIN)) / 8.0
 
 
-## 返回指定 Y 处，足球右侧底线（含右门线）的 X 坐标（镜像对称）。
+## 返回指定 Y 处，足球右侧底线（含右门线）的 X 坐标（越往下越靠右）。
 func get_ball_right_endline_x(y: float) -> float:
-	return float(FIELD_WIDTH) - get_ball_left_endline_x(y)
+	return float(BALL_RIGHT_TOP_X) + maxf(0.0, y - float(BALL_Y_MIN)) / 8.0
 
 
-## 判断足球是否已经进入左/右球门。
+## 判断足球是否已经进入左 / 右球门。
 ## 调用顺序：先 check_goal()，返回 NONE 再 check_ball_out_of_bounds()。
 func check_goal(ball_pos: Vector3) -> GoalSide:
 	if ball_pos.y < GOAL_TOP_Y or ball_pos.y > GOAL_BOTTOM_Y:
@@ -193,7 +178,7 @@ func check_goal(ball_pos: Vector3) -> GoalSide:
 	return GoalSide.NONE
 
 
-## 判断足球是否在界内，或越过了哪条边线/底线。
+## 判断足球是否在界内，或越过了哪条边线 / 底线。
 func check_ball_out_of_bounds(ball_pos: Vector3) -> OutOfBoundsType:
 	if ball_pos.y < BALL_Y_MIN:
 		return OutOfBoundsType.TOP_SIDELINE
@@ -206,55 +191,53 @@ func check_ball_out_of_bounds(ball_pos: Vector3) -> OutOfBoundsType:
 	return OutOfBoundsType.NONE
 
 
-## =============================================================================
-## 坐标镜像
-## =============================================================================
+## 查询球进入指定球门后，是否撞到后网 / 上下侧网 / 顶网。
+## 查询球进入球门后，是否撞到后网 / 上下侧网 / 顶网。
+func check_goal_net_collision(ball_pos: Vector3) -> GoalNetCollision:
+	var result := GoalNetCollision.new()
+	result.clamped_pos = ball_pos
 
-## 镜像连续逻辑坐标。
-##
-## 例如：
-## 左球门中心 (64, 192) -> 右球门中心 (832, 192)
-func mirror_position(position: Vector2) -> Vector2:
-	return Vector2(
-		FIELD_WIDTH - position.x,
-		position.y
-	)
+	if ball_pos.x < LEFT_GOAL_NET_BACK_X:
+		result.clamped_pos.x = LEFT_GOAL_NET_BACK_X
+		result.hit_x = true
+	elif ball_pos.x > RIGHT_GOAL_NET_BACK_X:
+		result.clamped_pos.x = RIGHT_GOAL_NET_BACK_X
+		result.hit_x = true
+
+	if ball_pos.y < GOAL_TOP_Y:
+		result.clamped_pos.y = GOAL_TOP_Y
+		result.hit_y = true
+	elif ball_pos.y > GOAL_BOTTOM_Y:
+		result.clamped_pos.y = GOAL_BOTTOM_Y
+		result.hit_y = true
+
+	if ball_pos.z > GOAL_MAX_Z:
+		result.clamped_pos.z = GOAL_MAX_Z
+		result.hit_z = true
+
+	return result
 
 
-## 镜像整数像素索引。
-##
-## 整数像素范围为 0～895，因此使用 895 - x。
-func mirror_pixel_x(pixel_x: int) -> int:
-	return LAST_PIXEL_X - pixel_x
+## 切换左 / 右球门显示帧（0 = 正常，1 = 鼓包，2 = 破网）。
+func set_goal_net_frame(goal_side: GoalSide, frame_index: int) -> void:
+	if goal_side == GoalSide.LEFT and _left_goal != null:
+		_left_goal.frame = frame_index
+	elif goal_side == GoalSide.RIGHT and _right_goal != null:
+		_right_goal.frame = frame_index
 
 
 ## =============================================================================
 ## 足球动作场地数据
 ## =============================================================================
 
-## 创建足球动作计算器所需的场地数据。
-##
-## 根据向左进攻的原始数据，生成左右两套目标坐标。
-## 仅负责准备场地信息，不执行足球动作计算。
-##
-## 通常由 SoccerMatch 在初始化时调用一次。
+## 创建足球动作计算器所需的场地数据（直接赋值，不再镜像计算）。
 func create_ball_field_data() -> BallFieldData:
 	var data := BallFieldData.new()
-
 	data.field_width = FIELD_WIDTH
-
-	# 球门中心
 	data.left_goal_center = LEFT_GOAL_CENTER
-	data.right_goal_center = mirror_position(LEFT_GOAL_CENTER)
-
-	# 球门后方目标点
+	data.right_goal_center = RIGHT_GOAL_CENTER
 	data.left_goal_behind = LEFT_GOAL_BEHIND
-	data.right_goal_behind = mirror_position(LEFT_GOAL_BEHIND)
-
-	# 特殊射门重力参考线
+	data.right_goal_behind = RIGHT_GOAL_BEHIND
 	data.left_gravity_reference_x = LEFT_SHOT_GRAVITY_REFERENCE_X
-	data.right_gravity_reference_x = (
-		FIELD_WIDTH - LEFT_SHOT_GRAVITY_REFERENCE_X
-	)
-
+	data.right_gravity_reference_x = RIGHT_SHOT_GRAVITY_REFERENCE_X
 	return data

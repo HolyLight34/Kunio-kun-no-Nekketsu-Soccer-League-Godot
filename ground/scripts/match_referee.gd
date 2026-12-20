@@ -44,7 +44,7 @@ const TICKS_PER_SECOND: int = int(FCLogicClock.TICK_RATE)
 const HALF_DURATION_SECONDS: int = 180
 
 ## 进球后停顿多少个逻辑步再重置开球（按 ~16Hz 逻辑步，32 步 ≈ 2 秒）。
-const GOAL_CELEBRATION_TICKS: int = 20
+const GOAL_CELEBRATION_TICKS: int = 80
 var remaining_seconds: int = HALF_DURATION_SECONDS
 var _second_tick_accumulator: int = 0
 var phase: MatchPhase = MatchPhase.KICKOFF

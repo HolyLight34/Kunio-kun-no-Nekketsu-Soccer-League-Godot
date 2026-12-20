@@ -1,6 +1,7 @@
 extends BallState
 
 func enter(_data) -> void:
+	z_move.bounce_enabled = true
 	ball.ball_horizontal_movement.clear_position_sync()
 	step_anim.play(default_anim)
 	z_move.gravity_enabled = true

@@ -158,6 +158,16 @@ func _on_logic_tick() -> void:
 	)
 	ball.logic_tick(ball_ground_type)
 	match_referee.logic_tick(ball.get_ball_position())
+	# 进球后，检测并处理球门内撞网反弹
+	if match_referee.phase == MatchReferee.MatchPhase.GOAL_SCORED:
+		var net_hit := field.check_goal_net_collision(ball.get_ball_position())
+		if net_hit.has_hit():
+			ball.apply_surface_bounce(
+				net_hit.clamped_pos,
+				net_hit.hit_x,
+				net_hit.hit_y,
+				net_hit.hit_z
+			)
 func _unhandled_input(event: InputEvent) -> void:
 	if match_referee.phase == MatchReferee.MatchPhase.KICKOFF:
 		var is_team1 := match_referee.kickoff_team == Types.Team.TEAM_1

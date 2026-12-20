@@ -118,7 +118,41 @@ var stationary_flick_active: bool = false
 
 var action_calculator: BallActionCalculator
 
+## 撞击球网 / 门框等平面后的位置夹回与速度反射。
+func apply_surface_bounce(
+	clamped_pos: Vector3,
+	hit_x: bool,
+	hit_y: bool,
+	hit_z: bool,
+) -> void:
+	const NET_BOUNCE_X_DAMPING: float = 0.5
+	# 1. 如果还在射门状态，撞网后切回自由球并恢复正常重力，让球自然弹跳滚停
+	if state_machine.is_in_state(BallState.State.SHOT):
+		state_machine.change_state(BallState.State.FREE)
 
+	# 2. 位置夹回碰撞面（防穿模 / 卡网抽搐）
+	ball_horizontal_movement.set_horizontal_position(Vector2(clamped_pos.x, clamped_pos.y))
+	ball_z_movement.set_z_height(clamped_pos.z)
+
+	# 3. 严格按 FC 原版：撞哪个轴只反转该轴，只要撞网就只衰减 X 速度
+	var h_vel := ball_horizontal_movement.get_horizontal_velocity()
+	if hit_x:
+		h_vel.x = -h_vel.x
+	if hit_y:
+		h_vel.y = -h_vel.y
+	if hit_x or hit_y or hit_z:
+		h_vel.x *= NET_BOUNCE_X_DAMPING
+	ball_horizontal_movement.set_horizontal_velocity(h_vel)
+
+	if hit_z:
+		ball_z_movement.set_z_velocity(-ball_z_movement.get_z_velocity())
+
+	# 4. 立即补刷一次视觉位置，避免本帧先闪出网外再拉回
+	entity_position_visual_component.update_position(
+		get_logical_position(),
+		get_z_height()
+	)
+	_update_visual()
 # ==============================================================================
 # 生命周期
 # ==============================================================================
