@@ -100,14 +100,14 @@ func _on_kickoff_requested(kickoff_team: Types.Team) -> void:
 		team_2[0].reset_to_position(p2_pos, Vector2.LEFT)
 	match_hud.update_ball_position(ball.get_ball_position())
 	match_hud.show_kickoff_banner()
-func _physics_process(_delta: float) -> void:
-	fc_logic_debugger.set_physics_data(
-		p1.get_player_position(),
-		p1.get_player_velocity(),
-		ball.get_ball_position(),
-		ball.get_ball_velocity()
-	)
-	pass
+#func _physics_process(_delta: float) -> void:
+#	fc_logic_debugger.set_physics_data(
+#		p1.get_player_position(),
+#		p1.get_player_velocity(),
+#		ball.get_ball_position(),
+#		ball.get_ball_velocity()
+#	)
+#	pass
 var _players: Array[Player] = []
 
 func _try_pull_back_from_swamp_edge(
@@ -122,7 +122,19 @@ func _try_pull_back_from_swamp_edge(
 		current_player.pull_back_from_swamp_edge(prev_pos)
 		current_player.sync_visuals()
 const NET_BULGE_TICKS: int = 6 # 20Hz 下 6 步 = 0.3 秒
+func _physics_process(delta: float) -> void:
+	if match_referee.phase != MatchReferee.MatchPhase.KICKOFF:
+		var ball_ground_type := field.get_ground_type_at(
+			ball.get_horizontal_position_integer()
+		)
+		ball.physics_step(delta, ball_ground_type)
 
+	fc_logic_debugger.set_physics_data(
+		p1.get_player_position(),
+		p1.get_player_velocity(),
+		ball.get_ball_position(),
+		ball.get_ball_velocity()
+	)
 var _net_bulge_ticks: int = 0
 var _net_bulge_hit: Field.GoalNetCollision = null
 var _net_broken: bool = false

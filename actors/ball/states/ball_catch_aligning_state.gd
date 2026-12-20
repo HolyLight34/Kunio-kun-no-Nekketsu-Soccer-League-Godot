@@ -17,7 +17,7 @@ func enter(_data) -> void:
 
 	_last_player_vz = player.get_z_velocity()
 	ball.ball_z_movement.launch(
-		_last_player_vz + 0.5
+		(_last_player_vz + 0.5)*20
 	)
 
 	# 进入当帧立刻把 XY 速度和同步对齐，绝不残留旧速度
@@ -37,7 +37,7 @@ func logic_tick() -> void:
 	# 角色在空中再次被托起（如空中传球/踢球调用 jump）时，同步球的上升 Z 速度
 	var player_vz := player.get_z_velocity()
 	if player_vz > 0.0 and player_vz > _last_player_vz:
-		ball.ball_z_movement.launch(player_vz + 0.5)
+		ball.ball_z_movement.launch((player_vz + 0.5)*20)
 	_last_player_vz = player_vz
 
 	_sync_horizontal_to_player()
@@ -65,7 +65,7 @@ func _sync_horizontal_to_player() -> void:
 		x_velocity -= X_CORRECTION_SPEED
 
 	ball.ball_horizontal_movement.set_horizontal_velocity(
-		Vector2(x_velocity, player_velocity.y)
+		Vector2(x_velocity, player_velocity.y)*20
 	)
 	ball.ball_horizontal_movement.sync_y_position(
 		player_position.y + DEFAULT_SYNC_Y_OFFSET

@@ -16,9 +16,7 @@ func logic_tick() -> void:
 		ball.carrier.get_horizontal_position_integer()
 	)
 
-	ball.ball_horizontal_movement.set_horizontal_velocity(ball.carrier.get_horizontal_velocity())
-	ball.ball_horizontal_movement.sync_position(
-		player_position + Vector2i(0, DEFAULT_SYNC_Y_OFFSET)
-	)
+	ball.ball_horizontal_movement.set_horizontal_velocity(ball.carrier.get_horizontal_velocity()*20)
+	ball.ball_horizontal_movement.sync_position(Vector2(player_position + Vector2i(0, DEFAULT_SYNC_Y_OFFSET)))
 	
 		

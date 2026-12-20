@@ -11,7 +11,7 @@ func enter(_data) -> void:
 	carry_offset = DEFAULT_CARRY_OFFSET
 	# 携带期间足球 Z 不执行自身重力，高度与速度由持球角色同步。
 	ball.ball_z_movement.gravity_enabled = false
-	ball.ball_z_movement.z_velocity_raw = 0
+	ball.ball_z_movement.set_z_velocity(0.0)
 
 	if ball.carrier != null:
 		_sync_to_carrier()
@@ -48,7 +48,7 @@ func _sync_to_carrier() -> void:
 		player_position.y + carry_offset.y
 	)
 
-	ball.ball_horizontal_movement.set_horizontal_velocity(ball.carrier.get_horizontal_velocity())
-	ball.ball_horizontal_movement.sync_position(target_position)
-	ball.ball_z_movement.set_z_velocity(ball.carrier.get_z_velocity())
-	ball.ball_z_movement.sync_z_position(maxi(0, ball.carrier.get_z_height_integer() + carry_offset.z))
+	ball.ball_horizontal_movement.set_horizontal_velocity(ball.carrier.get_horizontal_velocity() * 20.0)
+	ball.ball_horizontal_movement.sync_position(Vector2(target_position))
+	ball.ball_z_movement.set_z_velocity(ball.carrier.get_z_velocity() * 20.0)
+	ball.ball_z_movement.sync_z_position(float(maxi(0, ball.carrier.get_z_height_integer() + carry_offset.z)))

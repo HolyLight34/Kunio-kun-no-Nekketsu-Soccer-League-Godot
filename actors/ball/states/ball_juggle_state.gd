@@ -3,7 +3,7 @@ extends BallState
 
 const TARGET_X_OFFSET := 8.0
 const X_CORRECTION_SPEED := 0.1875
-const INITIAL_Z_VELOCITY := 3.0
+const INITIAL_Z_VELOCITY := 60
 var current_tick: int = 0
 
 const MAX_TICKS: int = 16
@@ -48,11 +48,11 @@ func logic_tick() -> void:
 		+ facing_direction.x * TARGET_X_OFFSET
 	)
 
-	var target_x_int := FixedPoint.to_integer(
+	var target_x_int := floori(
 		target_x
 	)
 
-	var ball_x_int := FixedPoint.to_integer(
+	var ball_x_int := floori(
 		ball.get_logical_position().x
 	)
 
@@ -75,7 +75,7 @@ func logic_tick() -> void:
 		Vector2(
 			x_velocity,
 			player_velocity.y
-		)
+		)*20
 	)
 
 	# --------------------------------------------------------------------------

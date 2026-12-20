@@ -30,13 +30,13 @@ func enter(kick_data: BallKickData) -> void:
 	# ================================================================
 	ball.ball_z_movement.gravity_enabled = false
 	ball.ball_z_movement.set_z_height(shot_result.initial_z_height)
-	ball.ball_z_movement.launch(shot_result.z_velocity)
+	ball.ball_z_movement.launch(shot_result.z_velocity*20)
 
 	# ================================================================
 	# 3. 初始化水平运动
 	# ================================================================
 	ball.ball_horizontal_movement.set_horizontal_position(shot_result.initial_position)
-	ball.ball_horizontal_movement.set_horizontal_velocity(shot_result.horizontal_velocity)
+	ball.ball_horizontal_movement.set_horizontal_velocity(shot_result.horizontal_velocity*20)
 
 	# ================================================================
 	# 4. 初始化动画与攻击数据（白球伤害 5，高空红球伤害 7）
@@ -73,9 +73,9 @@ func logic_tick() -> void:
 
 func _on_red_ball_landed() -> void:
 	ball.ball_horizontal_movement.set_horizontal_velocity(
-		shot_result.horizontal_velocity * 2.0
+		shot_result.horizontal_velocity * 40
 	)
-	ball.ball_z_movement.launch(4)
+	ball.ball_z_movement.launch(80)
 	request_state(State.FREE)
 
 

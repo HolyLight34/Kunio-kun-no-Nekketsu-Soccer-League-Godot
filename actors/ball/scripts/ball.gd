@@ -185,6 +185,7 @@ func apply_surface_bounce(
 
 func _ready() -> void:
 	state_machine.initialize(self)
+	ball_z_movement.launch(160)
 	
 ## 撞击门柱 / 横梁后的弹性反弹（硬铁柱：vx 满速反向不减半，并退出射门状态）。
 func apply_goal_frame_bounce(clamped_pos: Vector3) -> void:
@@ -210,21 +211,31 @@ func apply_goal_frame_bounce(clamped_pos: Vector3) -> void:
 # ==============================================================================
 # Logic Tick
 # ==============================================================================
-
-func logic_tick(ground_type: Types.GroundType) -> void:
+#func _physics_process(delta: float) -> void:
+#	var ground_type: Types.GroundType = Types.GroundType.NORMAL
+#	var ball_wetness: Ball.Wetness = Ball.Wetness.DRY
+#	ball_z_movement.physics_step(delta,ground_type,ball_wetness)
+#	$Visual/Sprite2D.position.y = -ball_z_movement.get_z_height()
+#	pass
+## 60Hz 固定物理帧：只推进现代浮点位移、重力与画面同步。
+func physics_step(delta: float, ground_type: Types.GroundType) -> void:
 	current_ground_type = ground_type
-
-	state_machine.logic_tick()
 	if not movement_locked:
-		ball_z_movement.logic_tick(current_ground_type, wetness)
-		ball_horizontal_movement.logic_tick(is_free_on_ground(), current_ground_type, wetness)
-	step_animation_component.logic_tick()
+		ball_z_movement.physics_step(delta, current_ground_type, wetness)
+		ball_horizontal_movement.physics_step(delta, is_free_on_ground(), current_ground_type, wetness)
 	entity_position_visual_component.update_position(
 		get_logical_position(),
 		get_z_height()
 	)
+	_update_visual()
+
+
+## 过渡期 20Hz 逻辑步：只跑状态机、像素动画、接触检测与湿度。
+func logic_tick(ground_type: Types.GroundType) -> void:
+	current_ground_type = ground_type
+	state_machine.logic_tick()
+	step_animation_component.logic_tick()
 	ball_player_contact_handler.logic_tick()
-	# 如果刚才接球/踢球改了位置或状态，补刷一次视觉
 	entity_position_visual_component.update_position(
 		get_logical_position(),
 		get_z_height()
@@ -341,8 +352,8 @@ func receive_deflect() -> void:
 	var angle := deg_to_rad(-90.0 + slot * 22.5)
 	var dir := Vector2(cos(angle) * reverse_x, sin(angle))
 
-	ball_horizontal_movement.set_horizontal_velocity(dir * 2.0)
-	ball_z_movement.launch(5.0)
+	ball_horizontal_movement.set_horizontal_velocity(dir * 40)
+	ball_z_movement.launch(100)
 	state_machine.change_state(BallState.State.FREE)
 
 func receive_air_catch(player: Player) -> void:
@@ -390,7 +401,7 @@ func receive_stationary_flick() -> void:
 	stationary_flick_active = true
 	release_from_carrier()
 	ball_horizontal_movement.stop_immediately()
-	ball_z_movement.launch(7.0 if wetness == Wetness.HEAVY_WET else 8.0)
+	ball_z_movement.launch(140 if wetness == Wetness.HEAVY_WET else 160)
 	state_machine.change_state(BallState.State.FREE)
 
 
@@ -404,8 +415,8 @@ func set_carry_offset(offset: Vector3i) -> void:
 func receive_moving_flick(kicker: Player) -> void:
 	release_from_carrier()
 	state_machine.change_state(BallState.State.FREE)
-	ball_horizontal_movement.set_horizontal_velocity(2.25 * kicker.facing_direction)
-	ball_z_movement.launch(8.0 if wetness == Wetness.HEAVY_WET else 9.0)
+	ball_horizontal_movement.set_horizontal_velocity(45 * kicker.facing_direction)
+	ball_z_movement.launch(160 if wetness == Wetness.HEAVY_WET else 180)
 
 func release_from_carrier() -> void:
 	if carrier == null:
@@ -425,7 +436,7 @@ func can_receive_y_control() -> bool:
 func apply_y_control(direction: int) -> void:
 	if not can_receive_y_control():
 		return
-	ball_horizontal_movement.apply_air_steering(direction)
+	#ball_horizontal_movement.apply_air_steering(direction)
 
 
 func receive_kick(data: BallKickData) -> void:
