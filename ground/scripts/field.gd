@@ -217,13 +217,20 @@ func check_goal_net_collision(ball_pos: Vector3) -> GoalNetCollision:
 
 	return result
 
-
-## 切换左 / 右球门显示帧（0 = 正常，1 = 鼓包，2 = 破网）。
-func set_goal_net_frame(goal_side: GoalSide, frame_index: int) -> void:
-	if goal_side == GoalSide.LEFT and _left_goal != null:
+## 根据 X 坐标切换对应侧球门的显示帧（0 = 正常，1 = 鼓包，2 = 破网）。
+func set_goal_net_frame_by_x(pos_x: float, frame_index: int) -> void:
+	if pos_x < FIELD_CENTER.x and _left_goal != null:
 		_left_goal.frame = frame_index
-	elif goal_side == GoalSide.RIGHT and _right_goal != null:
+	elif pos_x >= FIELD_CENTER.x and _right_goal != null:
 		_right_goal.frame = frame_index
+
+
+## 将左右球门全部恢复为正常帧（开球重置时调用）。
+func reset_goal_nets() -> void:
+	if _left_goal != null:
+		_left_goal.frame = 0
+	if _right_goal != null:
+		_right_goal.frame = 0
 
 
 ## =============================================================================

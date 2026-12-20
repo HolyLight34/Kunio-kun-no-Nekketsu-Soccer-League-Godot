@@ -73,7 +73,24 @@ const HEAVY_WET_RED := Color8(56, 180, 204)
 # ==============================================================================
 # 核心状态
 # ==============================================================================
+enum NetImpactType {
+	BOUNCE,    ## 不鼓包，直接反弹
+	BULGE,     ## 球网鼓包，兜球几步后再弹回
+	BREAK_NET, ## 直接破网穿出
+}
 
+func get_net_impact_type() -> NetImpactType:
+	if not state_machine.is_in_state(BallState.State.SHOT):
+		return NetImpactType.BULGE
+
+	# 普通射门（damage < 7）：直接反弹（想让普通射门也鼓包就把这里改成 BULGE）
+	if current_attack_data.damage < 7:
+		return NetImpactType.BOUNCE
+
+	# 必杀射门：有 Z 速度 -> 破网；平飞（VZ == 0）-> 鼓包
+	if not is_zero_approx(get_z_velocity()):
+		return NetImpactType.BREAK_NET
+	return NetImpactType.BULGE
 ## 当前脚下地面类型（由 SoccerMatch 每帧通过 logic_tick 传入）。
 var current_ground_type: Types.GroundType = Types.GroundType.NORMAL
 var current_attack_data: BallAttackData = null
@@ -112,12 +129,21 @@ var wetness: Wetness = Wetness.DRY:
 
 ## 当前累计湿度值（0 ~ 255）。
 var _wetness_value: int = 0
-
+## 是否锁住水平与 Z 轴位移（例如被鼓包球网兜住时：位置不动，但旋转动画照常播放）。
+var movement_locked: bool = false
 ## 原地挑球是否尚未第一次落地。
 var stationary_flick_active: bool = false
 
 var action_calculator: BallActionCalculator
-
+## 仅同步足球的 3D 位置与视觉（不改变速度，供鼓包兜球等场合使用）。
+func set_ball_position(target_pos: Vector3) -> void:
+	ball_horizontal_movement.set_horizontal_position(Vector2(target_pos.x, target_pos.y))
+	ball_z_movement.set_z_height(target_pos.z)
+	entity_position_visual_component.update_position(
+		get_logical_position(),
+		get_z_height()
+	)
+	_update_visual()
 ## 撞击球网 / 门框等平面后的位置夹回与速度反射。
 func apply_surface_bounce(
 	clamped_pos: Vector3,
@@ -170,8 +196,9 @@ func logic_tick(ground_type: Types.GroundType) -> void:
 	current_ground_type = ground_type
 
 	state_machine.logic_tick()
-	ball_z_movement.logic_tick(current_ground_type, wetness)
-	ball_horizontal_movement.logic_tick(is_free_on_ground(), current_ground_type, wetness)
+	if not movement_locked:
+		ball_z_movement.logic_tick(current_ground_type, wetness)
+		ball_horizontal_movement.logic_tick(is_free_on_ground(), current_ground_type, wetness)
 	step_animation_component.logic_tick()
 	entity_position_visual_component.update_position(
 		get_logical_position(),

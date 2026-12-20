@@ -121,6 +121,11 @@ func _try_pull_back_from_swamp_edge(
 	if new_ground != Types.GroundType.SWAMP:
 		current_player.pull_back_from_swamp_edge(prev_pos)
 		current_player.sync_visuals()
+const NET_BULGE_TICKS: int = 6 # 20Hz 下 6 步 = 0.3 秒
+
+var _net_bulge_ticks: int = 0
+var _net_bulge_hit: Field.GoalNetCollision = null
+var _net_broken: bool = false
 func _on_logic_tick() -> void:
 	if match_referee.phase == MatchReferee.MatchPhase.KICKOFF:
 		return
@@ -158,16 +163,40 @@ func _on_logic_tick() -> void:
 	)
 	ball.logic_tick(ball_ground_type)
 	match_referee.logic_tick(ball.get_ball_position())
-	# 进球后，检测并处理球门内撞网反弹
-	if match_referee.phase == MatchReferee.MatchPhase.GOAL_SCORED:
+	# 2. 鼓包倒计时中：归 0 时解锁并弹回
+	if _net_bulge_ticks > 0:
+		_net_bulge_ticks -= 1
+		if _net_bulge_ticks == 0:
+			ball.movement_locked = false
+			field.set_goal_net_frame_by_x(_net_bulge_hit.clamped_pos.x, 0)
+			ball.apply_surface_bounce(
+				_net_bulge_hit.clamped_pos,
+				_net_bulge_hit.hit_x,
+				_net_bulge_hit.hit_y,
+				_net_bulge_hit.hit_z
+			)
+			_net_bulge_hit = null
+	# 3. 未破网且未在鼓包中：检测撞网
+	elif match_referee.phase == MatchReferee.MatchPhase.GOAL_SCORED and not _net_broken:
 		var net_hit := field.check_goal_net_collision(ball.get_ball_position())
 		if net_hit.has_hit():
-			ball.apply_surface_bounce(
-				net_hit.clamped_pos,
-				net_hit.hit_x,
-				net_hit.hit_y,
-				net_hit.hit_z
-			)
+			match ball.get_net_impact_type():
+				Ball.NetImpactType.BREAK_NET:
+					_net_broken = true
+					field.set_goal_net_frame_by_x(net_hit.clamped_pos.x, 2)
+				Ball.NetImpactType.BULGE:
+					if net_hit.hit_x:
+						_net_bulge_ticks = NET_BULGE_TICKS
+						_net_bulge_hit = net_hit
+						ball.movement_locked = true
+						ball.set_ball_position(net_hit.clamped_pos)
+						field.set_goal_net_frame_by_x(net_hit.clamped_pos.x, 1)
+					else:
+						ball.apply_surface_bounce(net_hit.clamped_pos, false, net_hit.hit_y, net_hit.hit_z)
+				Ball.NetImpactType.BOUNCE:
+					ball.apply_surface_bounce(net_hit.clamped_pos, net_hit.hit_x, net_hit.hit_y, net_hit.hit_z)
+			
+			
 func _unhandled_input(event: InputEvent) -> void:
 	if match_referee.phase == MatchReferee.MatchPhase.KICKOFF:
 		var is_team1 := match_referee.kickoff_team == Types.Team.TEAM_1
