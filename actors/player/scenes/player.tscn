@@ -965,7 +965,9 @@ script = ExtResource("40_hfsm3")
 [node name="Kick" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=1329134799]
 script = ExtResource("14_ptkv0")
 player_state_id = 7
+player_contact_action = null
 facing_mode = 1
+default_anim = null
 
 [node name="Pass" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=2005233895]
 script = ExtResource("16_imh8g")
