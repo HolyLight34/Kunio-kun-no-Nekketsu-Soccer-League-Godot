@@ -3,18 +3,18 @@ extends PlayerState
 
 func enter(_data):
 	#player.fc_logic_clock.pause()
-	z_move.set_gravity(0.5)
+	z_move.set_gravity(200)
 	step_anim.play(default_anim)
 	if not player.is_in_air():
-		z_move.jump(4)
+		z_move.jump(80)
 		h_move.halve_y_velocity()
 	await z_move.landed
 	request_state(Types.PlayerStateType.LAND)
 func exit():
 	pass
-func logic_tick() -> void:
-	h_move.apply_air_steering(cmd_ctx.input_direction)
-	pass
+#func logic_tick() -> void:
+#	h_move.apply_air_steering(cmd_ctx.input_direction)
+#	pass
 
 
 

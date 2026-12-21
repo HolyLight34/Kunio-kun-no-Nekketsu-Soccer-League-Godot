@@ -124,9 +124,11 @@ func _try_pull_back_from_swamp_edge(
 const NET_BULGE_TICKS: int = 6 # 20Hz 下 6 步 = 0.3 秒
 func _physics_process(delta: float) -> void:
 	if match_referee.phase != MatchReferee.MatchPhase.KICKOFF:
-		var ball_ground_type := field.get_ground_type_at(
-			ball.get_horizontal_position_integer()
-		)
+		for current_player in _players:
+			var p_ground := field.get_ground_type_at(current_player.get_horizontal_position_integer())
+			current_player.physics_step(delta, p_ground)
+
+		var ball_ground_type := field.get_ground_type_at(ball.get_horizontal_position_integer())
 		ball.physics_step(delta, ball_ground_type)
 
 	fc_logic_debugger.set_physics_data(

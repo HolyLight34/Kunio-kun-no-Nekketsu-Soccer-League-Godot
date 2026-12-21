@@ -5,7 +5,7 @@ func enter(_data) -> void:
 		if cmd_ctx.input_direction.x != 0.0:
 			player.set_facing_direction(Vector2(signf(cmd_ctx.input_direction.x), 0.0))
 	h_move.set_move_velocity(
-		3,
+		60,
 		Vector2(player.facing_direction.x, cmd_ctx.input_direction.y
 		).sign())
 	step_anim.play(default_anim)
@@ -13,7 +13,7 @@ func enter(_data) -> void:
 func logic_tick() -> void:
 	z_move.update_ground_sink(0.125)
 	h_move.set_move_velocity(
-		3,
+		60,
 		Vector2(player.facing_direction.x, cmd_ctx.input_direction.y
 		).sign())
 

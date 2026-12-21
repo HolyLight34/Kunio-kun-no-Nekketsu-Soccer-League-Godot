@@ -94,7 +94,12 @@ func _ready() -> void:
 	
 	_initialize_components()
 	endurance_label.text = str(endurance)
-
+## 60Hz 固定物理帧：推进现代浮点位移与画面同步。
+func physics_step(delta: float, ground_type: Types.GroundType) -> void:
+	_update_environment(ground_type)
+	player_z_movement.physics_step(delta)
+	player_horizontal_movement.physics_step(delta)
+	sync_visuals()
 func reset_to_position(target_pos: Vector2, facing_dir: Vector2) -> void:
 	player_horizontal_movement.set_horizontal_position(target_pos)
 	player_horizontal_movement.stop_immediately()
@@ -250,8 +255,6 @@ func tick_simulation(ground_type: Types.GroundType) -> void:
 	current_command_ctx = _build_command_context()
 	state_machine.dispatch_command(current_command_ctx)
 	state_machine.logic_tick()
-	player_z_movement.logic_tick()
-	player_horizontal_movement.logic_tick()
 	step_animation_component.logic_tick()
 	_update_facing(current_command_ctx.input_direction.x)
 	_sync_contact_shapes()
