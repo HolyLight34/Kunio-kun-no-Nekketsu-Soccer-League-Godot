@@ -21,8 +21,6 @@ extends Node
 
 @onready var ball: Ball = $Ball
 @onready var match_hud: MatchHUD = $CanvasLayer/MatchHUD
-
-@onready var fc_logic_clock: FCLogicClock = $FCLogicClock
 @onready var field: Field = $Field
 var ball_action_calculator := BallActionCalculator.new()
 var match_referee: MatchReferee = MatchReferee.new()
@@ -70,7 +68,6 @@ static func calc_distance_score(a_pos: Vector2i, b_pos: Vector2i) -> int:
 	var shift: int = ((major - minor) >> 5) + 1
 	return mini(major + (major >> shift), 255)
 func _ready() -> void:
-	fc_logic_clock.logic_tick.connect(_on_logic_tick)
 	var field_data := field.create_ball_field_data()
 	ball_action_calculator.setup(field_data)
 	ball.action_calculator = ball_action_calculator
@@ -124,9 +121,30 @@ func _try_pull_back_from_swamp_edge(
 const NET_BULGE_DURATION: float = 0.3 # 20Hz 下 6 步 = 0.3 秒
 func _physics_process(delta: float) -> void:
 	if match_referee.phase != MatchReferee.MatchPhase.KICKOFF:
+		# Phase 1：全员行为与 60Hz 物理推进
 		for current_player in _players:
-			var p_ground := field.get_ground_type_at(current_player.get_horizontal_position_integer())
-			current_player.physics_step(delta, p_ground)
+			var prev_pos := current_player.player_horizontal_movement.get_horizontal_position()
+			var prev_ground := field.get_ground_type_at(current_player.get_horizontal_position_integer())
+			current_player.physics_step(delta, prev_ground)
+			_try_pull_back_from_swamp_edge(current_player, prev_pos, prev_ground)
+
+		# Phase 2：全员接触采样（只收集意图，不改状态）
+		var all_intents: Array[ContactIntent] = []
+		for current_player in _players:
+			current_player.collect_contact_intents(all_intents)
+
+		# Phase 3：洗牌公平仲裁并统一结算
+		if all_intents.size() > 1:
+			all_intents.shuffle()
+		for intent: ContactIntent in all_intents:
+			intent.attacker.player_contact_handler.apply_contact(
+				intent.target,
+				intent.action
+			)
+
+		# Phase 4：视觉同步 + 足球 60Hz 物理推进
+		for current_player in _players:
+			current_player.sync_visuals()
 
 		var ball_ground_type := field.get_ground_type_at(ball.get_horizontal_position_integer())
 		ball.physics_step(delta, ball_ground_type)
@@ -179,46 +197,7 @@ func _physics_process(delta: float) -> void:
 var _net_bulge_timer: float = 0.0
 var _net_bulge_hit: Field.GoalNetCollision = null
 var _net_broken: bool = false
-func _on_logic_tick() -> void:
-	if match_referee.phase == MatchReferee.MatchPhase.KICKOFF:
-		return
-	# Phase 1：全员行为与移动推进
-	for current_player in _players:
-		var prev_pos := current_player.player_horizontal_movement.get_horizontal_position()
-		var prev_ground := field.get_ground_type_at(
-			current_player.get_horizontal_position_integer()
-		)
 
-		current_player.tick_simulation(prev_ground)
-
-		_try_pull_back_from_swamp_edge(current_player, prev_pos, prev_ground)
-
-	# Phase 2：全员接触采样（只收集意图，不改状态）
-	var all_intents: Array[ContactIntent] = []
-	for current_player in _players:
-		current_player.collect_contact_intents(all_intents)
-
-	# Phase 3：洗牌公平仲裁并统一结算
-	if all_intents.size() > 1:
-		all_intents.shuffle()
-	for intent: ContactIntent in all_intents:
-		intent.attacker.player_contact_handler.apply_contact(
-			intent.target,
-			intent.action
-		)
-
-	# Phase 4：全员视觉同步 + 足球推进
-	for current_player in _players:
-		current_player.sync_visuals()
-
-	var ball_ground_type := field.get_ground_type_at(
-		ball.get_horizontal_position_integer()
-	)
-	ball.logic_tick(ball_ground_type)
-		# 比赛中自由球到达门线时，先判撞门柱 / 横梁（撞框则弹回场内，不判进球/出界）
-	
-			
-			
 func _unhandled_input(event: InputEvent) -> void:
 	if match_referee.phase == MatchReferee.MatchPhase.KICKOFF:
 		var is_team1 := match_referee.kickoff_team == Types.Team.TEAM_1
@@ -240,7 +219,6 @@ func _collect_teams() -> void:
 		var current_player := child as Player
 		_players.append(current_player)
 		current_player.soccer_match = self
-		current_player.fc_logic_clock = fc_logic_clock
 		ball.possession_changed.connect(
 			current_player._on_ball_possession_changed
 		)

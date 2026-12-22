@@ -15,11 +15,11 @@ func enter(_data) -> void:
 		h_move.set_move_velocity(TACKLE_SPEED, cmd_ctx.input_direction)
 	
 	pass
-func logic_tick() -> void:
+func physics_step(delta: float) -> void:
 	if h_move.horizontal_velocity.is_zero_approx() or is_anim_finished():
 		request_state(Types.PlayerStateType.LAND)
 		return
-	h_move.decelerate(Types.PlayerDecelMode.MODE_1)
+	h_move.decelerate(Types.PlayerDecelMode.MODE_1, delta)
 
 func exit() -> void:
 	pass

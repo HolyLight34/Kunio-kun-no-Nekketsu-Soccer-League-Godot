@@ -9,9 +9,9 @@ func exit() -> void:
 	pass
 
 
-func logic_tick() -> void:
+func physics_step(delta: float) -> void:
 	if is_decelerate:
-		h_move.decelerate(Types.PlayerDecelMode.MODE_1)
+		h_move.decelerate(Types.PlayerDecelMode.MODE_1, delta)
 	if is_anim_finished():
 		if cmd_ctx.input_direction.x != 0:
 			play_anim(default_anim)

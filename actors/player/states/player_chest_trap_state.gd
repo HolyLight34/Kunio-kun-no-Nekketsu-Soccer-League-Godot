@@ -14,8 +14,8 @@ func exit() -> void:
 	pass
 
 
-func logic_tick() -> void:
-	h_move.decelerate(Types.PlayerDecelMode.MODE_3)
+func physics_step(delta: float) -> void:
+	h_move.decelerate(Types.PlayerDecelMode.MODE_3, delta)
 	if player.carried_ball.get_z_height_integer() == 0:
 		request_state(Types.PlayerStateType.IDLE)
 	pass

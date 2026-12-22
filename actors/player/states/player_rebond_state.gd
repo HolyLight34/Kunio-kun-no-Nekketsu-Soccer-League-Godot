@@ -18,7 +18,7 @@ func _is_hit_from_front(attack_direction) -> bool:
 func exit() -> void:
 	pass
 
-func logic_tick() -> void:
-	h_move.decelerate(Types.PlayerDecelMode.MODE_5)
+func physics_step(delta: float) -> void:
+	h_move.decelerate(Types.PlayerDecelMode.MODE_5, delta)
 	if is_anim_finished():
 		request_state(Types.PlayerStateType.IDLE)

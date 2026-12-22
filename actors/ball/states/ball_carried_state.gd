@@ -29,7 +29,7 @@ func set_carry_offset(offset: Vector3i) -> void:
 		_sync_to_carrier()
 
 
-func logic_tick() -> void:
+func physics_step(delta: float) -> void:
 	# 没有持球角色时回到自由状态。
 	if ball.carrier == null:
 		request_state(State.FREE)

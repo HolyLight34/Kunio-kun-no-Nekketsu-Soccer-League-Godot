@@ -12,8 +12,8 @@ func enter(_data):
 	request_state(Types.PlayerStateType.LAND)
 func exit():
 	pass
-#func logic_tick() -> void:
-#	h_move.apply_air_steering(cmd_ctx.input_direction)
+#func physics_step(delta: float) -> void:
+#	h_move.apply_air_steering(cmd_ctx.input_direction, delta)
 #	pass
 
 

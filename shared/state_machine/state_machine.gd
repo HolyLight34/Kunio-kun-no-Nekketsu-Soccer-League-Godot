@@ -67,18 +67,18 @@ func _register_children_recursive(container: Node, parent: EntityState) -> void:
 		_register_children_recursive(state_node, state_node)
 
 
-## 【HFSM】按“从父到子”的顺序驱动整条激活链的 logic_tick
-func logic_tick() -> void:
+## 【HFSM】按“从父到子”的顺序驱动整条激活链的物理帧更新（60Hz）
+func physics_step(delta: float) -> void:
 	if active_chain.is_empty():
 		return
 
-	# 拷贝一份快照：如果父状态在 logic_tick 中触发了 change_state，避免继续 tick 已退出的旧子状态
+	# 拷贝一份快照：如果父状态触发了 change_state，避免继续推进已退出的旧子状态
 	var chain_snapshot := active_chain.duplicate()
 	for state_node in chain_snapshot:
 		if not active_chain.has(state_node):
 			break
-		state_node.state_tick += 1
-		state_node.logic_tick()
+		state_node.state_time += delta
+		state_node.physics_step(delta)
 
 
 ## 【HFSM 事件冒泡】把指令上下文从最底层叶状态开始，逐级向上抛给父状态处理
@@ -129,7 +129,7 @@ func change_state(
 
 	# 4. 自顶向下进入新分支（只进入分叉点之下的状态）
 	for i in range(lca_index, new_chain.size()):
-		new_chain[i].state_tick = 0
+		new_chain[i].state_time = 0.0
 		new_chain[i].enter(data)
 
 	if not old_chain.is_empty():

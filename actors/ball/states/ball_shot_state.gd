@@ -2,17 +2,19 @@ extends BallState
 
 
 const TEST_HEIGHT_THRESHOLD: int = 28
-const RED_BALL_DECAY_INTERVAL: int = 4
+const RED_BALL_DECAY_INTERVAL: float = 0.2 # 原 4 步 = 0.2 秒威力 -1
 const RED_BALL_MIN_POWER: int = 10
 
 var shot_result: BallShotResult
 var _is_red_ball: bool = false
 var _gravity_released: bool = false
+var _decay_accumulator: float = 0.0
 
 
 func enter(kick_data: BallKickData) -> void:
 	ball.ball_horizontal_movement.clear_position_sync()
 	_gravity_released = false
+	_decay_accumulator = 0.0
 
 	# ================================================================
 	# 1. 计算射门参数
@@ -51,15 +53,19 @@ func enter(kick_data: BallKickData) -> void:
 		play_anim(default_anim)
 
 
-func logic_tick() -> void:
-	# 高空红球飞行期间：每 4 个逻辑帧威力 -1，保底 10
-	if ball.current_attack_data != null and state_tick % RED_BALL_DECAY_INTERVAL == 0:
-		ball.current_attack_data.power = maxi(
-			RED_BALL_MIN_POWER,
-			ball.current_attack_data.power - 1
-		)
+func physics_step(delta: float) -> void:
+	# 飞行期间：每 0.2 秒威力 -1，保底 10
+	if ball.current_attack_data != null:
+		_decay_accumulator += delta
+		while _decay_accumulator >= RED_BALL_DECAY_INTERVAL:
+			_decay_accumulator -= RED_BALL_DECAY_INTERVAL
+			ball.current_attack_data.power = maxi(
+				RED_BALL_MIN_POWER,
+				ball.current_attack_data.power - 1
+			)
 
-	if not _gravity_released and state_tick > shot_result.duration_ticks:
+	var duration_seconds := float(shot_result.duration_ticks) * 0.05
+	if not _gravity_released and state_time > duration_seconds:
 		_gravity_released = true
 		ball.ball_z_movement.gravity_enabled = true
 

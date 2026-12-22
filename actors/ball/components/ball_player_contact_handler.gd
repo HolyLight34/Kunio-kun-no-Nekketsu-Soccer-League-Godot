@@ -11,7 +11,7 @@ const LAUNCHABLE_RECEIVE_TYPES := [
 @export var ball: Ball
 
 
-func logic_tick() -> void:
+func physics_step() -> void:
 	var receive_type := ball.get_receive_type()
 	if receive_type == Ball.ReceiveType.NONE:
 		return

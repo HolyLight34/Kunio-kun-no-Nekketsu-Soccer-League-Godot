@@ -5,7 +5,7 @@ func enter(_data) -> void:
 	pass
 
 
-func logic_tick() -> void:
+func physics_step(delta: float) -> void:
 	if not z_move.is_in_air:
 		request_state(Types.PlayerStateType.LAND)
 	pass

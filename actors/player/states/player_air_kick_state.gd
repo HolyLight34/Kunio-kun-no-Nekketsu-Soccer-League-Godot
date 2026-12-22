@@ -8,7 +8,7 @@ func enter(_data) -> void:
 	player.player_z_movement.jump(AIR_KICK_JUMP_SPEED)
 
 
-func logic_tick() -> void:
+func physics_step(delta: float) -> void:
 	# 提前落地：立刻打断切 LAND（还原 FC $8768）
 	if not player.is_in_air():
 		request_state(Types.PlayerStateType.LAND)

@@ -8,8 +8,8 @@ func exit() -> void:
 	pass
 
 
-func logic_tick() -> void:
-	h_move.decelerate(Types.PlayerDecelMode.MODE_1)
+func physics_step(delta: float) -> void:
+	h_move.decelerate(Types.PlayerDecelMode.MODE_1, delta)
 	if cmd_ctx.input_direction != Vector2.ZERO:
 		if cmd_ctx.input_direction.x != 0:
 			request_state(Types.PlayerStateType.CRAWL_HORIZONTAL)

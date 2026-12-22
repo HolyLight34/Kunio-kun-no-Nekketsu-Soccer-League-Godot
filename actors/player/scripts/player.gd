@@ -5,7 +5,6 @@ extends CharacterBody2D
 # 1. 配置
 # ==============================================================================
 var soccer_match: SoccerMatch
-var fc_logic_clock: FCLogicClock
 @export var team_id: Types.Team
 @export var player_id: int = 1
 
@@ -92,11 +91,16 @@ func _ready() -> void:
 	
 	_initialize_components()
 	endurance_label.text = str(endurance)
-## 60Hz 固定物理帧：推进现代浮点位移与画面同步。
+## 60Hz 固定物理帧：输入识别 -> 状态机 -> 物理位移 -> 朝向/碰撞盒/画面同步。
 func physics_step(delta: float, ground_type: Types.GroundType) -> void:
 	_update_environment(ground_type)
+	current_command_ctx = _build_command_context(delta)
+	state_machine.dispatch_command(current_command_ctx)
+	state_machine.physics_step(delta)
 	player_z_movement.physics_step(delta)
 	player_horizontal_movement.physics_step(delta)
+	_update_facing(current_command_ctx.input_direction.x)
+	_sync_contact_shapes()
 	sync_visuals()
 func reset_to_position(target_pos: Vector2, facing_dir: Vector2) -> void:
 	player_horizontal_movement.set_horizontal_position(target_pos)
@@ -180,7 +184,7 @@ func can_juggle() -> bool:
 func can_bicycle_kick_capture() -> bool:
 	if not state_machine.is_in_state(Types.PlayerStateType.BICYCLE_KICK):
 		return false
-	return carried_ball == null and state_machine.current_state.state_tick < 10
+	return carried_ball == null and state_machine.current_state.state_time < 0.5
 
 
 func on_juggle() -> void:
@@ -216,19 +220,18 @@ func get_player_contact_action() -> Types.PlayerContactAction:
 	return current_state.player_contact_action
 func _sync_contact_shapes() -> void:
 	var anim_name := StringName(animation_player.assigned_animation)
-	# 
-	var tick := maxi(1, state_machine.current_state.state_tick)
-	ball_contact_box.shape_id = PlayerContactShapes.get_ball_shape(anim_name, tick)
-	player_contact_box.shape_id = PlayerContactShapes.get_player_shape(anim_name, tick)
+	var step := state_machine.current_state.anim_step
+	ball_contact_box.shape_id = PlayerContactShapes.get_ball_shape(anim_name, step)
+	player_contact_box.shape_id = PlayerContactShapes.get_player_shape(anim_name, step)
 func can_steal_ball() -> bool:
 	var current_state_id := state_machine.get_current_state_id() as Types.PlayerStateType
 	return current_state_id in STEAL_BALL_STATES
 func on_chest_trap() -> void:
 	state_machine.change_state(Types.PlayerStateType.CHEST_TRAP)
 var current_command_ctx: PlayerCommandContext = PlayerCommandContext.new()
-func _build_command_context() -> PlayerCommandContext:
+func _build_command_context(delta: float) -> PlayerCommandContext:
 	var frame := input_component.create_input_frame()
-	input_matcher.process_frame(frame)
+	input_matcher.process_frame(frame, delta)
 
 	var commands := input_matcher.get_recognized_commands()
 	var nearest_ally := soccer_match.get_nearest_player_to_ball(self)
@@ -249,14 +252,6 @@ func sync_visuals() -> void:
 	)
 func collect_contact_intents(out_intents: Array[ContactIntent]) -> void:
 	player_contact_handler.collect_intents(out_intents)
-func tick_simulation(ground_type: Types.GroundType) -> void:
-	_update_environment(ground_type)
-	current_command_ctx = _build_command_context()
-	state_machine.dispatch_command(current_command_ctx)
-	state_machine.logic_tick()
-	_update_facing(current_command_ctx.input_direction.x)
-	_sync_contact_shapes()
-	sync_visuals()  # 把最新逻辑 XY 同步到 Player.position，保证 Phase 2 的 ContactBox 坐标是最新的！
 
 
 

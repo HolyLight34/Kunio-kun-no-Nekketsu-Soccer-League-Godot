@@ -7,8 +7,8 @@ func enter(_data) -> void:
 			player.set_facing_direction(Vector2(signf(cmd_ctx.input_direction.x), 0.0))
 	play_anim(default_anim)
 
-func logic_tick() -> void:
-	z_move.update_ground_sink(2.5)
+func physics_step(delta: float) -> void:
+	z_move.update_ground_sink(2.5, delta)
 	h_move.set_move_velocity(
 		100,
 		Vector2(player.facing_direction.x,cmd_ctx.input_direction.y

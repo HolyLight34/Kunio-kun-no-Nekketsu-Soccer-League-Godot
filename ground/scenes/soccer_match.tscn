@@ -5,7 +5,6 @@
 [ext_resource type="Script" uid="uid://b0h7gwrquoui3" path="res://ground/scripts/field.gd" id="3_xo4ca"]
 [ext_resource type="PackedScene" uid="uid://cd56s8raml18p" path="res://actors/player/scenes/player.tscn" id="5_mog0p"]
 [ext_resource type="PackedScene" uid="uid://bjiv5srw37o2d" path="res://actors/ball/scenes/ball.tscn" id="6_ye5s7"]
-[ext_resource type="Script" uid="uid://ba87opn4waija" path="res://ground/scripts/fc_logic_clock.gd" id="7_jk64h"]
 [ext_resource type="PackedScene" uid="uid://km3adcts4nxk" path="res://ground/scenes/fc_logic_debugger.tscn" id="10_1j8wh"]
 [ext_resource type="PackedScene" uid="uid://c4gnyg6dfu2po" path="res://ground/scenes/match_hud.tscn" id="10_f55dd"]
 
@@ -49,13 +48,9 @@ endurance = 100
 [node name="Ball" parent="." unique_id=630695448 instance=ExtResource("6_ye5s7")]
 position = Vector2(8, 21)
 
-[node name="FCLogicClock" type="Node" parent="." unique_id=113677989]
-script = ExtResource("7_jk64h")
-
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1324453558]
 
-[node name="FCLogicDebugger" parent="CanvasLayer" unique_id=1496336204 node_paths=PackedStringArray("logic_clock") instance=ExtResource("10_1j8wh")]
-logic_clock = NodePath("../../FCLogicClock")
+[node name="FCLogicDebugger" parent="CanvasLayer" unique_id=1496336204 instance=ExtResource("10_1j8wh")]
 metadata/_edit_lock_ = true
 
 [node name="MatchHUD" parent="CanvasLayer" unique_id=1526131185 instance=ExtResource("10_f55dd")]

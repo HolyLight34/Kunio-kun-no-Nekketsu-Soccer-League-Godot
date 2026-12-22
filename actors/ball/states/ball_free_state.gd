@@ -12,7 +12,7 @@ func enter(_data) -> void:
 func exit() -> void:
 	pass
 
-func logic_tick() -> void:
+func physics_step(delta: float) -> void:
 	if ball.player_interaction_enabled:
 		return
 	if z_move.is_falling():

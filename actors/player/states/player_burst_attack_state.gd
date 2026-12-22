@@ -8,7 +8,7 @@ var dir: Vector2
 var _fall_triggered := false
 func enter(_data) -> void:
 	_fall_triggered = false
-	player.fc_logic_clock.pause()
+	#player.fc_logic_clock.pause()
 	dir = cmd_ctx.input_direction
 	if cmd_ctx.input_direction != Vector2.ZERO:
 		if cmd_ctx.input_direction.x != 0.0:
@@ -20,8 +20,8 @@ func enter(_data) -> void:
 	else :
 		player.player_horizontal_movement.set_move_velocity(BURST_SPEED, player.facing_direction)
 
-func logic_tick() -> void:
-	h_move.apply_air_steering(cmd_ctx.input_direction)
+func physics_step(delta: float) -> void:
+	h_move.apply_air_steering(cmd_ctx.input_direction, delta)
 	if not _fall_triggered and z_move.is_falling():
 		_fall_triggered = true
 		z_move.set_gravity(BURST_FALL_GRAVITY)

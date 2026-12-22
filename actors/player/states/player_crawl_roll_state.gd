@@ -14,7 +14,7 @@ func exit() -> void:
 	pass
 
 
-func logic_tick() -> void:
+func physics_step(delta: float) -> void:
 	if is_anim_finished():
 		if cmd_ctx.input_direction.y != 0:
 			player.player_horizontal_movement.set_horizontal_velocity(

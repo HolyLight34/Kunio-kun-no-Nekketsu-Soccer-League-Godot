@@ -23,7 +23,7 @@ func exit() -> void:
 	pass
 
 
-func logic_tick() -> void:
+func physics_step(delta: float) -> void:
 	if ball.carrier == null:
 		request_state(State.FREE)
 		return

@@ -8,7 +8,7 @@ func exit() -> void:
 	ball.ball_horizontal_movement.clear_position_sync()
 	ball.stomper = null
 
-func logic_tick() -> void:
+func physics_step(delta: float) -> void:
 	if ball.carrier == null or ball.carrier.is_in_air():
 		request_state(State.FREE)
 		return

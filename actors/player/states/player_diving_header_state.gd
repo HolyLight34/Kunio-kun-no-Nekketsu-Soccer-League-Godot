@@ -16,6 +16,6 @@ func exit() -> void:
 	player.clear_pending_ball_launch()
 
 
-func logic_tick() -> void:
-	player.player_horizontal_movement.apply_air_steering(cmd_ctx.input_direction)
+func physics_step(delta: float) -> void:
+	player.player_horizontal_movement.apply_air_steering(cmd_ctx.input_direction, delta)
 	pass

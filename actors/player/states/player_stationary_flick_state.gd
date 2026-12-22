@@ -8,8 +8,8 @@ func enter(_data) -> void:
 	
 
 
-func logic_tick() -> void:
-	h_move.decelerate(Types.PlayerDecelMode.MODE_3)
+func physics_step(delta: float) -> void:
+	h_move.decelerate(Types.PlayerDecelMode.MODE_3, delta)
 	if is_anim_finished():
 		request_state(Types.PlayerStateType.IDLE)
 

@@ -14,8 +14,11 @@ var actor: CharacterBody2D
 var parent_state: EntityState = null
 
 @export var default_anim: StringName = &""
-## 当前状态已执行的逻辑帧数（enter 时为 0，第 1 个 logic_tick 时为 1）。
-var state_tick: int = 0
+## 当前状态已运行的时间（秒，enter 时归 0）。
+var state_time: float = 0.0
+## 当前逻辑步数（兼容动画碰撞盒步数表：每 0.05 秒对应 1 步，从 1 开始）。
+var anim_step: int:
+	get: return maxi(1, int(floorf(state_time / 0.05)) + 1)
 
 var anim_player: AnimationPlayer:
 	get: return actor.animation_player
@@ -60,7 +63,7 @@ func exit() -> void:
 	pass
 
 
-func logic_tick() -> void:
+func physics_step(_delta: float) -> void:
 	pass
 
 

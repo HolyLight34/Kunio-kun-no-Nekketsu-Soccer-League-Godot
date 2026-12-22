@@ -67,7 +67,6 @@ const HEAVY_WET_RED := Color8(56, 180, 204)
 @onready var entity_position_visual_component: EntityPositionVisualComponent = $Components/EntityPositionVisualComponent
 @onready var player_contact_box: ContactBox = $PlayerContactBox
 @onready var ball_player_contact_handler: BallPlayerContactHandler = $Components/BallPlayerContactHandler
-@onready var fc_logic_clock: FCLogicClock = $"../FCLogicClock"
 
 
 # ==============================================================================
@@ -127,8 +126,8 @@ var wetness: Wetness = Wetness.DRY:
 		wetness = value
 		_apply_wetness_shader()
 
-## 当前累计湿度值（0 ~ 255）。
-var _wetness_value: int = 0
+## 当前累计湿度值（0.0 ~ 255.0）。
+var _wetness_value: float = 0.0
 ## 是否锁住水平与 Z 轴位移（例如被鼓包球网兜住时：位置不动，但旋转动画照常播放）。
 var movement_locked: bool = false
 ## 原地挑球是否尚未第一次落地。
@@ -218,30 +217,20 @@ func apply_goal_frame_bounce(clamped_pos: Vector3) -> void:
 #	ball_z_movement.physics_step(delta,ground_type,ball_wetness)
 #	$Visual/Sprite2D.position.y = -ball_z_movement.get_z_height()
 #	pass
-## 60Hz 固定物理帧：只推进现代浮点位移、重力与画面同步。
+## 60Hz 固定物理帧：状态机 -> 物理位移 -> 接触检测 -> 画面同步 -> 湿度累计。
 func physics_step(delta: float, ground_type: Types.GroundType) -> void:
 	current_ground_type = ground_type
+	state_machine.physics_step(delta)
 	if not movement_locked:
 		ball_z_movement.physics_step(delta, current_ground_type, wetness)
 		ball_horizontal_movement.physics_step(delta, is_free_on_ground(), current_ground_type, wetness)
+	ball_player_contact_handler.physics_step()
 	entity_position_visual_component.update_position(
 		get_logical_position(),
 		get_z_height()
 	)
 	_update_visual()
-
-
-## 过渡期 20Hz 逻辑步：只跑状态机、像素动画、接触检测与湿度。
-func logic_tick(ground_type: Types.GroundType) -> void:
-	current_ground_type = ground_type
-	state_machine.logic_tick()
-	ball_player_contact_handler.logic_tick()
-	entity_position_visual_component.update_position(
-		get_logical_position(),
-		get_z_height()
-	)
-	_update_visual()
-	_update_wetness(current_ground_type)
+	_update_wetness(current_ground_type, delta)
 
 
 # ==============================================================================
@@ -499,11 +488,11 @@ func _update_visual() -> void:
 	entity_position_visual_component.set_shadow_visible(is_in_air())
 
 
-func _update_wetness(ground_type: Types.GroundType) -> void:
+func _update_wetness(ground_type: Types.GroundType, delta: float) -> void:
 	if ground_type != Types.GroundType.PUDDLE:
 		return
 
-	_wetness_value = mini(_wetness_value + 1, MAX_WETNESS_VALUE)
+	_wetness_value = minf(_wetness_value + 20.0 * delta, float(MAX_WETNESS_VALUE))
 
 	if _wetness_value >= HEAVY_WET_THRESHOLD:
 		wetness = Wetness.HEAVY_WET

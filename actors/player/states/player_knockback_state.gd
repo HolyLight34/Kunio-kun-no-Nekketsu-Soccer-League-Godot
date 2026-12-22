@@ -64,7 +64,7 @@ func exit() -> void:
 	pass
 
 
-func logic_tick() -> void:
+func physics_step(delta: float) -> void:
 	if is_anim_finished():
 		request_state(Types.PlayerStateType.LAND)
 	pass

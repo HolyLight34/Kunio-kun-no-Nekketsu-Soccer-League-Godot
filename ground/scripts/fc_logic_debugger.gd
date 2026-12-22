@@ -2,9 +2,6 @@
 extends Control
 
 
-@export var logic_clock: FCLogicClock
-
-
 # ==============================================================================
 # 节点引用
 # ==============================================================================
@@ -48,21 +45,34 @@ var ball_position: Vector3 = Vector3.ZERO
 ## 足球的 XYZ 速度。
 var ball_velocity: Vector3 = Vector3.ZERO
 
+## 单帧步进标记。
+var _step_pending: bool = false
+
 
 # ==============================================================================
 # 生命周期
 # ==============================================================================
 
 func _ready() -> void:
+	# 保证游戏暂停时调试面板按钮依然可以点击，且在 SoccerMatch._physics_process 之后执行
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_priority = 100
 	_initialize_labels()
-
-	logic_clock.logic_tick.connect(
-		refresh_frame_display
-	)
-
 	refresh_display()
 	refresh_status()
 	refresh_frame_display()
+
+
+func _physics_process(_delta: float) -> void:
+	if _step_pending:
+		_step_pending = false
+		get_tree().paused = true
+		refresh_frame_display()
+		refresh_status()
+		return
+
+	if not get_tree().paused:
+		refresh_frame_display()
 
 
 ## 收集 PhysicsGrid 中的 Label。
@@ -137,14 +147,14 @@ func refresh_display() -> void:
 		"%+.4f" % ball_velocity.z
 
 
-## 更新逻辑帧编号。
+## 更新物理帧编号。
 func refresh_frame_display() -> void:
-	frame_label.text = "Frame: %d" % logic_clock.logic_frame
+	frame_label.text = "Frame: %d" % Engine.get_physics_frames()
 
 
 ## 更新运行状态。
 func refresh_status() -> void:
-	if logic_clock.is_paused:
+	if get_tree().paused:
 		status_label.text = "PAUSED"
 	else:
 		status_label.text = "RUNNING"
@@ -155,14 +165,15 @@ func refresh_status() -> void:
 # ==============================================================================
 
 func _on_pause_button_pressed() -> void:
-	logic_clock.pause()
+	get_tree().paused = true
 	refresh_status()
 
 
 func _on_step_button_pressed() -> void:
-	logic_clock.step()
+	_step_pending = true
+	get_tree().paused = false
 
 
 func _on_resume_button_pressed() -> void:
-	logic_clock.resume()
+	get_tree().paused = false
 	refresh_status()

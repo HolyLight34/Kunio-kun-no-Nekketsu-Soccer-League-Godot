@@ -9,7 +9,7 @@ func enter(_data) -> void:
 		play_anim("juggle_b")
 	pass
 
-func logic_tick() -> void:
+func physics_step(delta: float) -> void:
 	if is_anim_finished():
 		request_state(Types.PlayerStateType.RUN)
 func exit() -> void:

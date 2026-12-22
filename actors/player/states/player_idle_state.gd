@@ -7,9 +7,9 @@ func enter(_data) -> void:
 func exit() -> void:
 	pass
 
-func logic_tick() -> void:
-	z_move.update_ground_sink()
-	h_move.decelerate(Types.PlayerDecelMode.MODE_4)
+func physics_step(delta: float) -> void:
+	z_move.update_ground_sink(0.0, delta)
+	h_move.decelerate(Types.PlayerDecelMode.MODE_4, delta)
 
 ## 【HFSM 叶状态特例】
 ## 只拦截 Idle 专属规则：1) 自己持球 A+B 原地挑球；2) 无按键但推了方向键 -> Walk

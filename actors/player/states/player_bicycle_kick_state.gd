@@ -1,15 +1,17 @@
 extends PlayerState
 
 const BICYCLE_JUMP_SPEED: float = 80.0
-const NO_BALL_RELEASE_TICK := 10        # 无球倒钩 $32：步 10（完全倒立出脚 frame 56）统一射出或开窗
-const WITH_BALL_RELEASE_TICK := 9       # 持球倒钩 $46：步 9 ($F0,$05) 射门出球
+const NO_BALL_RELEASE_TIME: float = 0.50   # 原步 10（完全倒立出脚）
+const WITH_BALL_RELEASE_TIME: float = 0.45 # 原步 9 射门出球
 
 var _has_ball: bool = false
+var _action_triggered: bool = false
 
 
 func enter(_data) -> void:
 	#player.fc_logic_clock.pause()
 	_has_ball = player.carried_ball != null
+	_action_triggered = false
 	h_move.stop_immediately()
 	z_move.jump(BICYCLE_JUMP_SPEED)
 
@@ -20,24 +22,25 @@ func enter(_data) -> void:
 		play_anim(&"bicycle_kick")
 
 
-func logic_tick() -> void:
+func physics_step(_delta: float) -> void:
 	# 提前落地：立刻打断切 LAND（还原 FC $8750/$8768）
 	if not player.is_in_air():
 		request_state(Types.PlayerStateType.LAND)
 		return
 
-	if _has_ball:
-		if state_tick == WITH_BALL_RELEASE_TICK and player.carried_ball != null:
-			player.carried_ball.receive_kick(_create_kick_data())
-	else:
-		if state_tick == NO_BALL_RELEASE_TICK:
-			if player.carried_ball != null:
-				# 前段（步 3~9）已吸住球，到步 10 倒立瞬间抽射出去
-				player.carried_ball.receive_kick(_create_kick_data())
-			else:
-				# 前段未碰到球，步 10~12 撞入即当帧射出
-				player.set_pending_ball_launch(_create_kick_data())
-				pass
+	if not _action_triggered:
+		if _has_ball:
+			if state_time >= WITH_BALL_RELEASE_TIME:
+				_action_triggered = true
+				if player.carried_ball != null:
+					player.carried_ball.receive_kick(_create_kick_data())
+		else:
+			if state_time >= NO_BALL_RELEASE_TIME:
+				_action_triggered = true
+				if player.carried_ball != null:
+					player.carried_ball.receive_kick(_create_kick_data())
+				else:
+					player.set_pending_ball_launch(_create_kick_data())
 
 	if is_anim_finished():
 		var next_state := Types.PlayerStateType.AIR_RECOVER if player.is_in_air() else Types.PlayerStateType.IDLE

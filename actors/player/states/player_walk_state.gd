@@ -6,8 +6,8 @@ func enter(_data) -> void:
 func exit() -> void:
 	pass
 
-func logic_tick() -> void:
-	z_move.update_ground_sink(5)
+func physics_step(delta: float) -> void:
+	z_move.update_ground_sink(5, delta)
 	player.player_horizontal_movement.set_move_velocity(47.5, cmd_ctx.input_direction)
 
 ## 【HFSM 叶状态特例】
