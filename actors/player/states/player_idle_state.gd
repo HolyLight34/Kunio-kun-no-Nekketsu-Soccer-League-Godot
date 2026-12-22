@@ -2,7 +2,7 @@ extends PlayerState
 
 func enter(_data) -> void:
 	#player.fc_logic_clock.pause()
-	step_anim.play(default_anim)
+	play_anim(default_anim)
 
 func exit() -> void:
 	pass

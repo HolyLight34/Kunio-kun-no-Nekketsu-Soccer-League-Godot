@@ -1,10 +1,12 @@
 extends PlayerState
 
+const ROLL_SPEED: float = 60.0
+
 func enter(_data) -> void:
 	#player.fc_logic_clock.pause()
-	step_anim.play(default_anim)
+	play_anim(default_anim)
 	player.player_horizontal_movement.set_horizontal_velocity(
-		Vector2(0,3*cmd_ctx.input_direction.y)
+		Vector2(0.0, ROLL_SPEED * cmd_ctx.input_direction.y)
 	)
 	
 
@@ -13,12 +15,12 @@ func exit() -> void:
 
 
 func logic_tick() -> void:
-	if step_anim.is_finished():
+	if is_anim_finished():
 		if cmd_ctx.input_direction.y != 0:
 			player.player_horizontal_movement.set_horizontal_velocity(
-		Vector2(0,3*cmd_ctx.input_direction.y)
-	)
-			step_anim.play(default_anim)
+				Vector2(0.0, ROLL_SPEED * cmd_ctx.input_direction.y)
+			)
+			play_anim(default_anim)
 			return
 		request_state(Types.PlayerStateType.CRAWL)
 		

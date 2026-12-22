@@ -1,13 +1,15 @@
 extends PlayerState
 
 
+const KNOCKBACK_SPEED: float = 40.0
+
 func enter(data: KnockbackData) -> void:
 	#player.fc_logic_clock.pause()
 	var attack_direction = data.attack_direction
 	if player.facing_direction != attack_direction:
-		step_anim.play(default_anim)
+		play_anim(default_anim)
 	else :
-		step_anim.play("hurt_back")
+		play_anim("hurt_back")
 	player.player_z_movement.jump(data.z_velocity)
 	var knockback_direction: Vector2
 	knockback_direction = _calculate_knockback_direction(
@@ -15,7 +17,7 @@ func enter(data: KnockbackData) -> void:
 		player.input_component.last_input_direction
 	)
 	player.player_horizontal_movement.set_horizontal_velocity(
-		knockback_direction * 2
+		knockback_direction * KNOCKBACK_SPEED
 	)
 	await player.player_z_movement.landed
 	request_state(Types.PlayerStateType.DOWNED,attack_direction)
@@ -63,7 +65,7 @@ func exit() -> void:
 
 
 func logic_tick() -> void:
-	if step_anim.is_finished():
+	if is_anim_finished():
 		request_state(Types.PlayerStateType.LAND)
 	pass
 func handle_intent(_intent: int) -> void:

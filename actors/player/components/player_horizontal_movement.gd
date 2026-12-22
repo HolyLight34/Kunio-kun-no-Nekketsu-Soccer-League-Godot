@@ -7,7 +7,21 @@ const AIR_STEERING_ACCEL: float = 18.75
 ## 空中水平速度上限（px/s，对应原版 6.0 / 4.0 × 20）。
 const MAX_AIR_VX: float = 120.0
 const MAX_AIR_VY: float = 80.0
+const WALK_SPEED_TABLE := [46.25, 47.5, 48.75, 50.0]
+const RUN_SPEED_TABLE := [
+	[70.0, 60.0, 60.0, 60.0], # 干地
+	[55.0, 56.25, 57.5, 57.5], # 积水
+	[35.0, 42.5, 50.0, 57.5], # 泥地
+	[38.75, 45.0, 51.25, 57.5], # 沙地
+]
 
+var speed_grade: Types.SpeedGrade = Types.SpeedGrade.B
+
+func move_walk(direction: Vector2) -> void:
+	set_move_velocity(WALK_SPEED_TABLE[speed_grade], direction)
+
+func move_run(direction: Vector2) -> void:
+	set_move_velocity(RUN_SPEED_TABLE[current_ground_type][speed_grade], direction)
 ## 角色水平减速度表（单位：px/s²，按原版 raw / 256 * 400 精确换算）。
 ## 行 = Types.PlayerDecelMode；列 = Types.GroundType [NORMAL, PUDDLE, SWAMP, SAND]。
 const DECELERATION_TABLE: Array = [

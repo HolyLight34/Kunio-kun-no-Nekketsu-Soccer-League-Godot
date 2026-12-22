@@ -42,9 +42,7 @@ func get_team_attack_direction() -> Types.TeamAttackDirection:
 	$Components/PlayerZMovement
 )
 
-@onready var step_animation_component: StepAnimationComponent = (
-	$Components/StepAnimationComponent
-)
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var facing_root: Node2D = $FacingRoot
 
 @onready var entity_position_visual_component: EntityPositionVisualComponent = $Components/EntityPositionVisualComponent
@@ -60,7 +58,7 @@ func get_team_attack_direction() -> Types.TeamAttackDirection:
 @onready var player_contact_handler: PlayerContactHandler = $Components/PlayerContactHandler
 @onready var player_contact_box: ContactBox = $FacingRoot/PlayerContactBox
 
-
+@export var speed_grade: Types.SpeedGrade = Types.SpeedGrade.B 
 # ==============================================================================
 # 4. 运行状态
 # ==============================================================================
@@ -108,6 +106,7 @@ func reset_to_position(target_pos: Vector2, facing_dir: Vector2) -> void:
 	state_machine.change_state(Types.PlayerStateType.IDLE)
 	sync_visuals()
 func _initialize_components() -> void:
+	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 	player_horizontal_movement.set_horizontal_position(
 		position
 	)
@@ -216,7 +215,7 @@ func get_player_contact_action() -> Types.PlayerContactAction:
 	var current_state := state_machine.current_state as PlayerState
 	return current_state.player_contact_action
 func _sync_contact_shapes() -> void:
-	var anim_name := step_animation_component.current_anim
+	var anim_name := StringName(animation_player.assigned_animation)
 	# 
 	var tick := maxi(1, state_machine.current_state.state_tick)
 	ball_contact_box.shape_id = PlayerContactShapes.get_ball_shape(anim_name, tick)
@@ -255,7 +254,6 @@ func tick_simulation(ground_type: Types.GroundType) -> void:
 	current_command_ctx = _build_command_context()
 	state_machine.dispatch_command(current_command_ctx)
 	state_machine.logic_tick()
-	step_animation_component.logic_tick()
 	_update_facing(current_command_ctx.input_direction.x)
 	_sync_contact_shapes()
 	sync_visuals()  # 把最新逻辑 XY 同步到 Player.position，保证 Phase 2 的 ContactBox 坐标是最新的！
@@ -364,17 +362,11 @@ func set_facing_direction(new_facing: Vector2) -> void:
 	_update_facing_root()
 ## 角色接球时面向足球。
 func _face_ball() -> void:
-	var player_x := FixedPoint.to_integer(
-		get_logical_position().x
-	)
-
-	var ball_x := FixedPoint.to_integer(
-		carried_ball.get_logical_position().x
-	)
+	var player_x := get_logical_position().x
+	var ball_x := carried_ball.get_logical_position().x
 
 	if ball_x < player_x:
 		set_facing_direction(Vector2.LEFT)
-
 	elif ball_x > player_x:
 		set_facing_direction(Vector2.RIGHT)
 

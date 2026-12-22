@@ -68,35 +68,6 @@ const DEFAULT_PASS_DISTANCE: float = 96.0
 
 
 # ==============================================================================
-# FC 距离评分 ROM 表
-# ==============================================================================
-
-## 比例桶（0～31）→ 角度索引（0～32）。
-const DISTANCE_RATIO_TO_ANGLE: Array[int] = [
-	0, 1, 2, 4, 5, 6, 8, 9,
-	10, 11, 12, 13, 14, 16, 17, 18,
-	19, 20, 21, 22, 23, 24, 25, 26,
-	27, 28, 28, 29, 30, 31, 31, 32,
-]
-
-
-## 角度索引（0～32）
-## →
-## Q8.8 距离修正系数低字节。
-##
-## 完整修正系数：
-##
-##     256 + 此值
-const DISTANCE_CORRECTION_LOW: Array[int] = [
-	0, 0, 0, 0, 0, 1, 2, 3,
-	4, 5, 7, 8, 10, 15, 16, 20,
-	21, 24, 26, 28, 33, 36, 38, 45,
-	49, 56, 60, 64, 73, 77, 88, 99,
-	105,
-]
-
-
-# ==============================================================================
 # 对外接口
 # ==============================================================================
 
@@ -165,16 +136,12 @@ func _find_best_pass_target() -> Player:
 		if body is Player:
 			candidates[body] = true
 
-	# FC 先分别取得双方整数坐标，
-	# 再计算坐标差。
-	var player_position_integer := FixedPoint.vector_to_integer(
-		player.get_logical_position()
-	)
+	var player_pos := player.get_logical_position()
 
 	var best_target: Player = null
-	var best_score: int = 32767
+	var best_dist_sq: float = INF
 
-	# 必须按照 FC 固定球队成员顺序扫描。
+	# 按球队成员顺序扫描，距离相等时后扫描者覆盖（还原 FC <= 规则）。
 	for teammate: Player in teammates:
 		if teammate == player:
 			continue
@@ -182,25 +149,9 @@ func _find_best_pass_target() -> Player:
 		if not candidates.has(teammate):
 			continue
 
-		var teammate_position_integer := FixedPoint.vector_to_integer(
-			teammate.get_logical_position()
-		)
-
-		var position_delta := (
-			teammate_position_integer
-			- player_position_integer
-		)
-
-		var score := _calculate_distance_score(
-			position_delta
-		)
-
-		# FC 使用 <=。
-		#
-		# 因此评分相同时，
-		# 后扫描到的角色覆盖之前的角色。
-		if score <= best_score:
-			best_score = score
+		var dist_sq := player_pos.distance_squared_to(teammate.get_logical_position())
+		if dist_sq <= best_dist_sq:
+			best_dist_sq = dist_sq
 			best_target = teammate
 
 	return best_target
@@ -307,73 +258,3 @@ func _get_search_direction() -> Vector2:
 	return Vector2.RIGHT.rotated(
 		rotation
 	)
-
-
-# ==============================================================================
-# FC 距离评分
-# ==============================================================================
-
-## 根据两个角色之间的 FC 整数坐标差计算距离评分。
-##
-## 评分越小，目标越近。
-func _calculate_distance_score(
-	position_delta: Vector2i
-) -> int:
-	var abs_x := absi(
-		position_delta.x
-	)
-
-	var abs_y := absi(
-		position_delta.y
-	)
-
-	var major_delta := maxi(
-		abs_x,
-		abs_y
-	)
-
-	var minor_delta := mini(
-		abs_x,
-		abs_y
-	)
-
-	if major_delta == 0:
-		return 0
-
-	# minor / major 转换成 Q8 比例。
-	var ratio_raw := (
-		minor_delta
-		* FixedPoint.RAW_ONE
-	) / major_delta
-
-	# Q8 比例量化成 0～31。
-	var ratio_bucket := (
-		mini(
-			ratio_raw + 3,
-			255
-		)
-		>> 3
-	)
-
-	# 比例桶 → ROM 角度索引。
-	var angle_index := DISTANCE_RATIO_TO_ANGLE[
-		ratio_bucket
-	]
-
-	# Q8.8 距离修正系数。
-	#
-	# 高字节固定为 1：
-	#
-	#     256 + low
-	var correction_raw := (
-		FixedPoint.RAW_ONE
-		+ DISTANCE_CORRECTION_LOW[
-			angle_index
-		]
-	)
-
-	# FC 最终距离评分。
-	return (
-		major_delta
-		* correction_raw
-	) >> 8

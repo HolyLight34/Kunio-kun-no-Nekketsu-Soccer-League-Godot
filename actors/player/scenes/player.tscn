@@ -28,7 +28,6 @@
 [ext_resource type="Script" uid="uid://bjsg7teu45xbj" path="res://actors/player/states/player_crawl_state.gd" id="23_t3a7u"]
 [ext_resource type="Script" uid="uid://45555rpu7aeu" path="res://shared/visual/entity_position_visual_component.gd" id="24_h2l6i"]
 [ext_resource type="Script" uid="uid://cv1ir0w80wf4i" path="res://actors/player/states/player_crawl_horizontal_state.gd" id="24_tabv8"]
-[ext_resource type="Script" uid="uid://b3ep7t8383ev1" path="res://shared/visual/step_animation_component.gd" id="25_h2l6i"]
 [ext_resource type="Script" uid="uid://wr8ukgpumqce" path="res://actors/player/states/player_crawl_roll_state.gd" id="25_ioyab"]
 [ext_resource type="Script" uid="uid://by50n32ijsyw" path="res://actors/player/states/player_special_dribble_state.gd" id="26_ioyab"]
 [ext_resource type="Script" uid="uid://coeeo1ogwg8ju" path="res://actors/player/states/player_burst_attack_state.gd" id="27_jwexq"]
@@ -965,9 +964,7 @@ script = ExtResource("40_hfsm3")
 [node name="Kick" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=1329134799]
 script = ExtResource("14_ptkv0")
 player_state_id = 7
-player_contact_action = null
 facing_mode = 1
-default_anim = null
 
 [node name="Pass" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=2005233895]
 script = ExtResource("16_imh8g")
@@ -1081,10 +1078,6 @@ player = NodePath("../..")
 
 [node name="PlayerZMovement" type="Node" parent="Components" unique_id=1092353589]
 script = ExtResource("20_pw4o6")
-
-[node name="StepAnimationComponent" type="Node" parent="Components" unique_id=603595167 node_paths=PackedStringArray("animation_player")]
-script = ExtResource("25_h2l6i")
-animation_player = NodePath("../../AnimationPlayer")
 
 [node name="PlayerHorizontalMovement" type="Node" parent="Components" unique_id=769462864]
 script = ExtResource("23_c8mko")

@@ -2,7 +2,7 @@ extends PlayerState
 var is_decelerate: bool = true
 func enter(_data) -> void:
 	#player.fc_logic_clock.pause()
-	step_anim.play(default_anim)
+	play_anim(default_anim)
 	
 
 func exit() -> void:
@@ -12,13 +12,15 @@ func exit() -> void:
 func logic_tick() -> void:
 	if is_decelerate:
 		h_move.decelerate(Types.PlayerDecelMode.MODE_1)
-	if step_anim.is_finished():
+	if is_anim_finished():
 		if cmd_ctx.input_direction.x != 0:
-			step_anim.play(default_anim)
+			play_anim(default_anim)
 			return
 		request_state(Types.PlayerStateType.CRAWL)
 		
 
+const CRAWL_SPEED: float = 80.0
+
 func on_set_move_velocity() -> void:
-	player.player_horizontal_movement.set_move_velocity(4,cmd_ctx.input_direction)
+	player.player_horizontal_movement.set_move_velocity(CRAWL_SPEED, cmd_ctx.input_direction)
 	pass

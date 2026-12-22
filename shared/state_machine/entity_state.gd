@@ -17,8 +17,26 @@ var parent_state: EntityState = null
 ## 当前状态已执行的逻辑帧数（enter 时为 0，第 1 个 logic_tick 时为 1）。
 var state_tick: int = 0
 
-var step_anim: StepAnimationComponent:
-	get: return actor.step_animation_component
+var anim_player: AnimationPlayer:
+	get: return actor.animation_player
+
+
+## 播放动画（原生 AnimationPlayer，切动画前自动执行 RESET 防止轨道残留）。
+func play_anim(anim_name: StringName) -> void:
+	if anim_player == null or not anim_player.has_animation(anim_name):
+		push_warning("EntityState: 未找到动画 ", anim_name)
+		return
+	if anim_player.current_animation == String(anim_name) and anim_player.is_playing():
+		return
+	if anim_player.has_animation(&"RESET"):
+		anim_player.play(&"RESET")
+		anim_player.advance(0.0)
+	anim_player.play(anim_name)
+
+
+## 当前非循环动画是否已经播放完毕。
+func is_anim_finished() -> bool:
+	return anim_player == null or not anim_player.is_playing()
 
 
 ## 获取状态编号，由具体叶状态实现；纯分组用的父状态保持返回 -1 即可

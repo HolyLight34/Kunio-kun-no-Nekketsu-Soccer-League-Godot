@@ -23,16 +23,16 @@ var direction: Vector2 = Vector2.ZERO
 var horizontal_velocity: Vector2 = Vector2.ZERO
 var initial_position: Vector2 = Vector2.ZERO
 
-## Z 轴运动。
+## Z 轴运动（px, px/s）。
 var initial_z_height: float = 0.0
-var z_velocity: int = 0
+var z_velocity: float = 0.0
 
-## 扣除预推进 3 步后的持续时间。
+## 扣除预推进后的持续时间（20Hz 逻辑步）。
 var duration_ticks: int = 0
 
 ## 攻击参数。
 var power: int = 0
 ## 伤害参数
 var damage: int = 5
-## 击飞z速度
-var knockback_z_velocity: int
+## 击飞 Z 速度（px/s）
+var knockback_z_velocity: float = 80.0

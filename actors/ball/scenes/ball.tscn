@@ -13,7 +13,6 @@
 [ext_resource type="Script" uid="uid://cpibcbfuii3bw" path="res://actors/ball/states/ball_stomped_state.gd" id="10_ospjx"]
 [ext_resource type="Shader" uid="uid://cmy87af5bto26" path="res://actors/ball/assets/ball_palette.gdshader" id="11_au374"]
 [ext_resource type="Script" uid="uid://bgqh3h3ph1wuq" path="res://actors/ball/components/ball_z_movement.gd" id="11_begx4"]
-[ext_resource type="Script" uid="uid://b3ep7t8383ev1" path="res://shared/visual/step_animation_component.gd" id="12_d7d46"]
 [ext_resource type="Script" uid="uid://djtmyon3il0b5" path="res://actors/ball/components/ball_horizontal_movement.gd" id="14_1xsu1"]
 [ext_resource type="Script" uid="uid://45555rpu7aeu" path="res://shared/visual/entity_position_visual_component.gd" id="14_h8xgc"]
 [ext_resource type="Script" uid="uid://dvxfjxm76qnxw" path="res://shared/combat/contact_box.gd" id="17_l8wax"]
@@ -183,10 +182,6 @@ script = ExtResource("14_h8xgc")
 position_target = NodePath("../..")
 visual_pivot = NodePath("../../Visual")
 shadow_sprite = NodePath("../../Shadow")
-
-[node name="StepAnimationComponent" type="Node" parent="Components" unique_id=942192342 node_paths=PackedStringArray("animation_player")]
-script = ExtResource("12_d7d46")
-animation_player = NodePath("../../AnimationPlayer")
 
 [node name="BallZMovement" type="Node" parent="Components" unique_id=2046879588]
 script = ExtResource("11_begx4")

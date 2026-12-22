@@ -138,9 +138,10 @@ func _physics_process(delta: float) -> void:
 
 	match_referee.physics_step(delta, ball.get_ball_position())
 	# 2. 鼓包倒计时中：归 0 时解锁并弹回
-	if _net_bulge_timer > 0:
-		_net_bulge_timer -= 1
-		if _net_bulge_timer == 0:
+	if _net_bulge_timer > 0.0:
+		_net_bulge_timer -= delta
+		if _net_bulge_timer <= 0.0:
+			_net_bulge_timer = 0.0
 			ball.movement_locked = false
 			field.set_goal_net_frame_by_x(_net_bulge_hit.clamped_pos.x, 0)
 			ball.apply_surface_bounce(

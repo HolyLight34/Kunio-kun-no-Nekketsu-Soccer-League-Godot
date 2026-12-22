@@ -11,7 +11,7 @@ func enter(_data) -> void:
 	h_move.clear_y_velocity()
 	if player.is_stomping_ball and player.carried_ball != null:
 		player.carried_ball.set_carry_offset(STOMP_FLICK_START_OFFSET)
-	step_anim.play(default_anim)
+	play_anim(default_anim)
 
 
 func logic_tick() -> void:
@@ -22,7 +22,7 @@ func logic_tick() -> void:
 	elif state_tick == FLICK_RELEASE_TICK and player.carried_ball != null:
 		player.carried_ball.receive_moving_flick(player)
 
-	if step_anim.is_finished():
+	if is_anim_finished():
 		request_state(Types.PlayerStateType.IDLE)
 
 

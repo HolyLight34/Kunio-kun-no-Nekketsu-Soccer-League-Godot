@@ -1,5 +1,6 @@
 extends PlayerState
 
+const AIR_KICK_JUMP_SPEED: float = 80.0
 const GROUND_KICK_WINDOW_TICK := 5
 const GROUND_KICK_RELEASE_TICK := 7
 const AIR_KICK_WINDOW_TICK := 7         # 空中脚踢 $33：多 2 步起跳前摇
@@ -20,20 +21,20 @@ func enter(_data) -> void:
 
 	if _is_air:
 		h_move.halve_velocity()
-		z_move.jump(4.0)
+		z_move.jump(AIR_KICK_JUMP_SPEED)
 		if cmd_ctx.input_direction == Vector2.ZERO:
 			_window_tick = AIR_KICK_WINDOW_TICK
 			_release_tick = AIR_KICK_RELEASE_TICK
-			step_anim.play(&"air_kick_with_ball" if _has_ball else &"air_kick")
+			play_anim(&"air_kick_with_ball" if _has_ball else &"air_kick")
 		else:
 			_window_tick = AIR_HEADER_WINDOW_TICK
 			_release_tick = AIR_HEADER_RELEASE_TICK
-			step_anim.play(&"air_header_with_ball" if _has_ball else &"air_header")
+			play_anim(&"air_header_with_ball" if _has_ball else &"air_header")
 	else:
 		_window_tick = GROUND_KICK_WINDOW_TICK
 		_release_tick = GROUND_KICK_RELEASE_TICK
 		h_move.clear_y_velocity()
-		step_anim.play(&"kick_with_ball" if _has_ball else &"kick")
+		play_anim(&"kick_with_ball" if _has_ball else &"kick")
 
 
 func logic_tick() -> void:
@@ -55,7 +56,7 @@ func logic_tick() -> void:
 			player.set_pending_ball_launch(_create_kick_data())
 
 	# 动作结束退出
-	if step_anim.is_finished():
+	if is_anim_finished():
 		var next_state := Types.PlayerStateType.AIR_RECOVER if player.is_in_air() else Types.PlayerStateType.IDLE
 		request_state(next_state)
 

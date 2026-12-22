@@ -89,6 +89,12 @@ enum PlayerDecelMode {
 	MODE_5, # 0.5    / 0.125  / 0.75  / 0.75 （受击反弹 Rebound）
 	MODE_6, # 1.0    / 0.0625 / 1.0   / 1.0  （倒地滑行 Downed）
 }
+enum SpeedGrade {
+	A,
+	B,
+	C,
+	D,
+}
 ## 地面类型
 enum GroundType {
 	NORMAL,

@@ -63,7 +63,7 @@ const HEAVY_WET_RED := Color8(56, 180, 204)
 @onready var state_machine: StateMachine = $StateMachine
 @onready var ball_horizontal_movement: BallHorizontalMovement = $Components/BallHorizontalMovement
 @onready var ball_z_movement: BallZMovement = $Components/BallZMovement
-@onready var step_animation_component: StepAnimationComponent = $Components/StepAnimationComponent
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var entity_position_visual_component: EntityPositionVisualComponent = $Components/EntityPositionVisualComponent
 @onready var player_contact_box: ContactBox = $PlayerContactBox
 @onready var ball_player_contact_handler: BallPlayerContactHandler = $Components/BallPlayerContactHandler
@@ -184,6 +184,7 @@ func apply_surface_bounce(
 # ==============================================================================
 
 func _ready() -> void:
+	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 	state_machine.initialize(self)
 	ball_z_movement.launch(160)
 	
@@ -234,7 +235,6 @@ func physics_step(delta: float, ground_type: Types.GroundType) -> void:
 func logic_tick(ground_type: Types.GroundType) -> void:
 	current_ground_type = ground_type
 	state_machine.logic_tick()
-	step_animation_component.logic_tick()
 	ball_player_contact_handler.logic_tick()
 	entity_position_visual_component.update_position(
 		get_logical_position(),
@@ -452,8 +452,7 @@ func receive_pass(data: BallPassData) -> void:
 		BallPassData.TargetType.POSITION:
 			target_position = data.target_position
 		BallPassData.TargetType.OFFSET:
-			var ball_position_integer := FixedPoint.vector_to_integer(get_logical_position())
-			target_position = Vector2(ball_position_integer + data.target_offset)
+			target_position = get_logical_position() + Vector2(data.target_offset)
 
 	var pass_velocity := PassTrajectoryCalculator.calculate(
 		get_logical_position(),
@@ -487,10 +486,10 @@ func clear_wetness() -> void:
 
 func _resolve_ball(data: BallData) -> void:
 	if data.attack_direction.x != 0:
-		ball_horizontal_movement.set_horizontal_velocity(Vector2(data.attack_direction.x * 2.25, 0))
+		ball_horizontal_movement.set_horizontal_velocity(Vector2(data.attack_direction.x * 45.0, 0.0))
 	else:
-		ball_horizontal_movement.set_horizontal_velocity(Vector2(0, data.attack_direction.y * 1.125))
-	ball_z_movement.launch(1)
+		ball_horizontal_movement.set_horizontal_velocity(Vector2(0.0, data.attack_direction.y * 22.5))
+	ball_z_movement.launch(20.0)
 
 
 

@@ -1,5 +1,6 @@
 extends PlayerState
 
+const AIR_PASS_JUMP_SPEED: float = 80.0
 const GROUND_PASS_WINDOW_TICK := 5       # 地面无球传球：0.20s 开启触球传球窗口
 const GROUND_PASS_RELEASE_TICK := 5      # 地面持球传球：0.20s 出球
 const AIR_PASS_WINDOW_TICK := 2          # 空中无球头传 $35：步 2 开启 shape 8
@@ -18,21 +19,21 @@ func enter(_data) -> void:
 
 	if _is_air:
 		h_move.halve_velocity()
-		z_move.jump(4.0)
+		z_move.jump(AIR_PASS_JUMP_SPEED)
 		if _has_ball:
 			var dz := player.carried_ball.get_z_height_integer() - player.get_z_height_integer()
 			if dz >= AIR_HEADER_MIN_DZ:
 				_release_tick = AIR_HEADER_RELEASE_TICK
-				step_anim.play(&"air_header_with_ball")
+				play_anim(&"air_header_with_ball")
 			else:
 				_release_tick = AIR_PASS_RELEASE_TICK
-				step_anim.play(&"air_pass_with_ball")
+				play_anim(&"air_pass_with_ball")
 		else:
-			step_anim.play(&"air_header")
+			play_anim(&"air_header")
 	else:
 		_release_tick = GROUND_PASS_RELEASE_TICK
 		h_move.clear_y_velocity()
-		step_anim.play(&"pass")
+		play_anim(&"pass")
 
 
 func logic_tick() -> void:
@@ -54,7 +55,7 @@ func logic_tick() -> void:
 			player.set_pending_ball_launch(_create_pass_data())
 
 	# 动作结束退出
-	if step_anim.is_finished():
+	if is_anim_finished():
 		var next_state := Types.PlayerStateType.AIR_RECOVER if player.is_in_air() else Types.PlayerStateType.IDLE
 		request_state(next_state)
 

@@ -8,10 +8,10 @@ func enter(_data) -> void:
 		60,
 		Vector2(player.facing_direction.x, cmd_ctx.input_direction.y
 		).sign())
-	step_anim.play(default_anim)
+	play_anim(default_anim)
 
 func logic_tick() -> void:
-	z_move.update_ground_sink(0.125)
+	z_move.update_ground_sink(2.5)
 	h_move.set_move_velocity(
 		60,
 		Vector2(player.facing_direction.x, cmd_ctx.input_direction.y

@@ -1,5 +1,6 @@
 extends PlayerState
 
+const BICYCLE_JUMP_SPEED: float = 80.0
 const NO_BALL_RELEASE_TICK := 10        # 无球倒钩 $32：步 10（完全倒立出脚 frame 56）统一射出或开窗
 const WITH_BALL_RELEASE_TICK := 9       # 持球倒钩 $46：步 9 ($F0,$05) 射门出球
 
@@ -7,16 +8,16 @@ var _has_ball: bool = false
 
 
 func enter(_data) -> void:
-	player.fc_logic_clock.pause()
+	#player.fc_logic_clock.pause()
 	_has_ball = player.carried_ball != null
 	h_move.stop_immediately()
-	z_move.jump(4.0)
+	z_move.jump(BICYCLE_JUMP_SPEED)
 
 	if _has_ball:
-		step_anim.play(&"bicycle_kick_with_ball")
+		play_anim(&"bicycle_kick_with_ball")
 		player.carried_ball.receive_bicycle_kick_flick()
 	else:
-		step_anim.play(&"bicycle_kick")
+		play_anim(&"bicycle_kick")
 
 
 func logic_tick() -> void:
@@ -38,7 +39,7 @@ func logic_tick() -> void:
 				player.set_pending_ball_launch(_create_kick_data())
 				pass
 
-	if step_anim.is_finished():
+	if is_anim_finished():
 		var next_state := Types.PlayerStateType.AIR_RECOVER if player.is_in_air() else Types.PlayerStateType.IDLE
 		request_state(next_state)
 

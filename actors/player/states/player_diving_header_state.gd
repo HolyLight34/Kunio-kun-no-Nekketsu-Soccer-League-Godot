@@ -1,10 +1,13 @@
 extends PlayerState
 
+const HEADER_SPEED: float = 80.0
+const HEADER_JUMP_SPEED: float = 60.0
+
 func enter(_data):
 	#player.fc_logic_clock.pause()
-	player.player_horizontal_movement.set_horizontal_velocity(4*player.facing_direction)
-	player.player_z_movement.jump(3)
-	step_anim.play(default_anim)
+	player.player_horizontal_movement.set_horizontal_velocity(HEADER_SPEED * player.facing_direction)
+	player.player_z_movement.jump(HEADER_JUMP_SPEED)
+	play_anim(default_anim)
 	await player.player_z_movement.landed
 	request_state(Types.PlayerStateType.CRAWL)
 	pass

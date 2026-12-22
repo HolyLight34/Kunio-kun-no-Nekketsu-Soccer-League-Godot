@@ -1,5 +1,7 @@
 extends PlayerState
 
+const DRIBBLE_INIT_SPEED: float = 80.0
+
 var dir: Vector2
 var init_speed: Vector2
 var _tick: int = 0
@@ -9,16 +11,16 @@ func enter(_data) -> void:
 	_tick = 0
 	var input_y := cmd_ctx.input_direction.y
 	dir = Vector2(player.facing_direction.x, -input_y)
-	player.player_horizontal_movement.set_move_velocity(4, dir)
+	player.player_horizontal_movement.set_move_velocity(DRIBBLE_INIT_SPEED, dir)
 	init_speed = player.player_horizontal_movement.get_horizontal_velocity()
 
 	if dir.y < 0:
-		step_anim.play(&"special_dribble2")
+		play_anim(&"special_dribble2")
 	else:
-		step_anim.play(&"special_dribble1")
+		play_anim(&"special_dribble1")
 
 func logic_tick() -> void:
-	if step_anim.is_finished():
+	if is_anim_finished():
 		request_state(Types.PlayerStateType.RUN)
 		return
 

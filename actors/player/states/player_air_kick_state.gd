@@ -1,9 +1,11 @@
 extends PlayerState
 
 
+const AIR_KICK_JUMP_SPEED: float = 30.0
+
 func enter(_data) -> void:
-	step_anim.play(default_anim)
-	player.player_z_movement.jump(1.5)
+	play_anim(default_anim)
+	player.player_z_movement.jump(AIR_KICK_JUMP_SPEED)
 
 
 func logic_tick() -> void:
@@ -13,5 +15,5 @@ func logic_tick() -> void:
 		return
 
 	# 空中播完攻击段：切回 JUMP 普通下落（不再带攻击判定）
-	if step_anim.is_finished():
+	if is_anim_finished():
 		request_state(Types.PlayerStateType.AIR_RECOVER)
