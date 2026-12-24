@@ -145,6 +145,7 @@ func clamp_ball_inside_goal_line(ball_pos: Vector3) -> Vector3:
 	elif result.x > right_x:
 		result.x = right_x
 	return result
+## 绑定当前激活球场场景下的地形层与左右球门精灵节点。
 func _bind_active_field() -> void:
 	if active_field == null:
 		_base_terrain_map = null
@@ -226,7 +227,6 @@ func check_ball_out_of_bounds(ball_pos: Vector3) -> OutOfBoundsType:
 	return OutOfBoundsType.NONE
 
 
-## 查询球进入指定球门后，是否撞到后网 / 上下侧网 / 顶网。
 ## 查询球进入球门后，是否撞到后网 / 上下侧网 / 顶网。
 func check_goal_net_collision(ball_pos: Vector3) -> GoalNetCollision:
 	var result := GoalNetCollision.new()

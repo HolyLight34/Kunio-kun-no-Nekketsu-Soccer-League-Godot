@@ -12,18 +12,13 @@ func physics_step(delta: float) -> void:
 	h_move.decelerate(Types.PlayerDecelMode.MODE_1, delta)
 	if cmd_ctx.input_direction != Vector2.ZERO:
 		if cmd_ctx.input_direction.x != 0:
-			request_state(Types.PlayerStateType.CRAWL_HORIZONTAL)
+			request_state(PlayerState.State.CRAWL_HORIZONTAL)
 		else :
-			request_state(Types.PlayerStateType.CRAWL_ROLL)
+			request_state(PlayerState.State.CRAWL_ROLL)
 		return
 	if is_anim_finished():
-		request_state(Types.PlayerStateType.LAND)
+		request_state(PlayerState.State.LAND)
 		
-
-func on_exit_crawl() -> void:
-	if player.input_component.move_dir.x == 0:
-		request_state(Types.PlayerStateType.LAND)
-	pass
 
 const CRAWL_SPEED: float = 80.0
 

@@ -44,10 +44,6 @@ func get_z_height() -> float:
 	return z_height
 
 
-func get_z_height_integer() -> int:
-	return int(floorf(z_height))
-
-
 func get_z_velocity() -> float:
 	return z_velocity
 

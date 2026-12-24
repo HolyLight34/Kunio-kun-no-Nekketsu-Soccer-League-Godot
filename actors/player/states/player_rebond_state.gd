@@ -21,4 +21,4 @@ func exit() -> void:
 func physics_step(delta: float) -> void:
 	h_move.decelerate(Types.PlayerDecelMode.MODE_5, delta)
 	if is_anim_finished():
-		request_state(Types.PlayerStateType.IDLE)
+		request_state(PlayerState.State.IDLE)

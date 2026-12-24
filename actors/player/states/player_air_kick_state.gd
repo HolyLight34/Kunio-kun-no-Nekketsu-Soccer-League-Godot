@@ -11,9 +11,9 @@ func enter(_data) -> void:
 func physics_step(delta: float) -> void:
 	# 提前落地：立刻打断切 LAND（还原 FC $8768）
 	if not player.is_in_air():
-		request_state(Types.PlayerStateType.LAND)
+		request_state(PlayerState.State.LAND)
 		return
 
 	# 空中播完攻击段：切回 JUMP 普通下落（不再带攻击判定）
 	if is_anim_finished():
-		request_state(Types.PlayerStateType.AIR_RECOVER)
+		request_state(PlayerState.State.AIR_RECOVER)

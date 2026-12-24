@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cd56s8raml18p"]
 
 [ext_resource type="Script" uid="uid://p1cdhkx1ltci" path="res://actors/player/scripts/player.gd" id="2_w62lr"]
-[ext_resource type="PackedScene" uid="uid://wkj53q4jixl7" path="res://shared/state_machine/state_machine.tscn" id="4_74h0t"]
+[ext_resource type="Script" uid="uid://005eykrghwyd" path="res://actors/player/states/player_state_machine.gd" id="4_2dk3r"]
 [ext_resource type="Script" uid="uid://dc2notl5lvls4" path="res://actors/player/states/player_idle_state.gd" id="4_bbc2b"]
 [ext_resource type="Script" uid="uid://bl4h3qijae758" path="res://actors/player/states/player_walk_state.gd" id="5_iykej"]
 [ext_resource type="Script" uid="uid://bhaf3nf6g0yow" path="res://actors/player/states/player_run_state.gd" id="8_llfb5"]
@@ -895,7 +895,8 @@ vertical_alignment = 1
 
 [node name="Components" type="Node" parent="." unique_id=1587151273]
 
-[node name="StateMachine" parent="Components" unique_id=543815556 node_paths=PackedStringArray("initial_state") instance=ExtResource("4_74h0t")]
+[node name="StateMachine" type="Node" parent="Components" unique_id=543815556 node_paths=PackedStringArray("initial_state")]
+script = ExtResource("4_2dk3r")
 initial_state = NodePath("GroundControl/Idle")
 
 [node name="GroundControl" type="Node" parent="Components/StateMachine" unique_id=1659510848]
@@ -908,8 +909,8 @@ default_anim = &"idle"
 [node name="Run" type="Node" parent="Components/StateMachine/GroundControl" unique_id=369123949]
 script = ExtResource("8_llfb5")
 player_state_id = 2
-facing_mode = 1
 default_anim = &"run"
+facing_mode = 1
 
 [node name="Walk" type="Node" parent="Components/StateMachine/GroundControl" unique_id=691485942]
 script = ExtResource("5_iykej")
@@ -929,14 +930,14 @@ facing_mode = 1
 [node name="Dash" type="Node" parent="Components/StateMachine/GroundControl" unique_id=1042903113]
 script = ExtResource("29_5cast")
 player_state_id = 26
-facing_mode = 1
 default_anim = &"dash"
+facing_mode = 1
 
 [node name="Brake" type="Node" parent="Components/StateMachine/GroundControl" unique_id=1404277443]
 script = ExtResource("9_fkbio")
 player_state_id = 3
-facing_mode = 1
 default_anim = &"brake"
+facing_mode = 1
 
 [node name="ChestTrap" type="Node" parent="Components/StateMachine/GroundControl" unique_id=1281698851]
 script = ExtResource("16_pj4mo")
@@ -946,8 +947,8 @@ facing_mode = 1
 [node name="Order" type="Node" parent="Components/StateMachine/GroundControl" unique_id=288160304]
 script = ExtResource("28_m813y")
 player_state_id = 25
-facing_mode = 1
 default_anim = &"order"
+facing_mode = 1
 
 [node name="AirControl" type="Node" parent="Components/StateMachine" unique_id=1696317146]
 script = ExtResource("39_hfsm2")
@@ -955,8 +956,8 @@ script = ExtResource("39_hfsm2")
 [node name="Jump" type="Node" parent="Components/StateMachine/AirControl" unique_id=178965631]
 script = ExtResource("10_vwqy1")
 player_state_id = 4
-facing_mode = 1
 default_anim = &"jump"
+facing_mode = 1
 
 [node name="ActionBusy" type="Node" parent="Components/StateMachine" unique_id=192568962]
 script = ExtResource("40_hfsm3")
@@ -969,27 +970,27 @@ facing_mode = 1
 [node name="Pass" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=2005233895]
 script = ExtResource("16_imh8g")
 player_state_id = 9
-facing_mode = 1
 default_anim = &"pass"
+facing_mode = 1
 
 [node name="Tackle" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=309175364]
 script = ExtResource("17_sgsyk")
 player_state_id = 10
+default_anim = &"tackle"
 player_contact_action = 3
 facing_mode = 1
-default_anim = &"tackle"
 
 [node name="StationaryFlick" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=208771649]
 script = ExtResource("15_tg3sl")
 player_state_id = 11
-facing_mode = 1
 default_anim = &"stationary_flick"
+facing_mode = 1
 
 [node name="MovingFlick" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=79259128]
 script = ExtResource("17_f2m0f")
 player_state_id = 13
-facing_mode = 1
 default_anim = &"moving_flick"
+facing_mode = 1
 
 [node name="BicycleKick" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=1901457681]
 script = ExtResource("18_6npms")
@@ -999,41 +1000,41 @@ facing_mode = 1
 [node name="ElbowStrike" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=850088266]
 script = ExtResource("15_wkl3h")
 player_state_id = 8
+default_anim = &"elbow_strike"
 player_contact_action = 1
 facing_mode = 1
-default_anim = &"elbow_strike"
 
 [node name="FlyingKick" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=474948466]
 script = ExtResource("21_6npms")
 player_state_id = 18
+default_anim = &"flying_kick"
 player_contact_action = 2
 facing_mode = 1
-default_anim = &"flying_kick"
 
 [node name="DivingHeader" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=1691839296]
 script = ExtResource("22_a2yjh")
 player_state_id = 19
+default_anim = &"diving_header"
 player_contact_action = 1
 facing_mode = 1
-default_anim = &"diving_header"
 
 [node name="Crawl" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=506194449]
 script = ExtResource("23_t3a7u")
 player_state_id = 20
-facing_mode = 1
 default_anim = &"crawl"
+facing_mode = 1
 
 [node name="CrawlHorizontal" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=625593774]
 script = ExtResource("24_tabv8")
 player_state_id = 21
-facing_mode = 1
 default_anim = &"crawl_horizontal"
+facing_mode = 1
 
 [node name="CrawlRoll" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=1073156833]
 script = ExtResource("25_ioyab")
 player_state_id = 22
-facing_mode = 1
 default_anim = &"crawl_roll"
+facing_mode = 1
 
 [node name="SpecialDribble" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=300579219]
 script = ExtResource("26_ioyab")
@@ -1043,15 +1044,15 @@ facing_mode = 1
 [node name="BurstAttack" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=1146405807]
 script = ExtResource("27_jwexq")
 player_state_id = 24
+default_anim = &"burst_attack"
 player_contact_action = 2
 facing_mode = 1
-default_anim = &"burst_attack"
 
 [node name="AirRecover" type="Node" parent="Components/StateMachine/ActionBusy" unique_id=325968643]
 script = ExtResource("31_2dk3r")
 player_state_id = 28
-facing_mode = 1
 default_anim = &"jump"
+facing_mode = 1
 
 [node name="ForcedHit" type="Node" parent="Components/StateMachine" unique_id=1716432882]
 script = ExtResource("41_hfsm4")
@@ -1059,14 +1060,14 @@ script = ExtResource("41_hfsm4")
 [node name="Rebond" type="Node" parent="Components/StateMachine/ForcedHit" unique_id=178303586]
 script = ExtResource("19_a2yjh")
 player_state_id = 15
-facing_mode = 1
 default_anim = &"hurt_rebound_front"
+facing_mode = 1
 
 [node name="Knockback" type="Node" parent="Components/StateMachine/ForcedHit" unique_id=1674390075]
 script = ExtResource("20_t3a7u")
 player_state_id = 16
-facing_mode = 1
 default_anim = &"hurt_knockback_front"
+facing_mode = 1
 
 [node name="Downed" type="Node" parent="Components/StateMachine/ForcedHit" unique_id=454705234]
 script = ExtResource("30_kp4sf")
@@ -1098,7 +1099,7 @@ animation_player = NodePath("../../AnimationPlayer")
 ball_contact_box = NodePath("../../FacingRoot/BallContactBox")
 player_contact_box = NodePath("../../FacingRoot/PlayerContactBox")
 
-[node name="VisualRoot" type="Node2D" parent="." unique_id=1064463610]
+[node name="VisualRoot" type="Node2D" parent="." unique_id=1050256435]
 
 [node name="PlayerCompositeSprite" parent="VisualRoot" unique_id=487019932 instance=ExtResource("28_t3a7u")]
 frame = 0
@@ -1109,7 +1110,7 @@ frame = 0
 script = ExtResource("35_q7lff")
 source = NodePath("../..")
 shape_library = ExtResource("36_q7lff")
-shape_id = 5
+shape_id = 12
 facing_left = true
 label_offset = Vector2(15, -14)
 

@@ -59,17 +59,9 @@ extends Node
 ## 在子像素位置渲染时出现接缝。
 ##
 ## 此处取整只影响视觉表现，不修改实体的逻辑位置和 Z 高度。
-func update_position(
-	horizontal_position: Vector2,
-	z_height: float
-) -> void:
-	position_target.position = Vector2i(
-		int(horizontal_position.x),
-		int(horizontal_position.y)
-	)
-
-	var visual_z: int = floori(z_height)
-	visual_pivot.position.y = -visual_z
+func update_position(horizontal_position: Vector2, z_height: float) -> void:
+	position_target.position = horizontal_position
+	visual_pivot.position.y = -z_height
 
 ## 设置实体的视觉朝向。
 ##

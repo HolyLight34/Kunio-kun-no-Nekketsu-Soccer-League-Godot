@@ -9,7 +9,7 @@ func enter(_data):
 		z_move.jump(80)
 		h_move.halve_y_velocity()
 	await z_move.landed
-	request_state(Types.PlayerStateType.LAND)
+	request_state(PlayerState.State.LAND)
 func exit():
 	pass
 #func physics_step(delta: float) -> void:

@@ -156,7 +156,7 @@ func get_contacting_targets() -> Array[Node]:
 		return targets
 
 	var my_rect := get_world_rect()
-	var source_height: int = source.get_z_height_integer()
+	var source_height: int = source.get_z_height()
 
 	for node in get_tree().get_nodes_in_group(CONTACT_BOX_GROUP):
 		if node == self or node is not ContactBox:
@@ -173,7 +173,7 @@ func get_contacting_targets() -> Array[Node]:
 		if not my_rect.intersects(other.get_world_rect(), true):
 			continue
 
-		var target_height: int = target.get_z_height_integer()
+		var target_height: int = target.get_z_height()
 		if not overlaps_z(source_height, _z_bounds, target_height, other.get_z_bounds()):
 			continue
 

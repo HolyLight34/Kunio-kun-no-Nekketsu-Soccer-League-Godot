@@ -43,7 +43,7 @@ func physics_step(delta: float) -> void:
 	if _is_air:
 		h_move.apply_air_steering(cmd_ctx.input_direction, delta)
 		if not player.is_in_air():
-			request_state(Types.PlayerStateType.LAND)
+			request_state(PlayerState.State.LAND)
 			return
 	else:
 		# 地面踢球按原版 $07/$09 做 MODE_3 惯性减速
@@ -63,7 +63,7 @@ func physics_step(delta: float) -> void:
 
 	# 动作结束退出
 	if is_anim_finished():
-		var next_state := Types.PlayerStateType.AIR_RECOVER if player.is_in_air() else Types.PlayerStateType.IDLE
+		var next_state := PlayerState.State.AIR_RECOVER if player.is_in_air() else PlayerState.State.IDLE
 		request_state(next_state)
 
 

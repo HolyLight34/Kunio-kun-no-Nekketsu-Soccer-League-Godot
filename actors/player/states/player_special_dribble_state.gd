@@ -25,7 +25,7 @@ func enter(_data) -> void:
 
 func physics_step(_delta: float) -> void:
 	if is_anim_finished():
-		request_state(Types.PlayerStateType.RUN)
+		request_state(PlayerState.State.RUN)
 		return
 
 	if not _stopped and state_time >= STOP_TIME:

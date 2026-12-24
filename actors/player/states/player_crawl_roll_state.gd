@@ -22,5 +22,5 @@ func physics_step(delta: float) -> void:
 			)
 			play_anim(default_anim)
 			return
-		request_state(Types.PlayerStateType.CRAWL)
+		request_state(PlayerState.State.CRAWL)
 		

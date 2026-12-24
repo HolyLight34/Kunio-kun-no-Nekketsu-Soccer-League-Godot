@@ -9,7 +9,7 @@ func enter(_data):
 	player.player_z_movement.jump(HEADER_JUMP_SPEED)
 	play_anim(default_anim)
 	await player.player_z_movement.landed
-	request_state(Types.PlayerStateType.CRAWL)
+	request_state(PlayerState.State.CRAWL)
 	pass
 
 func exit() -> void:

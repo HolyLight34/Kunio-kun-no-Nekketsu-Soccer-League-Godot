@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://6q51n0q12xa7" path="res://actors/ball/scripts/ball.gd" id="1_ncgq8"]
 [ext_resource type="Script" uid="uid://8goknn2xmft" path="res://actors/ball/states/ball_carried_state.gd" id="3_07s1p"]
+[ext_resource type="Script" uid="uid://je4wpt6ewjt2" path="res://actors/ball/states/ball_state_machine.gd" id="4_a1ng7"]
 [ext_resource type="Script" uid="uid://buc4euir7vwhb" path="res://actors/ball/states/ball_shot_state.gd" id="4_b5n0i"]
 [ext_resource type="Script" uid="uid://kl8t1tdj1esj" path="res://actors/ball/states/ball_free_state.gd" id="5_r3iha"]
-[ext_resource type="PackedScene" uid="uid://wkj53q4jixl7" path="res://shared/state_machine/state_machine.tscn" id="7_r3iha"]
 [ext_resource type="Texture2D" uid="uid://dq646sh83b2qx" path="res://actors/ball/assets/ball.png" id="8_iwjb2"]
 [ext_resource type="Script" uid="uid://btqnw73bvo5to" path="res://actors/ball/states/ball_catch_aligning_state.gd" id="8_l8wax"]
 [ext_resource type="Script" uid="uid://bp2ilw66sp3oh" path="res://actors/ball/states/ball_bicycle_kick_flick_state.gd" id="9_au374"]
@@ -126,8 +126,9 @@ visible = false
 position = Vector2(0, -2)
 texture = ExtResource("9_iwjb2")
 
-[node name="StateMachine" parent="." unique_id=543815556 node_paths=PackedStringArray("initial_state") instance=ExtResource("7_r3iha")]
+[node name="StateMachine" type="Node" parent="." unique_id=543815556 node_paths=PackedStringArray("initial_state")]
 process_physics_priority = 10
+script = ExtResource("4_a1ng7")
 initial_state = NodePath("Free")
 
 [node name="Free" type="Node" parent="StateMachine" unique_id=297881210]
@@ -158,7 +159,7 @@ ball_state_id = 5
 script = ExtResource("10_ospjx")
 ball_state_id = 6
 
-[node name="Visual" type="Node2D" parent="." unique_id=1616589881]
+[node name="Visual" type="Node2D" parent="." unique_id=1053531449]
 
 [node name="Sprite2D" type="Sprite2D" parent="Visual" unique_id=1648899846]
 material = SubResource("ShaderMaterial_l8wax")

@@ -20,7 +20,7 @@ func enter(data: KnockbackData) -> void:
 		knockback_direction * KNOCKBACK_SPEED
 	)
 	await player.player_z_movement.landed
-	request_state(Types.PlayerStateType.DOWNED,attack_direction)
+	request_state(PlayerState.State.DOWNED,attack_direction)
 	
 func _calculate_knockback_direction(
 	attack_direction: Vector2,
@@ -64,9 +64,7 @@ func exit() -> void:
 	pass
 
 
-func physics_step(delta: float) -> void:
+func physics_step(_delta: float) -> void:
 	if is_anim_finished():
-		request_state(Types.PlayerStateType.LAND)
-	pass
-func handle_intent(_intent: int) -> void:
+		request_state(PlayerState.State.LAND)
 	pass

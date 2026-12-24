@@ -2,6 +2,22 @@ class_name Ball
 extends CharacterBody2D
 
 
+## =============================================================================
+## Ball
+##
+## 足球实体。
+##
+## 负责：
+## - 驱动足球扁平状态机（BallStateMachine）与 60Hz 水平/Z 轴物理组件。
+## - 管理球权（carrier / stomper）、湿度等级（DRY / LIGHT_WET / HEAVY_WET）与调色板。
+## - 提供门框反弹、球网反弹、撞网冲击类型（普通反弹 / 鼓包 / 破网）与射门/传球结算入口。
+##
+## 不负责：
+## - 球场边界与球门几何检测（由 Field / SoccerMatch 负责）。
+## - 进球计分与开球流程（由 MatchReferee 负责）。
+## =============================================================================
+
+
 # ==============================================================================
 # 信号
 # ==============================================================================
@@ -60,7 +76,7 @@ const HEAVY_WET_RED := Color8(56, 180, 204)
 # ==============================================================================
 
 @onready var ball_sprite: Sprite2D = $Visual/Sprite2D
-@onready var state_machine: StateMachine = $StateMachine
+@onready var state_machine: BallStateMachine = $StateMachine
 @onready var ball_horizontal_movement: BallHorizontalMovement = $Components/BallHorizontalMovement
 @onready var ball_z_movement: BallZMovement = $Components/BallZMovement
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
@@ -78,6 +94,7 @@ enum NetImpactType {
 	BREAK_NET, ## 直接破网穿出
 }
 
+## 根据当前射门状态与 Z 速度，判断进门撞网时应触发反弹、鼓包还是破网。
 func get_net_impact_type() -> NetImpactType:
 	if not state_machine.is_in_state(BallState.State.SHOT):
 		return NetImpactType.BULGE
@@ -90,7 +107,7 @@ func get_net_impact_type() -> NetImpactType:
 	if not is_zero_approx(get_z_velocity()):
 		return NetImpactType.BREAK_NET
 	return NetImpactType.BULGE
-## 当前脚下地面类型（由 SoccerMatch 每帧通过 logic_tick 传入）。
+## 当前脚下地面类型（由 SoccerMatch 每帧通过 physics_step 传入）。
 var current_ground_type: Types.GroundType = Types.GroundType.NORMAL
 var current_attack_data: BallAttackData = null
 ## 是否开启与角色的接触交互。
@@ -241,21 +258,12 @@ func get_logical_position() -> Vector2:
 	return ball_horizontal_movement.get_horizontal_position()
 
 
-func get_horizontal_position_integer() -> Vector2:
-	return ball_horizontal_movement.get_horizontal_position_integer()
-
-
 func get_horizontal_velocity() -> Vector2:
 	return ball_horizontal_movement.get_horizontal_velocity()
 
 
 func get_z_height() -> float:
 	return ball_z_movement.get_z_height()
-
-
-func get_z_height_integer() -> int:
-	return ball_z_movement.get_z_height_integer()
-
 
 func get_z_velocity() -> float:
 	return ball_z_movement.get_z_velocity()
@@ -277,28 +285,13 @@ func get_ball_velocity() -> Vector3:
 	)
 
 
-func get_goal_target_position(flight_direction: Vector2) -> Vector2:
-	return LEFT_GOAL_TARGET if flight_direction.x < 0.0 else RIGHT_GOAL_TARGET
-
-
 func is_in_air() -> bool:
 	return ball_z_movement.is_in_air()
-
-
-func is_ground_carry() -> bool:
-	return state_machine.is_in_state(BallState.State.CARRIED)
-
-
-func can_be_received() -> bool:
-	return carrier == null
 
 
 func is_free_on_ground() -> bool:
 	return carrier == null and ball_z_movement.is_on_ground()
 
-
-func set_player_interaction_enabled(enabled: bool) -> void:
-	player_interaction_enabled = enabled
 
 
 ## 根据足球当前状态与高度，判断角色接触时应触发的接球类型。
@@ -473,12 +466,7 @@ func clear_wetness() -> void:
 # 内部辅助与回调
 # ==============================================================================
 
-func _resolve_ball(data: BallData) -> void:
-	if data.attack_direction.x != 0:
-		ball_horizontal_movement.set_horizontal_velocity(Vector2(data.attack_direction.x * 45.0, 0.0))
-	else:
-		ball_horizontal_movement.set_horizontal_velocity(Vector2(0.0, data.attack_direction.y * 22.5))
-	ball_z_movement.launch(20.0)
+
 
 
 

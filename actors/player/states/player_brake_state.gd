@@ -6,7 +6,7 @@ func enter(_data):
 	pass
 func physics_step(delta: float) -> void:
 	if h_move.horizontal_velocity.is_zero_approx():
-		request_state(Types.PlayerStateType.IDLE)
+		request_state(PlayerState.State.IDLE)
 		return
 	h_move.decelerate(Types.PlayerDecelMode.MODE_2, delta)
 func exit() -> void:

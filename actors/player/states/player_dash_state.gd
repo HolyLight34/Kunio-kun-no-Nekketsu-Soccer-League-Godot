@@ -14,7 +14,7 @@ func physics_step(delta: float) -> void:
 		Vector2(player.facing_direction.x,cmd_ctx.input_direction.y
 		).sign())
 	if is_anim_finished():
-		request_state(Types.PlayerStateType.RUN)
+		request_state(PlayerState.State.RUN)
 
 func exit() -> void:
 	

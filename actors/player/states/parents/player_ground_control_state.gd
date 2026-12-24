@@ -18,7 +18,7 @@ func handle_command(raw_ctx: Variant) -> bool:
 		ctx.has_command(Types.PlayerCommandType.A)
 		or ctx.has_command(Types.PlayerCommandType.B)
 	):
-		request_state(Types.PlayerStateType.ORDER)
+		request_state(PlayerState.State.ORDER)
 		return true
 
 	# 2. 按球权解析通用地面动作
@@ -29,10 +29,10 @@ func handle_command(raw_ctx: Variant) -> bool:
 
 	# 3. 通用双击奔跑（仅 Idle / Walk 冒泡上来时触发；Run 自己在子类里拦截切 DASH，Land 不起跑）
 	if ctx.has_double_tap() and (
-		player.state_machine.is_in_state(Types.PlayerStateType.IDLE)
-		or player.state_machine.is_in_state(Types.PlayerStateType.WALK)
+		player.state_machine.is_in_state(PlayerState.State.IDLE)
+		or player.state_machine.is_in_state(PlayerState.State.WALK)
 	):
-		request_state(Types.PlayerStateType.RUN)
+		request_state(PlayerState.State.RUN)
 		return true
 
 	return false
@@ -42,22 +42,22 @@ func _resolve_possession_command(ctx: PlayerCommandContext) -> int:
 	match ctx.ball_possession:
 		Types.BallPossession.NONE:
 			if ctx.has_command(Types.PlayerCommandType.A_B):
-				return Types.PlayerStateType.JUMP
+				return PlayerState.State.JUMP
 			if ctx.has_command(Types.PlayerCommandType.A):
-				return Types.PlayerStateType.PASS
+				return PlayerState.State.PASS
 			if ctx.has_command(Types.PlayerCommandType.B):
-				return Types.PlayerStateType.KICK
+				return PlayerState.State.KICK
 
 		Types.BallPossession.MYSELF:
 			if ctx.has_command(Types.PlayerCommandType.A_B):
-				return Types.PlayerStateType.JUMP
+				return PlayerState.State.JUMP
 			if not player.is_stomping_ball:
 				if ctx.has_command(Types.PlayerCommandType.A):
-					return Types.PlayerStateType.PASS
+					return PlayerState.State.PASS
 				if ctx.has_command(Types.PlayerCommandType.B):
-					return Types.PlayerStateType.KICK
+					return PlayerState.State.KICK
 			if ctx.has_command(Types.PlayerCommandType.DOUBLE_TAP_VERTICAL):
-				return Types.PlayerStateType.SPECIAL_DRIBBLE
+				return PlayerState.State.SPECIAL_DRIBBLE
 
 		Types.BallPossession.TEAMMATE:
 			# 预留：队友持球时的地面指令
@@ -65,10 +65,10 @@ func _resolve_possession_command(ctx: PlayerCommandContext) -> int:
 
 		Types.BallPossession.OPPONENT:
 			if ctx.has_command(Types.PlayerCommandType.A_B):
-				return Types.PlayerStateType.JUMP
+				return PlayerState.State.JUMP
 			if ctx.has_command(Types.PlayerCommandType.A):
-				return Types.PlayerStateType.TACKLE
+				return PlayerState.State.TACKLE
 			if ctx.has_command(Types.PlayerCommandType.B):
-				return Types.PlayerStateType.ELBOW_STRIKE
+				return PlayerState.State.ELBOW_STRIKE
 
 	return -1

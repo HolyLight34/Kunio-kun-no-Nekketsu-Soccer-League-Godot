@@ -28,8 +28,8 @@ func physics_step(delta: float) -> void:
 		request_state(State.FREE)
 		return
 
-	var player_z := player.get_z_height_integer()
-	if ball.get_z_height_integer() <= player_z:
+	var player_z := player.get_z_height()
+	if ball.get_z_height() <= player_z:
 		request_state(State.CARRIED)
 		return
 
@@ -50,18 +50,17 @@ func exit() -> void:
 
 ## 纯对齐函数：根据角色当前位置和速度，设置球的 XY 修正速度与同步。
 func _sync_horizontal_to_player() -> void:
-	var player_position :Vector2i= player.get_horizontal_position_integer()
+	var player_position := player.get_logical_position()
 	var player_velocity := player.get_horizontal_velocity()
 	var facing_direction := player.get_facing_direction()
 
 	var target_x := player_position.x + facing_direction.x * TARGET_X_OFFSET
-	var ball_x := ball.get_horizontal_position_integer().x
+	var ball_x := ball.get_logical_position().x
 
+	var dx := target_x - ball_x
 	var x_velocity := player_velocity.x
-	if ball_x < target_x:
-		x_velocity += X_CORRECTION_SPEED
-	elif ball_x > target_x:
-		x_velocity -= X_CORRECTION_SPEED
+	if absf(dx) > 0.5:
+		x_velocity += signf(dx) * X_CORRECTION_SPEED
 
 	ball.ball_horizontal_movement.set_horizontal_velocity(
 		Vector2(x_velocity, player_velocity.y)

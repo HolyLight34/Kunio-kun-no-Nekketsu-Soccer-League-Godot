@@ -25,7 +25,7 @@ func enter(_data) -> void:
 func physics_step(_delta: float) -> void:
 	# 提前落地：立刻打断切 LAND（还原 FC $8750/$8768）
 	if not player.is_in_air():
-		request_state(Types.PlayerStateType.LAND)
+		request_state(PlayerState.State.LAND)
 		return
 
 	if not _action_triggered:
@@ -43,7 +43,7 @@ func physics_step(_delta: float) -> void:
 					player.set_pending_ball_launch(_create_kick_data())
 
 	if is_anim_finished():
-		var next_state := Types.PlayerStateType.AIR_RECOVER if player.is_in_air() else Types.PlayerStateType.IDLE
+		var next_state := PlayerState.State.AIR_RECOVER if player.is_in_air() else PlayerState.State.IDLE
 		request_state(next_state)
 
 

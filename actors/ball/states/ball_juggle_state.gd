@@ -2,11 +2,9 @@ extends BallState
 
 
 const TARGET_X_OFFSET := 8.0
-const X_CORRECTION_SPEED := 0.1875
-const INITIAL_Z_VELOCITY := 60
-var current_tick: int = 0
-
-const MAX_TICKS: int = 16
+const X_CORRECTION_SPEED := 3.75 # 原 0.1875 × 20 (px/s)
+const INITIAL_Z_VELOCITY := 60.0
+const MAX_DURATION: float = 0.8  # 原 16 步 = 0.8 秒
 
 var player: Player
 
@@ -21,19 +19,18 @@ func enter(_data) -> void:
 
 		
 
-func physics_step(delta: float) -> void:
+func physics_step(_delta: float) -> void:
 	if ball.carrier == null:
 		request_state(State.FREE)
 		return
-	current_tick += 1
 
-	if current_tick >= MAX_TICKS:
+	if state_time >= MAX_DURATION:
 		request_state(State.FREE)
 		return
-	if ball.ball_z_movement.get_z_height_integer() == 0:
+	if ball.ball_z_movement.get_z_height() <= 0.0:
 		request_state(State.CARRIED)
 		return
-	var player_position := player.get_horizontal_position_integer()
+	var player_position := player.get_logical_position()
 	var player_velocity := player.get_horizontal_velocity()
 	var facing_direction := player.get_facing_direction()
 
@@ -75,7 +72,7 @@ func physics_step(delta: float) -> void:
 		Vector2(
 			x_velocity,
 			player_velocity.y
-		)*20
+		)
 	)
 
 	# --------------------------------------------------------------------------
@@ -92,6 +89,5 @@ func physics_step(delta: float) -> void:
 	
 
 func exit() -> void:
-	current_tick = 0
 	player = null
 	ball.ball_horizontal_movement.clear_position_sync()

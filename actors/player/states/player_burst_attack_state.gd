@@ -27,6 +27,6 @@ func physics_step(delta: float) -> void:
 		z_move.set_gravity(BURST_FALL_GRAVITY)
 		h_move.halve_velocity()
 	if not player.is_in_air():
-		request_state(Types.PlayerStateType.LAND)
+		request_state(PlayerState.State.LAND)
 func exit() -> void:
 	pass

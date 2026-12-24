@@ -8,7 +8,7 @@ func enter(_data) -> void:
 func physics_step(delta: float) -> void:
 	h_move.decelerate(Types.PlayerDecelMode.MODE_3, delta)
 	if is_anim_finished():
-		request_state(Types.PlayerStateType.IDLE)
+		request_state(PlayerState.State.IDLE)
 		return
 
 func exit() -> void:
@@ -25,7 +25,7 @@ func handle_command(raw_ctx: Variant) -> bool:
 	if ctx.is_nearest_to_ball \
 		and ctx.ball_possession == Types.BallPossession.OPPONENT \
 		and ctx.has_command(Types.PlayerCommandType.B):
-		request_state(Types.PlayerStateType.BURST_ATTACK)
+		request_state(PlayerState.State.BURST_ATTACK)
 		return true
 
 	return false

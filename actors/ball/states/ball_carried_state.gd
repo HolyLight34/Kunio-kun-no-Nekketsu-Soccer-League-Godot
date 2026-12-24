@@ -40,15 +40,11 @@ func physics_step(delta: float) -> void:
 
 ## 将球的水平/垂直位置与速度同步到当前持球角色。
 func _sync_to_carrier() -> void:
-	var player_position: Vector2i = ball.carrier.get_horizontal_position_integer()
-	var facing_direction: Vector2 = ball.carrier.get_facing_direction()
-
-	var target_position := Vector2i(
-		player_position.x + roundi(facing_direction.x * carry_offset.x),
-		player_position.y + carry_offset.y
-	)
+	var player_position := ball.carrier.get_logical_position()
+	var facing_direction := ball.carrier.get_facing_direction()
+	var target_position := player_position + Vector2(facing_direction.x * carry_offset.x, carry_offset.y)
 
 	ball.ball_horizontal_movement.set_horizontal_velocity(ball.carrier.get_horizontal_velocity())
 	ball.ball_horizontal_movement.sync_position(Vector2(target_position))
 	ball.ball_z_movement.set_z_velocity(ball.carrier.get_z_velocity())
-	ball.ball_z_movement.sync_z_position(float(maxi(0, ball.carrier.get_z_height_integer() + carry_offset.z)))
+	ball.ball_z_movement.sync_z_position(float(maxi(0, ball.carrier.get_z_height() + carry_offset.z)))

@@ -16,7 +16,7 @@ func physics_step(delta: float) -> void:
 		if cmd_ctx.input_direction.x != 0:
 			play_anim(default_anim)
 			return
-		request_state(Types.PlayerStateType.CRAWL)
+		request_state(PlayerState.State.CRAWL)
 		
 
 const CRAWL_SPEED: float = 80.0

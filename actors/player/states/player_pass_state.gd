@@ -23,7 +23,7 @@ func enter(_data) -> void:
 		h_move.halve_velocity()
 		z_move.jump(AIR_PASS_JUMP_SPEED)
 		if _has_ball:
-			var dz := player.carried_ball.get_z_height_integer() - player.get_z_height_integer()
+			var dz := player.carried_ball.get_z_height() - player.get_z_height()
 			if dz >= AIR_HEADER_MIN_DZ:
 				_release_time = AIR_HEADER_RELEASE_TIME
 				play_anim(&"air_header_with_ball")
@@ -42,7 +42,7 @@ func physics_step(delta: float) -> void:
 	if _is_air:
 		h_move.apply_air_steering(cmd_ctx.input_direction, delta)
 		if not player.is_in_air():
-			request_state(Types.PlayerStateType.LAND)
+			request_state(PlayerState.State.LAND)
 			return
 	else:
 		h_move.decelerate(Types.PlayerDecelMode.MODE_3, delta)
@@ -62,7 +62,7 @@ func physics_step(delta: float) -> void:
 
 	# 动作结束退出
 	if is_anim_finished():
-		var next_state := Types.PlayerStateType.AIR_RECOVER if player.is_in_air() else Types.PlayerStateType.IDLE
+		var next_state := PlayerState.State.AIR_RECOVER if player.is_in_air() else PlayerState.State.IDLE
 		request_state(next_state)
 
 

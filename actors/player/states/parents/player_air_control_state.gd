@@ -16,7 +16,7 @@ func handle_command(raw_ctx: Variant) -> bool:
 		ctx.has_command(Types.PlayerCommandType.A)
 		or ctx.has_command(Types.PlayerCommandType.B)
 	):
-		request_state(Types.PlayerStateType.ORDER)
+		request_state(PlayerState.State.ORDER)
 		return true
 
 	# 2. 按球权解析通用空中动作
@@ -32,13 +32,13 @@ func _resolve_air_possession_command(ctx: PlayerCommandContext) -> int:
 	match ctx.ball_possession:
 		Types.BallPossession.NONE, Types.BallPossession.MYSELF:
 			if ctx.has_command(Types.PlayerCommandType.A_B):
-				return Types.PlayerStateType.PASS
+				return PlayerState.State.PASS
 			if ctx.has_command(Types.PlayerCommandType.A):
-				return Types.PlayerStateType.PASS
+				return PlayerState.State.PASS
 			if ctx.has_command(Types.PlayerCommandType.B):
 				if ctx.is_opposite_facing():
-					return Types.PlayerStateType.BICYCLE_KICK
-				return Types.PlayerStateType.KICK
+					return PlayerState.State.BICYCLE_KICK
+				return PlayerState.State.KICK
 
 		Types.BallPossession.TEAMMATE:
 			# 预留：队友持球时的空中指令
@@ -46,10 +46,10 @@ func _resolve_air_possession_command(ctx: PlayerCommandContext) -> int:
 
 		Types.BallPossession.OPPONENT:
 			if ctx.has_command(Types.PlayerCommandType.A_B):
-				return Types.PlayerStateType.PASS
+				return PlayerState.State.PASS
 			if ctx.has_command(Types.PlayerCommandType.A):
-				return Types.PlayerStateType.FLYING_KICK
+				return PlayerState.State.FLYING_KICK
 			if ctx.has_command(Types.PlayerCommandType.B):
-				return Types.PlayerStateType.ELBOW_STRIKE
+				return PlayerState.State.ELBOW_STRIKE
 
 	return -1

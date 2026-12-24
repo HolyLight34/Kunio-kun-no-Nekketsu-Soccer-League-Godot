@@ -1,7 +1,6 @@
 extends PlayerState
 
 func enter(_data) -> void:
-	#player.fc_logic_clock.pause()
 	play_anim(default_anim)
 
 func exit() -> void:
@@ -25,11 +24,11 @@ func handle_command(raw_ctx: Variant) -> bool:
 		and not player.is_stomping_ball
 		and ctx.has_command(Types.PlayerCommandType.A_B)
 	):
-		request_state(Types.PlayerStateType.STATIONARY_FLICK)
+		request_state(PlayerState.State.STATIONARY_FLICK)
 		return true
 
 	if ctx.commands.is_empty() and ctx.input_direction != Vector2.ZERO:
-		request_state(Types.PlayerStateType.WALK)
+		request_state(PlayerState.State.WALK)
 		return true
 
 	return false

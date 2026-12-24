@@ -55,10 +55,6 @@ func get_horizontal_position() -> Vector2:
 	return horizontal_position
 
 
-func get_horizontal_position_integer() -> Vector2i:
-	return Vector2i(floori(horizontal_position.x), floori(horizontal_position.y))
-
-
 func set_horizontal_velocity(value: Vector2) -> void:
 	horizontal_velocity = value
 

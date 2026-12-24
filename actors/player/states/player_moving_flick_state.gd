@@ -32,7 +32,7 @@ func physics_step(delta: float) -> void:
 			player.carried_ball.receive_moving_flick(player)
 
 	if is_anim_finished():
-		request_state(Types.PlayerStateType.IDLE)
+		request_state(PlayerState.State.IDLE)
 
 
 func exit() -> void:

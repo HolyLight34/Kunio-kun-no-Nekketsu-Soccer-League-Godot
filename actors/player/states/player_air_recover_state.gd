@@ -7,7 +7,7 @@ func enter(_data) -> void:
 
 func physics_step(delta: float) -> void:
 	if not z_move.is_in_air:
-		request_state(Types.PlayerStateType.LAND)
+		request_state(PlayerState.State.LAND)
 	pass
 
 

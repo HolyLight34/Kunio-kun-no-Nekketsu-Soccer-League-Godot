@@ -1,24 +1,61 @@
+@icon("res://shared/state.svg")
 class_name PlayerState
-extends EntityState # 继承自你的通用 State
+extends Node
 
-@export var player_state_id: Types.PlayerStateType
+signal transition_requested(from: PlayerState, to: int, data: Variant)
+
+enum State {
+	IDLE,
+	WALK,
+	RUN,
+	BRAKE,
+	JUMP,
+	HURT,
+	LAND,
+	KICK,
+	ELBOW_STRIKE,
+	PASS,
+	TACKLE,
+	STATIONARY_FLICK,
+	CHEST_TRAP,
+	MOVING_FLICK,
+	BICYCLE_KICK,
+	REBOUND,
+	KNOCKBACK,
+	JUGGLE,
+	FLYING_KICK,
+	DIVING_HEADER,
+	CRAWL,
+	CRAWL_HORIZONTAL,
+	CRAWL_ROLL,
+	SPECIAL_DRIBBLE,
+	BURST_ATTACK,
+	ORDER,
+	DASH,
+	DOWNED,
+	AIR_RECOVER,
+}
+
 enum FacingMode {
 	FOLLOW_INPUT, # 自动跟随玩家输入的方向转向（如 Walk, Idle）
 	LOCK,         # 完全锁定方向，拒绝任何转向（如 Attack 前摇、Shoot、Dash）
 }
+
+@export var player_state_id: State
+@export var default_anim: StringName = &""
 @export var player_contact_action: Types.PlayerContactAction = Types.PlayerContactAction.NONE
-func get_state_id() -> int:
-	return player_state_id
+
 @export_group("Facing Control")
-## 该状态下的转向策略
 @export var facing_mode: FacingMode = FacingMode.FOLLOW_INPUT
-# 【核心变量】将通用的 actor 转换为具体的“球员”类型，方便调用球员特有的功能（如血量、速度）
-# get: 语法意味着每次使用 player 变量时，都会实时执行后面的转换逻辑
-var player: Player:
-	get:
-		return actor as Player
-# 默认所有状态都允许转身
-# PlayerState.gd（基类）
+
+var player: Player
+var parent_state: PlayerState = null
+var state_time: float = 0.0
+
+## 兼容动画碰撞盒步数表（每 0.05 秒对应 1 步，从 1 开始）
+var anim_step: int:
+	get: return maxi(1, int(floorf(state_time / 0.05)) + 1)
+
 var h_move: PlayerHorizontalMovement:
 	get: return player.player_horizontal_movement
 
@@ -27,3 +64,53 @@ var z_move: PlayerZMovement:
 
 var cmd_ctx: PlayerCommandContext:
 	get: return player.current_command_ctx
+
+var anim_player: AnimationPlayer:
+	get: return player.animation_player
+
+
+func get_state_id() -> int:
+	return player_state_id
+
+
+func has_substates() -> bool:
+	for child in get_children():
+		if child is PlayerState:
+			return true
+	return false
+
+
+func enter(_data) -> void:
+	pass
+
+
+func exit() -> void:
+	pass
+
+
+func physics_step(_delta: float) -> void:
+	pass
+
+
+func handle_command(_ctx: Variant) -> bool:
+	return false
+
+
+func play_anim(anim_name: StringName) -> void:
+	if anim_player == null or not anim_player.has_animation(anim_name):
+		push_warning("PlayerState: 未找到动画 ", anim_name)
+		return
+	if anim_player.current_animation == String(anim_name) and anim_player.is_playing():
+		return
+	if anim_player.has_animation(&"RESET"):
+		anim_player.play(&"RESET")
+		anim_player.advance(0.0)
+	anim_player.play(anim_name)
+
+
+func is_anim_finished() -> bool:
+	return anim_player == null or not anim_player.is_playing()
+
+
+func request_state(target_state_id: int, data: Variant = null) -> void:
+	transition_requested.emit(self, target_state_id, data)

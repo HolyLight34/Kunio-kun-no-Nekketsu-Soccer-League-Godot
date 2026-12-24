@@ -11,7 +11,7 @@ func enter(attack_direction: Vector2) -> void:
 func physics_step(delta: float) -> void:
 	h_move.decelerate(Types.PlayerDecelMode.MODE_6, delta)
 	if is_anim_finished():
-		request_state(Types.PlayerStateType.IDLE)
+		request_state(PlayerState.State.IDLE)
 
 func exit() -> void:
 	

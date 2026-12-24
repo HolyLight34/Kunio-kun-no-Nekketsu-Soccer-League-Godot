@@ -27,21 +27,11 @@ var _no_gravity_time: float = 0.0
 func get_z_height() -> float:
 	return z_height
 
-
-func get_z_height_integer() -> int:
-	return int(floorf(z_height))
-
-
 func set_z_height(value: float) -> void:
 	z_height = value
 
-
 func get_z_velocity() -> float:
 	return z_velocity
-
-
-func get_z_velocity_integer() -> int:
-	return int(floorf(z_velocity))
 
 
 func is_falling() -> bool:
