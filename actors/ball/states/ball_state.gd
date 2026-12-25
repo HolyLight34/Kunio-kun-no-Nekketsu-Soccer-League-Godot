@@ -58,6 +58,7 @@ func play_anim(anim_name: StringName) -> void:
 		anim_player.play(&"RESET")
 		anim_player.advance(0.0)
 	anim_player.play(anim_name)
+	anim_player.advance(0.0) # 立刻把新动画第 0 帧刷到画面上，0 帧延迟！
 
 
 func is_anim_finished() -> bool:

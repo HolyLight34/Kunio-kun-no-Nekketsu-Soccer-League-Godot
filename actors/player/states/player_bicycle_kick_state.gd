@@ -1,15 +1,15 @@
 extends PlayerState
 
 const BICYCLE_JUMP_SPEED: float = 80.0
-const NO_BALL_RELEASE_TIME: float = 0.50   # 原步 10（完全倒立出脚）
-const WITH_BALL_RELEASE_TIME: float = 0.45 # 原步 9 射门出球
+const NO_BALL_RELEASE_TIME: float = 0.45   # 原步 10 -> (10-1)*0.05 = 0.45s
+const WITH_BALL_RELEASE_TIME: float = 0.40 # 原步 9  -> (9-1)*0.05  = 0.40s（对齐 frame 56）
 
 var _has_ball: bool = false
 var _action_triggered: bool = false
 
 
 func enter(_data) -> void:
-	#player.fc_logic_clock.pause()
+	get_tree().paused = true
 	_has_ball = player.carried_ball != null
 	_action_triggered = false
 	h_move.stop_immediately()

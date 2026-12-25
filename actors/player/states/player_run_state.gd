@@ -29,13 +29,13 @@ func handle_command(raw_ctx: Variant) -> bool:
 		return false
 
 	if ctx.has_double_tap():
-		if ctx.ball_possession == Types.BallPossession.MYSELF \
+		if player.ball_possession == Types.BallPossession.MYSELF \
 			and ctx.has_command(Types.PlayerCommandType.DOUBLE_TAP_VERTICAL):
 			return false # 冒泡给 GroundControl 触发 SPECIAL_DRIBBLE
 		request_state(PlayerState.State.DASH)
 		return true
 
-	if ctx.commands.is_empty() and ctx.is_opposite_facing():
+	if ctx.commands.is_empty() and player.is_input_opposite_facing(ctx.input_direction):
 		request_state(PlayerState.State.BRAKE)
 		return true
 

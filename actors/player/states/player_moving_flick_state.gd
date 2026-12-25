@@ -1,7 +1,7 @@
 extends PlayerState
 
-const FLICK_PREPARE_TIME: float = 0.20 # 原步 4
-const FLICK_RELEASE_TIME: float = 0.25 # 原步 5
+const FLICK_PREPARE_TIME: float = 0.15 # 原步 4 -> (4-1)*0.05
+const FLICK_RELEASE_TIME: float = 0.20 # 原步 5 -> (5-1)*0.05
 const STOMP_FLICK_START_OFFSET := Vector3i(0, 1, -6)
 const FLICK_PREPARE_OFFSET := Vector3i(-12, -1, 10)
 

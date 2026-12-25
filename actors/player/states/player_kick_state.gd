@@ -1,12 +1,12 @@
 extends PlayerState
 
 const AIR_KICK_JUMP_SPEED: float = 80.0
-const GROUND_KICK_WINDOW_TIME: float = 0.25   # 原步 5
-const GROUND_KICK_RELEASE_TIME: float = 0.35  # 原步 7
-const AIR_KICK_WINDOW_TIME: float = 0.35      # 原步 7
-const AIR_KICK_RELEASE_TIME: float = 0.45     # 原步 9
-const AIR_HEADER_WINDOW_TIME: float = 0.30    # 原步 6
-const AIR_HEADER_RELEASE_TIME: float = 0.45   # 原步 9
+const GROUND_KICK_WINDOW_TIME: float = 0.20   # 原步 5 -> (5-1)*0.05
+const GROUND_KICK_RELEASE_TIME: float = 0.30  # 原步 7 -> (7-1)*0.05
+const AIR_KICK_WINDOW_TIME: float = 0.30      # 原步 7 -> (7-1)*0.05
+const AIR_KICK_RELEASE_TIME: float = 0.40     # 原步 9 -> (9-1)*0.05
+const AIR_HEADER_WINDOW_TIME: float = 0.25    # 原步 6 -> (6-1)*0.05
+const AIR_HEADER_RELEASE_TIME: float = 0.40   # 原步 9 -> (9-1)*0.05
 
 var _has_ball: bool = false
 var _is_air: bool = false

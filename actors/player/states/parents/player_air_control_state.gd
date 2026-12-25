@@ -12,7 +12,7 @@ func handle_command(raw_ctx: Variant) -> bool:
 		return false
 
 	# 1. 非离球最近队员按 A/B -> 下达指令（ORDER）
-	if not ctx.is_nearest_to_ball and (
+	if not player.is_nearest_to_ball() and (
 		ctx.has_command(Types.PlayerCommandType.A)
 		or ctx.has_command(Types.PlayerCommandType.B)
 	):
@@ -29,14 +29,14 @@ func handle_command(raw_ctx: Variant) -> bool:
 
 
 func _resolve_air_possession_command(ctx: PlayerCommandContext) -> int:
-	match ctx.ball_possession:
+	match player.ball_possession:
 		Types.BallPossession.NONE, Types.BallPossession.MYSELF:
 			if ctx.has_command(Types.PlayerCommandType.A_B):
 				return PlayerState.State.PASS
 			if ctx.has_command(Types.PlayerCommandType.A):
 				return PlayerState.State.PASS
 			if ctx.has_command(Types.PlayerCommandType.B):
-				if ctx.is_opposite_facing():
+				if player.is_input_opposite_facing(ctx.input_direction):
 					return PlayerState.State.BICYCLE_KICK
 				return PlayerState.State.KICK
 

@@ -22,8 +22,8 @@ func handle_command(raw_ctx: Variant) -> bool:
 	if ctx == null:
 		return false
 
-	if ctx.is_nearest_to_ball \
-		and ctx.ball_possession == Types.BallPossession.OPPONENT \
+	if player.is_nearest_to_ball() \
+		and player.ball_possession == Types.BallPossession.OPPONENT \
 		and ctx.has_command(Types.PlayerCommandType.B):
 		request_state(PlayerState.State.BURST_ATTACK)
 		return true

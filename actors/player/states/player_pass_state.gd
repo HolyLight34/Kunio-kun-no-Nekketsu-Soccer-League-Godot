@@ -1,11 +1,11 @@
 extends PlayerState
 
 const AIR_PASS_JUMP_SPEED: float = 80.0
-const GROUND_PASS_WINDOW_TIME: float = 0.25   # 原步 5
-const GROUND_PASS_RELEASE_TIME: float = 0.25  # 原步 5
-const AIR_PASS_WINDOW_TIME: float = 0.10      # 原步 2
-const AIR_PASS_RELEASE_TIME: float = 0.20     # 原步 4
-const AIR_HEADER_RELEASE_TIME: float = 0.45   # 原步 9
+const GROUND_PASS_WINDOW_TIME: float = 0.20   # 原步 5 -> (5-1)*0.05
+const GROUND_PASS_RELEASE_TIME: float = 0.20  # 原步 5 -> (5-1)*0.05
+const AIR_PASS_WINDOW_TIME: float = 0.05      # 原步 2 -> (2-1)*0.05
+const AIR_PASS_RELEASE_TIME: float = 0.15     # 原步 4 -> (4-1)*0.05
+const AIR_HEADER_RELEASE_TIME: float = 0.40   # 原步 9 -> (9-1)*0.05
 const AIR_HEADER_MIN_DZ := 16                 # 原版 $8A02：ball_z - player_z >= 16 走高位头传
 
 var _has_ball: bool = false

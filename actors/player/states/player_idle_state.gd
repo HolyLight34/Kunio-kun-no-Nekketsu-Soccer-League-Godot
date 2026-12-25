@@ -19,8 +19,8 @@ func handle_command(raw_ctx: Variant) -> bool:
 		return false
 
 	if (
-		ctx.is_nearest_to_ball
-		and ctx.ball_possession == Types.BallPossession.MYSELF
+		player.is_nearest_to_ball()
+		and player.ball_possession == Types.BallPossession.MYSELF
 		and not player.is_stomping_ball
 		and ctx.has_command(Types.PlayerCommandType.A_B)
 	):

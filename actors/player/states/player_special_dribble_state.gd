@@ -1,8 +1,8 @@
 extends PlayerState
 
 const DRIBBLE_INIT_SPEED: float = 80.0
-const STOP_TIME: float = 0.20  # 原步 4：原地急停
-const BURST_TIME: float = 0.35 # 原步 7：正向 4 倍速突进
+const STOP_TIME: float = 0.15  # 原步 4 -> (4-1)*0.05：原地急停
+const BURST_TIME: float = 0.30 # 原步 7 -> (7-1)*0.05：正向 4 倍速突进
 
 var dir: Vector2
 var init_speed: Vector2

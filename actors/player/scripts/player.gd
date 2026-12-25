@@ -197,7 +197,7 @@ func can_juggle() -> bool:
 func can_bicycle_kick_capture() -> bool:
 	if not state_machine.is_in_state(PlayerState.State.BICYCLE_KICK):
 		return false
-	return carried_ball == null and state_machine.current_state.state_time < 0.5
+	return carried_ball == null and state_machine.current_state.state_time < 0.45
 
 
 func on_juggle() -> void:
@@ -244,21 +244,21 @@ func can_steal_ball() -> bool:
 func on_chest_trap() -> void:
 	state_machine.change_state(PlayerState.State.CHEST_TRAP)
 var current_command_ctx: PlayerCommandContext = PlayerCommandContext.new()
+
+## 当前角色是否是本队离球最近的队员。
+func is_nearest_to_ball() -> bool:
+	return soccer_match != null and soccer_match.get_nearest_player_to_ball(self) == self
+
+## 判断输入方向是否与角色当前水平朝向相反。
+func is_input_opposite_facing(input_dir: Vector2) -> bool:
+	return (input_dir.x * facing_direction.x) < 0.0
+
 func _build_command_context(delta: float) -> PlayerCommandContext:
 	var frame := input_component.create_input_frame()
 	input_matcher.process_frame(frame, delta)
 
 	var commands := input_matcher.get_recognized_commands()
-	var nearest_ally := soccer_match.get_nearest_player_to_ball(self)
-	var is_nearest := (nearest_ally == self)
-
-	return PlayerCommandContext.create(
-		commands,
-		frame.input_direction,
-		ball_possession,
-		facing_direction,
-		is_nearest
-	)
+	return PlayerCommandContext.create(commands, frame.input_direction)
 func sync_visuals() -> void:
 	entity_position_visual_component.set_shadow_visible(is_in_air())
 	entity_position_visual_component.update_position(
