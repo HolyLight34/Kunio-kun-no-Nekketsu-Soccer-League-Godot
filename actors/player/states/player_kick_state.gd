@@ -49,15 +49,15 @@ func physics_step(delta: float) -> void:
 		# 地面踢球按原版 $07/$09 做 MODE_3 惯性减速
 		h_move.decelerate(Types.PlayerDecelMode.MODE_3, delta)
 
-	# 按时间点触发一次出球 / 开窗
+	# 按动画进度触发一次出球 / 开窗
 	if not _action_triggered:
 		if _has_ball:
-			if state_time >= _release_time:
+			if anim_time >= _release_time:
 				_action_triggered = true
 				if player.carried_ball != null:
 					player.carried_ball.receive_kick(_create_kick_data())
 		else:
-			if state_time >= _window_time:
+			if anim_time >= _window_time:
 				_action_triggered = true
 				player.set_pending_ball_launch(_create_kick_data())
 

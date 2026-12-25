@@ -30,12 +30,12 @@ func physics_step(_delta: float) -> void:
 
 	if not _action_triggered:
 		if _has_ball:
-			if state_time >= WITH_BALL_RELEASE_TIME:
+			if anim_time >= WITH_BALL_RELEASE_TIME:
 				_action_triggered = true
 				if player.carried_ball != null:
 					player.carried_ball.receive_kick(_create_kick_data())
 		else:
-			if state_time >= NO_BALL_RELEASE_TIME:
+			if anim_time >= NO_BALL_RELEASE_TIME:
 				_action_triggered = true
 				if player.carried_ball != null:
 					player.carried_ball.receive_kick(_create_kick_data())

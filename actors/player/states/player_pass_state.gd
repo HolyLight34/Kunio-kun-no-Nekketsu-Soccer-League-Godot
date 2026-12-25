@@ -47,16 +47,16 @@ func physics_step(delta: float) -> void:
 	else:
 		h_move.decelerate(Types.PlayerDecelMode.MODE_3, delta)
 
-	# 按时间点触发一次出球 / 开窗
+	# 按动画进度触发一次出球 / 开窗
 	if not _action_triggered:
 		if _has_ball:
-			if state_time >= _release_time:
+			if anim_time >= _release_time:
 				_action_triggered = true
 				if player.carried_ball != null:
 					player.carried_ball.receive_pass(_create_pass_data())
 		else:
 			var window_time := AIR_PASS_WINDOW_TIME if _is_air else GROUND_PASS_WINDOW_TIME
-			if state_time >= window_time:
+			if anim_time >= window_time:
 				_action_triggered = true
 				player.set_pending_ball_launch(_create_pass_data())
 

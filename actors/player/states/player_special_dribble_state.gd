@@ -28,10 +28,10 @@ func physics_step(_delta: float) -> void:
 		request_state(PlayerState.State.RUN)
 		return
 
-	if not _stopped and state_time >= STOP_TIME:
+	if not _stopped and anim_time >= STOP_TIME:
 		_stopped = true
 		player.player_horizontal_movement.stop_immediately()
-	if not _bursted and state_time >= BURST_TIME:
+	if not _bursted and anim_time >= BURST_TIME:
 		_bursted = true
 		var burst := Vector2(init_speed.x, -init_speed.y) * 4.0
 		player.player_horizontal_movement.set_horizontal_velocity(burst)

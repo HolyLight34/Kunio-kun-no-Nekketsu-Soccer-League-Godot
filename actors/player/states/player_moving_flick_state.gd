@@ -22,11 +22,11 @@ func enter(_data) -> void:
 func physics_step(delta: float) -> void:
 	h_move.decelerate(Types.PlayerDecelMode.MODE_3, delta)
 
-	if not _prepared and state_time >= FLICK_PREPARE_TIME:
+	if not _prepared and anim_time >= FLICK_PREPARE_TIME:
 		_prepared = true
 		if player.carried_ball != null:
 			player.carried_ball.set_carry_offset(FLICK_PREPARE_OFFSET)
-	if not _released and state_time >= FLICK_RELEASE_TIME:
+	if not _released and anim_time >= FLICK_RELEASE_TIME:
 		_released = true
 		if player.carried_ball != null:
 			player.carried_ball.receive_moving_flick(player)

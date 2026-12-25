@@ -52,9 +52,16 @@ var player: Player
 var parent_state: PlayerState = null
 var state_time: float = 0.0
 
-## 兼容动画碰撞盒步数表（每 0.05 秒对应 1 步，从 1 开始）
+## 当前动画已播放到的真实进度（秒，与画面帧严格同步；+0.0001 抵消 1/60 浮点累计误差）。
+var anim_time: float:
+	get:
+		if anim_player != null and not anim_player.assigned_animation.is_empty():
+			return anim_player.current_animation_position + 0.0001
+		return state_time
+
+## 兼容动画碰撞盒步数表（每 0.05 秒对应 1 步，从 1 开始，与动画帧同步）。
 var anim_step: int:
-	get: return maxi(1, int(floorf(state_time / 0.05)) + 1)
+	get: return maxi(1, int(floorf(anim_time / 0.05)) + 1)
 
 var h_move: PlayerHorizontalMovement:
 	get: return player.player_horizontal_movement

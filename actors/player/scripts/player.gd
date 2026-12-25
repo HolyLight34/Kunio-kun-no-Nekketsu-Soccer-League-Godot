@@ -123,6 +123,7 @@ func reset_to_position(target_pos: Vector2, facing_dir: Vector2) -> void:
 	sync_visuals()
 func _initialize_components() -> void:
 	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+	animation_player.process_physics_priority = -10 # 保证每物理帧先推进动画，再跑 SoccerMatch 状态机（出脚与出球同帧）
 	player_horizontal_movement.set_horizontal_position(
 		position
 	)
@@ -197,7 +198,7 @@ func can_juggle() -> bool:
 func can_bicycle_kick_capture() -> bool:
 	if not state_machine.is_in_state(PlayerState.State.BICYCLE_KICK):
 		return false
-	return carried_ball == null and state_machine.current_state.state_time < 0.45
+	return carried_ball == null and state_machine.current_state.anim_time < 0.45
 
 
 func on_juggle() -> void:

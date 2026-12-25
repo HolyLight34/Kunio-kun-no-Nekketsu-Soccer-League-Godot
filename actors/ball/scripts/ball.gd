@@ -201,6 +201,7 @@ func apply_surface_bounce(
 
 func _ready() -> void:
 	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+	animation_player.process_physics_priority = -10
 	state_machine.initialize(self)
 	ball_z_movement.launch(160)
 	
