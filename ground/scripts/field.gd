@@ -114,7 +114,23 @@ func set_active_field(field_node: Node2D) -> void:
 	_bind_active_field()
 
 
+## 返回指定 Y 处，角色左侧活动边界的 X 坐标（越往下越靠左）。
+func get_player_left_bound_x(y: float) -> float:
+	return float(PLAYER_LEFT_TOP_X) - maxf(0.0, y - float(PLAYER_Y_MIN)) / 8.0
 
+
+## 返回指定 Y 处，角色右侧活动边界的 X 坐标（越往下越靠右）。
+func get_player_right_bound_x(y: float) -> float:
+	return float(PLAYER_RIGHT_TOP_X) + maxf(0.0, y - float(PLAYER_Y_MIN)) / 8.0
+
+
+## 将角色逻辑坐标限制在梯形球场活动范围内。
+func clamp_player_position(pos: Vector2) -> Vector2:
+	var clamped_y := clampf(pos.y, float(PLAYER_Y_MIN), float(PLAYER_Y_MAX))
+	var left_x := get_player_left_bound_x(clamped_y)
+	var right_x := get_player_right_bound_x(clamped_y)
+	var clamped_x := clampf(pos.x, left_x, right_x)
+	return Vector2(clamped_x, clamped_y)
 ## 判断足球到达门线时是否撞到门柱或横梁。
 func check_goal_frame_hit(ball_pos: Vector3) -> GoalFrameHitType:
 	var at_left := ball_pos.x < get_ball_left_endline_x(ball_pos.y)

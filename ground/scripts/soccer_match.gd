@@ -133,6 +133,9 @@ func _physics_process(delta: float) -> void:
 			var prev_ground := field.get_ground_type_at(current_player.get_logical_position())
 			current_player.physics_step(delta, prev_ground)
 			_try_pull_back_from_swamp_edge(current_player, prev_pos, prev_ground)
+			# 限制角色在球场梯形活动范围内
+			var clamped_pos := field.clamp_player_position(current_player.get_logical_position())
+			current_player.player_horizontal_movement.set_horizontal_position(clamped_pos)
 
 		# Phase 2：全员角色间接触采样（只收集意图，不直接改状态，保证顺序公平）
 		var all_intents: Array[ContactIntent] = []
