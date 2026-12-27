@@ -75,8 +75,6 @@ func initialize(ball: Ball) -> void:
 		p.team_attack_direction = attack_direction
 		p.team = self
 
-	for p in players:
-		p.pass_target_detector.teammates = players
 
 
 ## 查询指定球员当前的球权关系（NONE / MYSELF / TEAMMATE / OPPONENT）。

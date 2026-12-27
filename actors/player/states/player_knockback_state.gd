@@ -14,7 +14,7 @@ func enter(data: KnockbackData) -> void:
 	var knockback_direction: Vector2
 	knockback_direction = _calculate_knockback_direction(
 		attack_direction,
-		player.input_component.last_input_direction
+		player.last_input_direction
 	)
 	player.player_horizontal_movement.set_horizontal_velocity(
 		knockback_direction * KNOCKBACK_SPEED

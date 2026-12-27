@@ -23,5 +23,5 @@ func physics_step(delta: float) -> void:
 const CRAWL_SPEED: float = 80.0
 
 func on_set_move_velocity() -> void:
-	player.player_horizontal_movement.set_move_velocity(CRAWL_SPEED, player.input_component.move_dir)
+	player.player_horizontal_movement.set_move_velocity(CRAWL_SPEED, cmd_ctx.input_direction)
 	pass

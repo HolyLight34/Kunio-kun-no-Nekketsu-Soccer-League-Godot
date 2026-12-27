@@ -20,7 +20,6 @@ extends CharacterBody2D
 # ==============================================================================
 # 1. 配置
 # ==============================================================================
-var soccer_match: SoccerMatch
 @export var team_id: Types.Team
 @export var player_id: int = 1
 
@@ -99,7 +98,8 @@ var is_stomping_ball: bool = false:
 		if is_instance_valid(player_z_movement):
 			player_z_movement.set_rest_height(13 if value else 0)
 
-var facing_direction :Vector2 = Vector2.LEFT
+var facing_direction: Vector2 = Vector2.LEFT
+var last_input_direction: Vector2 = Vector2.RIGHT
 ## 获取角色面朝方向
 func get_facing_direction() -> Vector2:
 	return facing_direction
@@ -115,6 +115,9 @@ func _ready() -> void:
 func physics_step(delta: float, ground_type: Types.GroundType) -> void:
 	_update_environment(ground_type)
 	current_command_ctx = _build_command_context(delta)
+	if current_command_ctx.input_direction != Vector2.ZERO:
+		last_input_direction = current_command_ctx.input_direction
+	_update_pass_search_direction(current_command_ctx.input_direction)
 	state_machine.dispatch_command(current_command_ctx)
 	state_machine.physics_step(delta)
 	player_z_movement.physics_step(delta)
@@ -139,8 +142,6 @@ func _initialize_components() -> void:
 
 	state_machine.initialize(self)
 
-func _physics_process(_delta: float) -> void:
-	_update_pass_search_direction()
 
 
 # ==============================================================================
@@ -409,37 +410,11 @@ func release_ball() -> void:
 # ==============================================================================
 # 12. 足球 Shot 控制
 # ==============================================================================
-
-func _process_ball_control() -> void:
-	if carried_ball == null:
-		return
-
-	if not carried_ball.can_receive_y_control():
-		return
-
-	var move_direction := (
-		input_component.get_input_direction()
-	)
-
-	carried_ball.apply_y_control(
-		signi(int(move_direction.y))
-	)
-
-
-# ==============================================================================
 # 13. 传球目标搜索
 # ==============================================================================
 
-func _update_pass_search_direction() -> void:
-
-	if input_component.input_direction != Vector2.ZERO:
-		pass_target_detector.set_search_direction(
-			input_component.input_direction
-		)
-	else:
-		pass_target_detector.set_search_direction(
-			facing_direction
-		)
+func _update_pass_search_direction(input_dir: Vector2) -> void:
+	pass_target_detector.set_search_direction(input_dir if input_dir != Vector2.ZERO else facing_direction)
 	
 
 
