@@ -7,8 +7,8 @@ extends Node
 var _last_action: Types.PlayerContactAction = Types.PlayerContactAction.NONE
 var _hit_targets: Array[Player] = []
 
-## Phase 2：只扫描并收集攻击意图，不修改任何人的状态
-func collect_intents(out_intents: Array[ContactIntent]) -> void:
+## 扫描碰撞盒并直接结算命中（本次动作内已命中的目标不重复结算）。
+func resolve_contacts() -> void:
 	var action := player.get_player_contact_action()
 	if action != _last_action:
 		_hit_targets.clear()
@@ -20,25 +20,15 @@ func collect_intents(out_intents: Array[ContactIntent]) -> void:
 	for target in player.player_contact_box.get_contacting_targets():
 		if target is not Player:
 			continue
-
 		var target_player := target as Player
 		if target_player.team_id == player.team_id:
 			continue
 		if _hit_targets.has(target_player):
 			continue
 
-		out_intents.append(ContactIntent.create(player, target_player, action))
+		_handle_contact(target_player, action)
+		_hit_targets.append(target_player)
 
-
-## Phase 3：由裁判洗牌后回调，真正执行命中结算
-func apply_contact(target_player: Player, action: Types.PlayerContactAction) -> void:
-	if player.get_player_contact_action() != action:
-		return
-	if _hit_targets.has(target_player):
-		return
-
-	_handle_contact(target_player, action)
-	_hit_targets.append(target_player)
 func _handle_contact(
 	target_player: Player,
 	action: Types.PlayerContactAction

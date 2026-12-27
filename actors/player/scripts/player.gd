@@ -79,8 +79,17 @@ func get_team_attack_direction() -> Types.TeamAttackDirection:
 # ==============================================================================
 
 var carried_ball: Ball = null
+var team: SoccerTeam
+## 当前球权关系（实时从所属队伍查询，不再本地缓存副本）。
+var ball_possession: Types.BallPossession:
+	get: return team.get_ball_possession_for(self) if team != null else Types.BallPossession.NONE
 
-var ball_possession: Types.BallPossession
+
+## 由 SoccerTeam 在球权变化时调用：更新持球引用，接球瞬间自动面向球。
+func set_carried_ball(ball: Ball) -> void:
+	carried_ball = ball
+	if carried_ball != null:
+		_face_ball()
 
 var is_stomping_ball: bool = false:
 	set(value):
@@ -246,9 +255,8 @@ func on_chest_trap() -> void:
 	state_machine.change_state(PlayerState.State.CHEST_TRAP)
 var current_command_ctx: PlayerCommandContext = PlayerCommandContext.new()
 
-## 当前角色是否是本队离球最近的队员。
 func is_nearest_to_ball() -> bool:
-	return soccer_match != null and soccer_match.get_nearest_player_to_ball(self) == self
+	return team != null and team.get_nearest_player_to_ball(self) == self
 
 ## 判断输入方向是否与角色当前水平朝向相反。
 func is_input_opposite_facing(input_dir: Vector2) -> bool:
@@ -266,8 +274,8 @@ func sync_visuals() -> void:
 		get_logical_position(),
 		get_z_height()
 	)
-func collect_contact_intents(out_intents: Array[ContactIntent]) -> void:
-	player_contact_handler.collect_intents(out_intents)
+func resolve_contacts() -> void:
+	player_contact_handler.resolve_contacts()
 
 
 
@@ -378,19 +386,6 @@ func _face_ball() -> void:
 # ==============================================================================
 # 10. 球权
 # ==============================================================================
-
-func _on_ball_possession_changed(source_ball: Ball, new_carrier: Player) -> void:
-	carried_ball = null
-	if new_carrier == null:
-		ball_possession = Types.BallPossession.NONE
-	elif new_carrier == self:
-		carried_ball = source_ball
-		ball_possession = Types.BallPossession.MYSELF
-		_face_ball()
-	elif new_carrier.team_id == team_id:
-		ball_possession = Types.BallPossession.TEAMMATE
-	else:
-		ball_possession = Types.BallPossession.OPPONENT
 
 
 func _on_ball_stomp_changed(new_stomper: Player) -> void:
