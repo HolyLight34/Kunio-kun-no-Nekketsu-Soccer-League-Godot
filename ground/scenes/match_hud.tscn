@@ -31,13 +31,13 @@ spacing_space = -4
 
 [node name="MatchHUD" type="Control" unique_id=1526131185]
 texture_filter = 1
-custom_minimum_size = Vector2(256, 63)
+custom_minimum_size = Vector2(256, 48)
 layout_mode = 3
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -63.0
+offset_top = -48.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -60,7 +60,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_top = 2
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_bottom = 5
 
 [node name="Panels" type="HBoxContainer" parent="BottomBar/MarginContainer" unique_id=803932600]
 layout_mode = 2

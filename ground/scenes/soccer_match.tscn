@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://drm6j1p1eysvs" path="res://ground/scripts/soccer_team.gd" id="2_xo4ca"]
 [ext_resource type="PackedScene" uid="uid://of5fd07re8xr" path="res://ground/scenes/fields/field_02_grass_1_light_wet.tscn" id="3_tgpp3"]
 [ext_resource type="Script" uid="uid://b0h7gwrquoui3" path="res://ground/scripts/field.gd" id="3_xo4ca"]
+[ext_resource type="PackedScene" uid="uid://dvpkyigg7ruk5" path="res://ground/scenes/fields/field_09_land_2_med_mud.tscn" id="4_tgpp3"]
 [ext_resource type="PackedScene" uid="uid://cd56s8raml18p" path="res://actors/player/scenes/player.tscn" id="5_mog0p"]
 [ext_resource type="PackedScene" uid="uid://bjiv5srw37o2d" path="res://actors/ball/scenes/ball.tscn" id="6_ye5s7"]
 [ext_resource type="PackedScene" uid="uid://km3adcts4nxk" path="res://ground/scenes/fc_logic_debugger.tscn" id="10_1j8wh"]
@@ -17,6 +18,9 @@ script = ExtResource("3_xo4ca")
 active_field = NodePath("FieldGrassLightWet")
 
 [node name="FieldGrassLightWet" parent="Field" unique_id=643939259 instance=ExtResource("3_tgpp3")]
+
+[node name="FieldLandMedMud" parent="Field" unique_id=537921107 instance=ExtResource("4_tgpp3")]
+visible = false
 
 [node name="Team1" type="Node2D" parent="." unique_id=238516556]
 script = ExtResource("2_xo4ca")
@@ -99,3 +103,9 @@ position = Vector2(8, 21)
 metadata/_edit_lock_ = true
 
 [node name="MatchHUD" parent="CanvasLayer" unique_id=1526131185 instance=ExtResource("10_f55dd")]
+
+[node name="Player6" parent="." unique_id=1019579252 instance=ExtResource("5_mog0p")]
+position = Vector2(171, 41)
+team_id = 1
+player_id = 3
+endurance = 100

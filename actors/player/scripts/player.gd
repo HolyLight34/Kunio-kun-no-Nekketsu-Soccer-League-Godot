@@ -112,9 +112,16 @@ func _ready() -> void:
 	_initialize_components()
 	endurance_label.text = str(endurance)
 ## 60Hz 固定物理帧：输入识别 -> 状态机 -> 物理位移 -> 朝向/碰撞盒/画面同步。
-func physics_step(delta: float, ground_type: Types.GroundType) -> void:
+func physics_step(
+	delta: float,
+	ground_type: Types.GroundType,
+	override_ctx: PlayerCommandContext = null
+) -> void:
 	_update_environment(ground_type)
-	current_command_ctx = _build_command_context(delta)
+	current_command_ctx = (
+		override_ctx if override_ctx != null else _build_command_context(delta)
+	)
+	# 后面状态机、物理、沼泽下沉全部照常跑！
 	if current_command_ctx.input_direction != Vector2.ZERO:
 		last_input_direction = current_command_ctx.input_direction
 	_update_pass_search_direction(current_command_ctx.input_direction)

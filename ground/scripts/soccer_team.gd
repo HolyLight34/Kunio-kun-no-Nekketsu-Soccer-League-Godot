@@ -24,22 +24,22 @@ extends Node2D
 ## 离球最近判定时的本人短路保护距离（原版 $40 = 64 px）。
 const SELF_SHORTCUT_DISTANCE: float = 64.0
 
-## 开球站位偏移（相对中圈中心，按“向右进攻”写，向左进攻时自动镜像 X）。
+## 开球站位偏移（FC Bank $01 $BE32 / $BE16 原版数据，相对中圈中心 (448, 192)，向右进攻基准）。
 const KICKOFF_TAKER_OFFSETS: Array[Vector2] = [
-	Vector2(-12.0, 0.0),
-	Vector2(-60.0, -48.0),
-	Vector2(-60.0, 48.0),
-	Vector2(-110.0, -32.0),
-	Vector2(-110.0, 32.0),
-	Vector2(-320.0, 0.0), # 守门员位预留
+	Vector2(-12.0, 0.0),    # 0: 中锋（开球者）
+	Vector2(-12.0, -40.0),  # 1: 上前锋
+	Vector2(-12.0, 40.0),   # 2: 下前锋
+	Vector2(-208.0, -64.0), # 3: 上后卫
+	Vector2(-208.0, 64.0),  # 4: 下后卫
+	Vector2(-352.0, 0.0),   # 5: 守门员
 ]
 const KICKOFF_DEFENDER_OFFSETS: Array[Vector2] = [
-	Vector2(-112.0, 0.0),
-	Vector2(-140.0, -56.0),
-	Vector2(-140.0, 56.0),
-	Vector2(-200.0, -36.0),
-	Vector2(-200.0, 36.0),
-	Vector2(-320.0, 0.0), # 守门员位预留
+	Vector2(-112.0, 0.0),   # 0: 中锋
+	Vector2(-48.0, -64.0),  # 1: 上前锋
+	Vector2(-48.0, 64.0),   # 2: 下前锋
+	Vector2(-256.0, -64.0), # 3: 上后卫
+	Vector2(-256.0, 64.0),  # 4: 下后卫
+	Vector2(-352.0, 0.0),   # 5: 守门员
 ]
 
 
@@ -101,19 +101,54 @@ func _on_ball_stomp_changed(new_stomper: Player) -> void:
 # ==============================================================================
 # 4. 每帧驱动（由 SoccerMatch 按 Phase 依次调用）
 # ==============================================================================
+static var _empty_ctx := PlayerCommandContext.new()
+var _kickoff_aim_dir: Vector2 = Vector2.ZERO
 
-## Phase 1：推进本队全员 60Hz 物理，并执行泥地边缘拉回与梯形场地钳制。
-func physics_step(delta: float, field: Field) -> void:
-	for p in players:
+
+## 推进本队 60Hz 物理；开球阶段由外部传 is_kickoff_wait / is_kickoff_taker 控制输入白名单。
+func physics_step(
+	delta: float,
+	field: Field,
+	is_kickoff_wait: bool = false,
+	is_kickoff_taker: bool = false
+) -> void:
+	for i in players.size():
+		var p := players[i]
+		var override_ctx: PlayerCommandContext = null
+		if is_kickoff_wait:
+			if is_kickoff_taker and i == 0:
+				override_ctx = _build_kickoff_command_context(p)
+			else:
+				override_ctx = _empty_ctx
+
 		var prev_pos := p.get_logical_position()
 		var prev_ground := field.get_ground_type_at(prev_pos)
 
-		p.physics_step(delta, prev_ground)
+		p.physics_step(delta, prev_ground, override_ctx)
 		_try_pull_back_from_swamp_edge(p, prev_pos, prev_ground, field)
 
 		var clamped_pos := field.clamp_player_position(p.get_logical_position())
 		p.player_horizontal_movement.set_horizontal_position(clamped_pos)
 
+
+func _build_kickoff_command_context(taker: Player) -> PlayerCommandContext:
+	# 已经按下 A/B 正在抬脚蓄力：持续保持锁定好的 UP/DOWN 直到出球
+	if _kickoff_aim_dir != Vector2.ZERO:
+		return PlayerCommandContext.create([], _kickoff_aim_dir)
+
+	var frame := taker.input_component.create_input_frame()
+	var cmds: Array[Types.PlayerCommandType] = []
+	if Types.InputButtonType.A in frame.pressed_events:
+		cmds.append(Types.PlayerCommandType.A)
+	elif Types.InputButtonType.B in frame.pressed_events:
+		cmds.append(Types.PlayerCommandType.B)
+	else:
+		# 还没按 A/B：给空指令 + 零方向，原地不动但照常受地形影响
+		return _empty_ctx
+
+	# 还原 FC $B8A8：没按上下默认朝上，按住下才朝下
+	_kickoff_aim_dir = Vector2.DOWN if frame.input_direction.y > 0.0 else Vector2.UP
+	return PlayerCommandContext.create(cmds, _kickoff_aim_dir)
 
 ## 结算本队全员的攻击接触。
 func resolve_contacts() -> void:
@@ -132,11 +167,13 @@ func sync_visuals() -> void:
 # ==============================================================================
 
 ## 开球全队按阵型归位（is_taker = true 表示本队发球）。
-func reset_for_kickoff(is_taker: bool) -> void:
-	var offsets := KICKOFF_TAKER_OFFSETS if is_taker else KICKOFF_DEFENDER_OFFSETS
+func reset_for_kickoff(is_kickoff_taker: bool) -> void:
+	var offsets := KICKOFF_TAKER_OFFSETS if is_kickoff_taker else KICKOFF_DEFENDER_OFFSETS
 	var dir_sign := 1.0 if attack_direction == Types.TeamAttackDirection.RIGHT else -1.0
 	var facing := Vector2(dir_sign, 0.0)
-
+	_kickoff_aim_dir = Vector2.ZERO
+	if is_kickoff_taker and not players.is_empty() and _ball != null:
+		_ball.receive_ground_pickup(players[0])
 	for i in players.size():
 		var offset := offsets[mini(i, offsets.size() - 1)]
 		var target_pos := Field.FIELD_CENTER + Vector2(offset.x * dir_sign, offset.y)

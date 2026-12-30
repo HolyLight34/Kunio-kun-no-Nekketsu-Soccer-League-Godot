@@ -78,23 +78,28 @@ func _ready() -> void:
 # ==============================================================================
 
 func _physics_process(delta: float) -> void:
-	if match_referee.phase != MatchReferee.MatchPhase.KICKOFF:
-		# Phase 1：两队各自推进 60Hz 物理、泥地拉回与梯形边界钳制
-		team_1.physics_step(delta, field)
-		team_2.physics_step(delta, field)
+	var is_kickoff := match_referee.phase == MatchReferee.MatchPhase.KICKOFF
 
-		# Phase 2：随机抽一队先手，依次结算两队攻击接触
-		var teams: Array[SoccerTeam] = [team_1, team_2]
-		teams.shuffle()
-		for team in teams:
-			team.resolve_contacts()
+	# Phase 1：两队各自推进 60Hz 物理、泥地拉回与梯形边界钳制（开球阶段内部自动切输入白名单）
+	team_1.physics_step(delta, field, is_kickoff, match_referee.kickoff_team == Types.Team.TEAM_1)
+	team_2.physics_step(delta, field, is_kickoff, match_referee.kickoff_team == Types.Team.TEAM_2)
 
-		# Phase 3：同步两队视觉位置，随后推进足球 60Hz 物理与球-人接触
-		team_1.sync_visuals()
-		team_2.sync_visuals()
+	# Phase 2：随机抽一队先手，依次结算两队攻击接触
+	var teams: Array[SoccerTeam] = [team_1, team_2]
+	teams.shuffle()
+	for team in teams:
+		team.resolve_contacts()
 
-		var ball_ground_type := field.get_ground_type_at(ball.get_logical_position())
-		ball.physics_step(delta, ball_ground_type)
+	# Phase 3：同步两队视觉位置，随后推进足球 60Hz 物理与球-人接触
+	team_1.sync_visuals()
+	team_2.sync_visuals()
+
+	var ball_ground_type := field.get_ground_type_at(ball.get_logical_position())
+	ball.physics_step(delta, ball_ground_type)
+
+	# 还原 FC $C5C4：球真正被踢/传离脚后，才结束开球阶段解锁全员
+	if is_kickoff and ball.carrier == null:
+		match_referee.start_play()
 
 	# 比赛中自由球到达门线时，优先判门柱 / 横梁反弹
 	if match_referee.phase == MatchReferee.MatchPhase.PLAYING and ball.carrier == null:
@@ -163,7 +168,7 @@ func _on_kickoff_requested(kickoff_team: Types.Team) -> void:
 	ball.movement_locked = false
 	field.reset_goal_nets()
 
-	ball.reset_to_position(Field.FIELD_CENTER)
+	ball.reset_to_position(Field.FIELD_CENTER + Vector2(0.0, 1.0))
 	team_1.reset_for_kickoff(kickoff_team == Types.Team.TEAM_1)
 	team_2.reset_for_kickoff(kickoff_team == Types.Team.TEAM_2)
 
@@ -173,14 +178,5 @@ func _on_kickoff_requested(kickoff_team: Types.Team) -> void:
 
 ## 处理开球按键确认与 Select 键切换 HUD 显示模式。
 func _unhandled_input(event: InputEvent) -> void:
-	if match_referee.phase == MatchReferee.MatchPhase.KICKOFF:
-		var is_team1 := match_referee.kickoff_team == Types.Team.TEAM_1
-		var pressed_kickoff := (
-			(is_team1 and (event.is_action_pressed(&"p1_button_a") or event.is_action_pressed(&"p1_button_b")))
-			or (not is_team1 and (event.is_action_pressed(&"p2_button_a") or event.is_action_pressed(&"p2_button_b")))
-		)
-		if pressed_kickoff:
-			match_referee.start_play()
-		return
 	if event.is_action_pressed(&"p1_button_select") or event.is_action_pressed(&"p2_button_select"):
 		match_hud.toggle_display_mode()
