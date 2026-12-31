@@ -21,7 +21,7 @@ extends CharacterBody2D
 # 1. 配置
 # ==============================================================================
 @export var team_id: Types.Team
-@export var player_id: int = 1
+
 
 @export var endurance: int:
 	set(value):
@@ -46,7 +46,7 @@ func get_team_attack_direction() -> Types.TeamAttackDirection:
 # ==============================================================================
 
 @onready var state_machine: PlayerStateMachine = $Components/StateMachine
-@onready var input_component: InputComponent = $Components/InputComponent
+
 
 @onready var player_horizontal_movement: PlayerHorizontalMovement = (
 	$Components/PlayerHorizontalMovement
@@ -106,7 +106,7 @@ func get_facing_direction() -> Vector2:
 # ==============================================================================
 # 5. 生命周期 / 初始化
 # ==============================================================================
-var input_matcher := InputCommandMatcher.new()
+
 func _ready() -> void:
 	
 	_initialize_components()
@@ -115,15 +115,11 @@ func _ready() -> void:
 func physics_step(
 	delta: float,
 	ground_type: Types.GroundType,
-	override_ctx: PlayerCommandContext = null
+	command_ctx: PlayerCommandContext
 ) -> void:
 	_update_environment(ground_type)
-	current_command_ctx = (
-		override_ctx if override_ctx != null else _build_command_context(delta)
-	)
-	# 后面状态机、物理、沼泽下沉全部照常跑！
-	if current_command_ctx.input_direction != Vector2.ZERO:
-		last_input_direction = current_command_ctx.input_direction
+	current_command_ctx = command_ctx
+	
 	_update_pass_search_direction(current_command_ctx.input_direction)
 	state_machine.dispatch_command(current_command_ctx)
 	state_machine.physics_step(delta)
@@ -270,12 +266,7 @@ func is_nearest_to_ball() -> bool:
 func is_input_opposite_facing(input_dir: Vector2) -> bool:
 	return (input_dir.x * facing_direction.x) < 0.0
 
-func _build_command_context(delta: float) -> PlayerCommandContext:
-	var frame := input_component.create_input_frame()
-	input_matcher.process_frame(frame, delta)
 
-	var commands := input_matcher.get_recognized_commands()
-	return PlayerCommandContext.create(commands, frame.input_direction)
 func sync_visuals() -> void:
 	entity_position_visual_component.set_shadow_visible(is_in_air())
 	entity_position_visual_component.update_position(

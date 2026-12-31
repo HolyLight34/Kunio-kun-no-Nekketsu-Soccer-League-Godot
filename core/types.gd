@@ -21,17 +21,7 @@ enum Team {
 	TEAM_1,
 	TEAM_2,
 }
-# Types.gd
-enum InputButtonType {
-	UP,
-	DOWN,
-	LEFT,
-	RIGHT,
-	A,
-	B,
-	START,
-	SELECT,
-}
+
 
 enum PlayerCommandType {
 	NONE,

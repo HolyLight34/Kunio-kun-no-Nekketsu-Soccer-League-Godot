@@ -2,93 +2,96 @@ class_name InputCommandMatcher
 extends RefCounted
 
 
-# ============================================================
-# 配置（单位：秒）
-# ============================================================
-
 ## 方向双击允许的最大时间间隔（秒，对应原版 5 步 = 0.25s）。
 var double_tap_window: float = 0.25
 
-## A、B 单键确认延迟（秒，对应原版 1 步 = 0.05s，给 A+B 同时按下留出宽容窗口）。
+## A、B 单键确认延迟（秒，给 A+B 同时按下留出宽容窗口）。
 const SINGLE_BUTTON_DELAY: float = 0.05
-
-## 水平与垂直方向位掩码。
-const HORIZONTAL_MASK: int = InputFrame.DirectionBits.LEFT | InputFrame.DirectionBits.RIGHT
-const VERTICAL_MASK: int = InputFrame.DirectionBits.UP | InputFrame.DirectionBits.DOWN
-
-
-# ============================================================
-# 内部计时与历史
-# ============================================================
 
 var _elapsed_time: float = 0.0
 
-var _last_direction_bits: int = InputFrame.DirectionBits.NONE
-var _last_direction_time: float = -1.0
+var _last_dir_buttons: Array[InputFrame.PadButton] = []
+var _last_dir_time: float = -1.0
 
 var _pending_command: Types.PlayerCommandType = Types.PlayerCommandType.NONE
 var _pending_command_time: float = -1.0
-
 var _was_ab_held: bool = false
 
-var _recognized_commands: Array[Types.PlayerCommandType] = []
+
+## 从按住列表计算 8 方向向量（左右/上下同时按自动抵消）。
+static func compute_direction(held: Array[InputFrame.PadButton]) -> Vector2:
+	var x := 0.0
+	if InputFrame.PadButton.LEFT in held:
+		x -= 1.0
+	if InputFrame.PadButton.RIGHT in held:
+		x += 1.0
+
+	var y := 0.0
+	if InputFrame.PadButton.UP in held:
+		y -= 1.0
+	if InputFrame.PadButton.DOWN in held:
+		y += 1.0
+
+	return Vector2(x, y).normalized()
 
 
-# ============================================================
-# 输入处理
-# ============================================================
-
-## 处理当前帧的输入快照（delta 为帧间隔秒数）。
-func process_frame(frame: InputFrame, delta: float = 0.05) -> void:
+## 解析本帧 InputFrame，直接输出 PlayerCommandContext。
+func parse_frame(frame: InputFrame, delta: float) -> PlayerCommandContext:
 	_elapsed_time += delta
-	_recognized_commands.clear()
+	var commands: Array[Types.PlayerCommandType] = []
 
-	_process_direction_input(frame.direction_bits)
-	_process_button_commands(frame)
+	_parse_direction_double_tap(frame.pressed_events, commands)
+	_parse_button_commands(frame, commands)
+
+	var dir := compute_direction(frame.held_buttons)
+	return PlayerCommandContext.create(commands, dir)
 
 
-# ============================================================
-# 方向双击
-# ============================================================
+func _parse_direction_double_tap(
+	pressed: Array[InputFrame.PadButton],
+	out_commands: Array[Types.PlayerCommandType]
+) -> void:
+	var dirs: Array[InputFrame.PadButton] = []
+	var has_left := InputFrame.PadButton.LEFT in pressed
+	var has_right := InputFrame.PadButton.RIGHT in pressed
+	var has_up := InputFrame.PadButton.UP in pressed
+	var has_down := InputFrame.PadButton.DOWN in pressed
 
-func _process_direction_input(current_bits: int) -> void:
-	if current_bits == InputFrame.DirectionBits.NONE:
+	if has_left != has_right:
+		dirs.append(InputFrame.PadButton.LEFT if has_left else InputFrame.PadButton.RIGHT)
+	if has_up != has_down:
+		dirs.append(InputFrame.PadButton.UP if has_up else InputFrame.PadButton.DOWN)
+
+	if dirs.is_empty():
 		return
 
-	var matched_bits: int = InputFrame.DirectionBits.NONE
-
-	if _last_direction_time >= 0.0:
-		var interval := _elapsed_time - _last_direction_time
+	if _last_dir_time >= 0.0:
+		var interval := _elapsed_time - _last_dir_time
 		if interval > 0.0 and interval <= double_tap_window:
-			matched_bits = _last_direction_bits & current_bits
+			for btn in dirs:
+				if btn in _last_dir_buttons:
+					if btn == InputFrame.PadButton.LEFT or btn == InputFrame.PadButton.RIGHT:
+						out_commands.append(Types.PlayerCommandType.DOUBLE_TAP_HORIZONTAL)
+					else:
+						out_commands.append(Types.PlayerCommandType.DOUBLE_TAP_VERTICAL)
 
-	_last_direction_bits = current_bits
-	_last_direction_time = _elapsed_time
-
-	if (matched_bits & HORIZONTAL_MASK) != 0:
-		_recognized_commands.append(Types.PlayerCommandType.DOUBLE_TAP_HORIZONTAL)
-
-	if (matched_bits & VERTICAL_MASK) != 0:
-		_recognized_commands.append(Types.PlayerCommandType.DOUBLE_TAP_VERTICAL)
+	_last_dir_buttons = dirs
+	_last_dir_time = _elapsed_time
 
 
-# ============================================================
-# 按钮指令
-# ============================================================
-
-func _process_button_commands(frame: InputFrame) -> void:
-	var is_a_held := frame.held_buttons.has(Types.InputButtonType.A)
-	var is_b_held := frame.held_buttons.has(Types.InputButtonType.B)
-
-	var is_a_pressed := frame.pressed_events.has(Types.InputButtonType.A)
-	var is_b_pressed := frame.pressed_events.has(Types.InputButtonType.B)
-
-	var is_ab_held := is_a_held and is_b_held
+func _parse_button_commands(
+	frame: InputFrame,
+	out_commands: Array[Types.PlayerCommandType]
+) -> void:
+	var is_a_held := InputFrame.PadButton.A in frame.held_buttons
+	var is_b_held := InputFrame.PadButton.B in frame.held_buttons
+	var is_a_pressed := InputFrame.PadButton.A in frame.pressed_events
+	var is_b_pressed := InputFrame.PadButton.B in frame.pressed_events
 
 	# A+B 组合优先
-	if is_ab_held:
+	if is_a_held and is_b_held:
 		if not _was_ab_held:
-			_recognized_commands.append(Types.PlayerCommandType.A_B)
+			out_commands.append(Types.PlayerCommandType.A_B)
 		_clear_pending_command()
 		_was_ab_held = true
 		return
@@ -98,36 +101,20 @@ func _process_button_commands(frame: InputFrame) -> void:
 	# 记录首次按下的单键
 	if _pending_command == Types.PlayerCommandType.NONE:
 		if is_a_pressed:
-			_start_pending_command(Types.PlayerCommandType.A)
+			_pending_command = Types.PlayerCommandType.A
+			_pending_command_time = _elapsed_time
 		elif is_b_pressed:
-			_start_pending_command(Types.PlayerCommandType.B)
+			_pending_command = Types.PlayerCommandType.B
+			_pending_command_time = _elapsed_time
 
 	if _pending_command == Types.PlayerCommandType.NONE:
 		return
 
 	if _elapsed_time - _pending_command_time >= SINGLE_BUTTON_DELAY:
-		_recognized_commands.append(_pending_command)
+		out_commands.append(_pending_command)
 		_clear_pending_command()
-
-
-func _start_pending_command(command: Types.PlayerCommandType) -> void:
-	_pending_command = command
-	_pending_command_time = _elapsed_time
 
 
 func _clear_pending_command() -> void:
 	_pending_command = Types.PlayerCommandType.NONE
 	_pending_command_time = -1.0
-
-
-func get_recognized_commands() -> Array[Types.PlayerCommandType]:
-	return _recognized_commands.duplicate()
-
-
-func reset() -> void:
-	_elapsed_time = 0.0
-	_last_direction_bits = InputFrame.DirectionBits.NONE
-	_last_direction_time = -1.0
-	_clear_pending_command()
-	_was_ab_held = false
-	_recognized_commands.clear()

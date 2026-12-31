@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://dvpkyigg7ruk5" path="res://ground/scenes/fields/field_09_land_2_med_mud.tscn" id="4_tgpp3"]
 [ext_resource type="PackedScene" uid="uid://cd56s8raml18p" path="res://actors/player/scenes/player.tscn" id="5_mog0p"]
 [ext_resource type="PackedScene" uid="uid://bjiv5srw37o2d" path="res://actors/ball/scenes/ball.tscn" id="6_ye5s7"]
+[ext_resource type="Script" uid="uid://cbvbw8cgijtlj" path="res://actors/player/controllers/human_player_controller.gd" id="7_f55dd"]
 [ext_resource type="PackedScene" uid="uid://km3adcts4nxk" path="res://ground/scenes/fc_logic_debugger.tscn" id="10_1j8wh"]
 [ext_resource type="PackedScene" uid="uid://c4gnyg6dfu2po" path="res://ground/scenes/match_hud.tscn" id="10_f55dd"]
 
@@ -30,28 +31,27 @@ position = Vector2(56, 35)
 
 [node name="Player2" parent="Team1" unique_id=58757353 instance=ExtResource("5_mog0p")]
 position = Vector2(82, 153)
-player_id = 3
 endurance = 60
 
 [node name="Player3" parent="Team1" unique_id=255106548 instance=ExtResource("5_mog0p")]
 position = Vector2(30, 161)
-player_id = 3
 
 [node name="Player4" parent="Team1" unique_id=1771926018 instance=ExtResource("5_mog0p")]
 position = Vector2(110, 43)
 team_id = 1
-player_id = 2
 
 [node name="Player5" parent="Team1" unique_id=1411135472 instance=ExtResource("5_mog0p")]
 position = Vector2(142, 42)
 team_id = 1
-player_id = 3
 
 [node name="Player6" parent="Team1" unique_id=1076250743 instance=ExtResource("5_mog0p")]
 position = Vector2(171, 41)
 team_id = 1
-player_id = 3
 endurance = 100
+
+[node name="HumanPlayerController" type="Node" parent="Team1" unique_id=377060560]
+script = ExtResource("7_f55dd")
+metadata/_custom_type_script = "uid://cbvbw8cgijtlj"
 
 [node name="Team2" type="Node2D" parent="." unique_id=742496613]
 script = ExtResource("2_xo4ca")
@@ -61,38 +61,37 @@ attack_direction = 0
 [node name="Player7" parent="Team2" unique_id=1304688516 instance=ExtResource("5_mog0p")]
 position = Vector2(171, 41)
 team_id = 1
-player_id = 3
 endurance = 100
 
 [node name="Player8" parent="Team2" unique_id=1236956013 instance=ExtResource("5_mog0p")]
 position = Vector2(171, 41)
 team_id = 1
-player_id = 3
 endurance = 100
 
 [node name="Player9" parent="Team2" unique_id=622890142 instance=ExtResource("5_mog0p")]
 position = Vector2(171, 41)
 team_id = 1
-player_id = 3
 endurance = 100
 
 [node name="Player10" parent="Team2" unique_id=1795470154 instance=ExtResource("5_mog0p")]
 position = Vector2(171, 41)
 team_id = 1
-player_id = 3
 endurance = 100
 
 [node name="Player11" parent="Team2" unique_id=355346047 instance=ExtResource("5_mog0p")]
 position = Vector2(171, 41)
 team_id = 1
-player_id = 3
 endurance = 100
 
 [node name="Player12" parent="Team2" unique_id=1117413493 instance=ExtResource("5_mog0p")]
 position = Vector2(171, 41)
 team_id = 1
-player_id = 3
 endurance = 100
+
+[node name="HumanPlayerController" type="Node" parent="Team2" unique_id=1680752417]
+script = ExtResource("7_f55dd")
+pad_id = 2
+metadata/_custom_type_script = "uid://cbvbw8cgijtlj"
 
 [node name="Ball" parent="." unique_id=630695448 instance=ExtResource("6_ye5s7")]
 position = Vector2(8, 21)
@@ -107,5 +106,4 @@ metadata/_edit_lock_ = true
 [node name="Player6" parent="." unique_id=1019579252 instance=ExtResource("5_mog0p")]
 position = Vector2(171, 41)
 team_id = 1
-player_id = 3
 endurance = 100

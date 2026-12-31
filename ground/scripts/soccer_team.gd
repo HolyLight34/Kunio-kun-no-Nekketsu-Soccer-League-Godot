@@ -50,7 +50,8 @@ const KICKOFF_DEFENDER_OFFSETS: Array[Vector2] = [
 var players: Array[Player] = []
 var _ball: Ball = null
 
-
+var _controllers: Dictionary[Player, PlayerController] = {}
+var _ai_controller := AIPlayerController.new()
 # ==============================================================================
 # 3. 初始化
 # ==============================================================================
@@ -59,21 +60,27 @@ var _ball: Ball = null
 func initialize(ball: Ball) -> void:
 	_ball = ball
 	players.clear()
+	_controllers.clear()
 
-	# 只由队伍统一监听 1 次足球信号（不再循环给每个球员绑信号）
 	if not ball.possession_changed.is_connected(_on_ball_possession_changed):
 		ball.possession_changed.connect(_on_ball_possession_changed)
 	if not ball.stomp_changed.is_connected(_on_ball_stomp_changed):
 		ball.stomp_changed.connect(_on_ball_stomp_changed)
 
+	var human_controllers: Array[HumanPlayerController] = []
 	for child in get_children():
-		if not child is Player:
-			continue
-		var p := child as Player
-		players.append(p)
-		p.team_id = team_id
-		p.team_attack_direction = attack_direction
-		p.team = self
+		if child is Player:
+			var p := child as Player
+			players.append(p)
+			p.team_id = team_id
+			p.team_attack_direction = attack_direction
+			p.team = self
+		elif child is HumanPlayerController:
+			human_controllers.append(child as HumanPlayerController)
+
+	for ctrl in human_controllers:
+		if ctrl.default_slot >= 0 and ctrl.default_slot < players.size():
+			_controllers[players[ctrl.default_slot]] = ctrl
 
 
 
@@ -114,41 +121,38 @@ func physics_step(
 ) -> void:
 	for i in players.size():
 		var p := players[i]
-		var override_ctx: PlayerCommandContext = null
+		var ctrl: PlayerController = _controllers.get(p, _ai_controller)
+		var cmd_ctx: PlayerCommandContext
+
 		if is_kickoff_wait:
 			if is_kickoff_taker and i == 0:
-				override_ctx = _build_kickoff_command_context(p)
+				cmd_ctx = _get_kickoff_command_context(p, ctrl)
 			else:
-				override_ctx = _empty_ctx
+				cmd_ctx = _empty_ctx
+		else:
+			cmd_ctx = ctrl.build_command_context(p, delta)
 
 		var prev_pos := p.get_logical_position()
 		var prev_ground := field.get_ground_type_at(prev_pos)
 
-		p.physics_step(delta, prev_ground, override_ctx)
+		p.physics_step(delta, prev_ground, cmd_ctx)
 		_try_pull_back_from_swamp_edge(p, prev_pos, prev_ground, field)
 
 		var clamped_pos := field.clamp_player_position(p.get_logical_position())
 		p.player_horizontal_movement.set_horizontal_position(clamped_pos)
 
 
-func _build_kickoff_command_context(taker: Player) -> PlayerCommandContext:
-	# 已经按下 A/B 正在抬脚蓄力：持续保持锁定好的 UP/DOWN 直到出球
+func _get_kickoff_command_context(
+	taker: Player,
+	ctrl: PlayerController
+) -> PlayerCommandContext:
 	if _kickoff_aim_dir != Vector2.ZERO:
 		return PlayerCommandContext.create([], _kickoff_aim_dir)
 
-	var frame := taker.input_component.create_input_frame()
-	var cmds: Array[Types.PlayerCommandType] = []
-	if Types.InputButtonType.A in frame.pressed_events:
-		cmds.append(Types.PlayerCommandType.A)
-	elif Types.InputButtonType.B in frame.pressed_events:
-		cmds.append(Types.PlayerCommandType.B)
-	else:
-		# 还没按 A/B：给空指令 + 零方向，原地不动但照常受地形影响
-		return _empty_ctx
-
-	# 还原 FC $B8A8：没按上下默认朝上，按住下才朝下
-	_kickoff_aim_dir = Vector2.DOWN if frame.input_direction.y > 0.0 else Vector2.UP
-	return PlayerCommandContext.create(cmds, _kickoff_aim_dir)
+	var ctx := ctrl.build_kickoff_command_context(taker)
+	if not ctx.commands.is_empty():
+		_kickoff_aim_dir = ctx.input_direction
+	return ctx
 
 ## 结算本队全员的攻击接触。
 func resolve_contacts() -> void:

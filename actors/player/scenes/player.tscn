@@ -7,7 +7,6 @@
 [ext_resource type="Script" uid="uid://bhaf3nf6g0yow" path="res://actors/player/states/player_run_state.gd" id="8_llfb5"]
 [ext_resource type="Script" uid="uid://cmi6kmwh30t0f" path="res://actors/player/states/player_brake_state.gd" id="9_fkbio"]
 [ext_resource type="Script" uid="uid://blvvckdk3cqyi" path="res://actors/player/states/player_jump_state.gd" id="10_vwqy1"]
-[ext_resource type="PackedScene" uid="uid://dl8wemvojp0xc" path="res://actors/player/components/input_component/input_component.tscn" id="11_k3ida"]
 [ext_resource type="Script" uid="uid://dalui86j5j70t" path="res://actors/player/states/player_kick_state.gd" id="14_ptkv0"]
 [ext_resource type="Script" uid="uid://b0b27tswgwg7v" path="res://actors/player/states/player_stationary_flick_state.gd" id="15_tg3sl"]
 [ext_resource type="Script" uid="uid://sbey23vww8d" path="res://actors/player/states/player_elbow_strike_state.gd" id="15_wkl3h"]
@@ -1073,9 +1072,6 @@ facing_mode = 1
 script = ExtResource("30_kp4sf")
 player_state_id = 27
 facing_mode = 1
-
-[node name="InputComponent" parent="Components" unique_id=1137772524 node_paths=PackedStringArray("player") instance=ExtResource("11_k3ida")]
-player = NodePath("../..")
 
 [node name="PlayerZMovement" type="Node" parent="Components" unique_id=1092353589]
 script = ExtResource("20_pw4o6")
