@@ -58,8 +58,8 @@ func _ready() -> void:
 	ball.action_calculator = ball_action_calculator
 
 	# 2. 初始化两支队伍（各队自行收集球员并注入属性/信号）
-	team_1.initialize(ball)
-	team_2.initialize(ball)
+	team_1.initialize(ball, team_2)
+	team_2.initialize(ball, team_1)
 
 	# 3. 连接裁判与 HUD 信号，启动首轮中圈开球
 	match_referee.play_started.connect(match_hud.hide_goal_banner)

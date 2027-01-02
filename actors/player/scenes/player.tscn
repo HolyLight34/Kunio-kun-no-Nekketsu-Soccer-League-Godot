@@ -1120,6 +1120,7 @@ facing_left = true
 label_offset = Vector2(15, -40)
 
 [node name="PassTargetDetector" type="Area2D" parent="." unique_id=1141697130 node_paths=PackedStringArray("player")]
+visible = false
 collision_layer = 0
 collision_mask = 4
 monitorable = false

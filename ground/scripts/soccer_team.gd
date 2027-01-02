@@ -42,7 +42,15 @@ const KICKOFF_DEFENDER_OFFSETS: Array[Vector2] = [
 	Vector2(-352.0, 0.0),   # 5: 守门员
 ]
 
-
+## 6 人制球队槽位（与 FC 原版槽位 0..5 一一对应）。
+enum Slot {
+	CENTER_FORWARD = 0,  ## 0: 中锋（开球者）
+	TOP_FORWARD = 1,     ## 1: 上前锋
+	BOTTOM_FORWARD = 2,  ## 2: 下前锋
+	TOP_DEFENDER = 3,    ## 3: 上后卫
+	BOTTOM_DEFENDER = 4, ## 4: 下后卫
+	GOALKEEPER = 5,      ## 5: 守门员
+}
 # ==============================================================================
 # 2. 运行状态
 # ==============================================================================
@@ -55,10 +63,11 @@ var _ai_controller := AIPlayerController.new()
 # ==============================================================================
 # 3. 初始化
 # ==============================================================================
-
+var opponent_team: SoccerTeam = null
 ## 由 SoccerMatch._ready() 调用：收集子球员并统一注入队伍属性与球权信号。
-func initialize(ball: Ball) -> void:
+func initialize(ball: Ball, opponent: SoccerTeam = null) -> void:
 	_ball = ball
+	opponent_team = opponent
 	players.clear()
 	_controllers.clear()
 
@@ -81,9 +90,16 @@ func initialize(ball: Ball) -> void:
 	for ctrl in human_controllers:
 		if ctrl.default_slot >= 0 and ctrl.default_slot < players.size():
 			_controllers[players[ctrl.default_slot]] = ctrl
+	_ai_controller.setup(self, opponent_team, ball)
 
-
-
+## 按槽位取出本队对应球员（越界返回 null）。
+func get_player_by_slot(slot: Slot) -> Player:
+	var idx := int(slot)
+	if idx < 0 or idx >= players.size():
+		return null
+	return players[idx]
+func get_player_slot(p: Player) -> Slot:
+	return players.find(p) as Slot
 ## 查询指定球员当前的球权关系（NONE / MYSELF / TEAMMATE / OPPONENT）。
 func get_ball_possession_for(p: Player) -> Types.BallPossession:
 	if _ball == null or _ball.carrier == null:

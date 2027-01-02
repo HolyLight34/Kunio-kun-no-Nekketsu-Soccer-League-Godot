@@ -169,6 +169,7 @@ hframes = 4
 vframes = 2
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=260881472]
+zoom = Vector2(0.28, 0.28)
 
 [node name="Components" type="Node" parent="." unique_id=1380461677]
 
